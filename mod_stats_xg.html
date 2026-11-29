@@ -113,6 +113,7 @@
         var a = document.querySelector('.page.active'); if(!a) return;
         var id = a.id.replace('page-','');
         if(id === 'dashboard') renderDashboard();
+        else if(id === 'decisive') renderDecisive();
         else if(id === 'flow') renderFlow();
         else if(id === 'history') renderHistory();
       }catch(e){}
@@ -172,7 +173,7 @@
       ST.games=g?Object.values(g).filter(Boolean).map(function(x){var o=Object.assign({},x);o.shots=_asArr(o.shots).filter(Boolean);o.offActions=_asArr(o.offActions).filter(Boolean);return o;}):[];
       _jogosChegaram=true;
       if(!window._uiBooted){ _tentaBoot(); }
-      else{try{populateAllSelects();var a=document.querySelector('.page.active');if(a){var id=a.id.replace('page-','');if(id==='dashboard')renderDashboard();if(id==='flow')renderFlow();if(id==='history')renderHistory();}}catch(e){}}
+      else{try{populateAllSelects();var a=document.querySelector('.page.active');if(a){var id=a.id.replace('page-','');if(id==='dashboard')renderDashboard();if(id==='decisive')renderDecisive();if(id==='flow')renderFlow();if(id==='history')renderHistory();}}catch(e){}}
     });
     /* rede de seguranca: se as configuracoes demorarem, desenha com o que tiver */
     setTimeout(function(){ _cfgChegou=true; _tentaBoot(); },2500);
@@ -290,8 +291,9 @@ input[type=color]{padding:3px;height:38px;cursor:pointer;width:50px;border-radiu
 .court-zone:hover{border-color:#999;color:var(--ink);}
 .court-zone.active{background:var(--ink);color:var(--paper);border-color:var(--ink);}
 .shot-item{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 14px;}
-.shot-item.goal{border-color:#fecaca;}
-.shot-item.save{border-color:#bbf7d0;}
+.shot-item.goal{background:#fef2f2;border-color:#fca5a5;border-left:4px solid #dc2626;}
+.shot-item.save{background:#f0fdf4;border-color:#86efac;border-left:4px solid #16a34a;}
+.shot-item.goal .shot-tag,.shot-item.save .shot-tag{background:rgba(255,255,255,.75);}
 .shot-tag{font-size:9px;color:var(--mute);background:var(--surface2);padding:2px 7px;border-radius:4px;font-family:var(--mono);}
 .game-row{background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:16px 18px;transition:border .15s;}
 .game-row:hover{border-color:#bbb;}
@@ -411,6 +413,37 @@ input[type=color]{padding:3px;height:38px;cursor:pointer;width:50px;border-radiu
 #fb-loading .loading-bar-fill{background:var(--paper);}
 /* ── quadra de coleta e mapa de calor (xG) ── */
 .xgc-court{display:block;width:100%;padding:0;border:none;background:none;cursor:crosshair;border-radius:8px;overflow:hidden;}
+.only-num{}
+#page-dashboard.modo-num .only-painel{display:none!important;}
+#page-dashboard:not(.modo-num) .only-num{display:none!important;}
+#kpi-xg-cell,#kpi-gp-cell{display:none;}
+.ln-frase{font-size:17px;line-height:1.55;margin:0 0 14px;max-width:920px;}
+.ln-frase b{font-family:var(--mono);}
+.ln-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:8px;}
+@media(max-width:800px){.ln-cards{grid-template-columns:1fr;}}
+.ln-c{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px;}
+.ln-l{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);font-weight:700;}
+.ln-n{font:700 42px var(--mono);line-height:1.15;margin:4px 0 2px;}
+.ln-s{font-size:13px;color:#404040;}
+.ln-ctx{font-size:12.5px;color:var(--mute);margin:6px 2px 18px;}
+.ln-ctx a{color:#2563eb;text-decoration:none;}
+.dc-leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11.5px;color:var(--mute);margin:2px 0 8px;}
+.dc-leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px;}
+.dc-two{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+@media(max-width:900px){.dc-two{grid-template-columns:1fr;}}
+.dc-grp{font-size:11.5px;font-weight:700;margin:10px 0 4px;display:flex;justify-content:space-between;}
+.dc-grp span:last-child{color:var(--mute);font-weight:400;}
+.dc-it{display:grid;grid-template-columns:120px 1fr auto;gap:10px;align-items:center;padding:6px 8px;border-radius:7px;cursor:pointer;}
+.dc-it:hover,.dc-it.on{background:var(--surface2);}
+.dc-bar{height:10px;background:#eee;border-radius:5px;position:relative;}
+.dc-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;}
+.dc-bar s{position:absolute;top:-3px;bottom:-3px;width:2px;background:#0a0a0a;opacity:.55;}
+.dc-val{font:700 13px var(--mono);margin-top:2px;}
+.dc-desc{font-size:12.5px;}
+.dc-desc small{color:var(--mute);display:block;font-size:11.5px;}
+.dc-tag{display:inline-block;font-size:10.5px;padding:0 6px;border-radius:8px;background:var(--surface2);color:var(--mute);margin-left:4px;}
+.dc-vid{font-size:11.5px;color:#2563eb;white-space:nowrap;text-decoration:none;}
+.dc-none{font-size:12px;color:#a3a3a3;padding:4px 8px;}
 .lbl-sm{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:600;}
 .fl-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px;}
 .fl-flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:10px;align-items:stretch;margin-bottom:16px;}
@@ -517,7 +550,9 @@ input[type=color]{padding:3px;height:38px;cursor:pointer;width:50px;border-radiu
     </div>
     <nav class="nav">
       <button data-i18n="st.tab.dash" class="nav-btn active" onclick="showPage('dashboard')">Dashboard</button>
+      <button data-i18n="st.tab.dec" class="nav-btn" onclick="showPage('decisive')">Decisive shots</button>
       <button data-i18n="st.tab.flow" class="nav-btn" onclick="showPage('flow')">Shot to goal</button>
+      <button data-i18n="st.tab.num" class="nav-btn" onclick="showPage('numbers')">Numbers</button>
       <button data-i18n="st.tab.record" class="nav-btn" onclick="navToRecord()">Record Game</button>
       <button data-i18n="st.tab.history" class="nav-btn" onclick="showPage('history')">History</button>
       <button data-i18n="st.tab.reports" class="nav-btn" onclick="showPage('reports')">Reports</button>
@@ -538,7 +573,7 @@ input[type=color]{padding:3px;height:38px;cursor:pointer;width:50px;border-radiu
 <!-- DASHBOARD -->
 <div id="page-dashboard" class="page active">
   <div style="display:flex;justify-content:space-between;align-items:flex-end;" class="mb20">
-    <div><div data-i18n="st.tab.dash" class="page-title">Dashboard</div><div data-i18n="st.overview" class="page-sub">Goalkeeper performance overview</div></div>
+    <div><div data-i18n="st.tab.dash" class="page-title" id="dash-title">Dashboard</div><div data-i18n="st.overview" class="page-sub" id="dash-sub">Goalkeeper performance overview</div></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <select id="dash-season" style="width:auto;font-size:12px;" onchange="renderDashboard()"><option data-i18n="st.allSeasons" value="">All Seasons</option></select>
       <select id="dash-gk" style="width:auto;font-size:12px;" onchange="renderDashboard()"><option data-i18n="st.allGks" value="">All GKs</option></select>
@@ -559,8 +594,10 @@ input[type=color]{padding:3px;height:38px;cursor:pointer;width:50px;border-radiu
     </div>
   </div>
   <div id="dash-chips" class="drchips"></div>
-  <!-- faixa fina de numeros: substitui os 5 cartoes altos -->
-  <div class="dstrip mb16">
+  <!-- PAINEL (abertura enxuta): uma frase e tres numeros -->
+  <div id="dash-lean" class="only-painel"></div>
+  <!-- NUMEROS: faixa de numeros quantitativos puros -->
+  <div class="dstrip mb16 only-num">
     <div class="dcell"><div class="dnum" id="kpi-games">0</div><div data-i18n="st.games" class="dlbl">Games</div></div>
     <div class="dcell"><div class="dnum" id="kpi-shots">0</div><div data-i18n="st.totalShots" class="dlbl">Total Shots</div></div>
     <div class="dcell"><div class="dnum" style="color:var(--green)" id="kpi-saves">0</div><div data-i18n="st.saves" class="dlbl">Saves</div></div>
@@ -573,16 +610,17 @@ input[type=color]{padding:3px;height:38px;cursor:pointer;width:50px;border-radiu
   </div>
 
   <!-- ABERTURA: mapa de calor e, logo abaixo, oportunidades (pedido do Lucas) -->
-  <div class="card" id="dash-hm-card" style="margin-bottom:14px"></div>
-  <div class="card" id="dash-opp-card" style="margin-bottom:18px"></div>
+  <div class="card only-painel" id="dash-hm-card" style="margin-bottom:14px"></div>
+  <div class="card only-painel" id="dash-opp-card" style="margin-bottom:18px"></div>
 
   <!-- sub-abas: 3 graficos por vez em vez de 9 empilhados -->
-  <div class="subtabs" id="dash-subtabs">
+  <div class="subtabs only-num" id="dash-subtabs">
     <button class="subtab active" id="dsub-def" onclick="dashSub('def')" data-i18n="st.subDefensive">Defensive</button>
     <button class="subtab" id="dsub-off" onclick="dashSub('off')" data-i18n="st.subOffensive">Offensive</button>
     <button class="subtab" id="dsub-map" onclick="dashSub('map')" data-i18n="st.subMaps">Maps</button>
   </div>
 
+  <div class="only-num">
   <div class="g3" id="dpan-def">
     <div class="card"><div data-i18n="st.resultDist" class="card-title">Result Distribution</div><canvas id="ch-result" height="150"></canvas></div>
     <div class="card"><div data-i18n="st.gameMoment" class="card-title">Game Moment</div><canvas id="ch-moment" height="150"></canvas></div>
@@ -603,6 +641,7 @@ input[type=color]{padding:3px;height:38px;cursor:pointer;width:50px;border-radiu
     <div class="card"><div data-i18n="st.hDistance" class="card-title">Horizontal Distance</div><canvas id="ch-hdist" height="150"></canvas></div>
     <div class="card"><div data-i18n="st.shotLocation" class="card-title">Shot Location on Goal</div><div id="dash-goal-hm" style="margin-top:6px;width:100%;"></div></div>
     <div class="card"><div data-i18n="st.vShotPos" class="card-title">Vertical Shot Position</div><div id="dash-court-hm" style="margin-top:6px;"></div></div>
+  </div>
   </div>
   </div>
 
@@ -830,6 +869,16 @@ input[type=color]{padding:3px;height:38px;cursor:pointer;width:50px;border-radiu
     </div>
   </div>
   <div id="history-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+</div>
+
+<!-- LANCES DECISIVOS: cada gol com o seu valor, defesas dificeis, jogo a jogo -->
+<div id="page-decisive" class="page">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:8px" class="mb20">
+    <div><div data-i18n="st.tab.dec" class="page-title">Decisive shots</div><div data-i18n="st.dc.sub" class="page-sub">Each goal conceded with its value, the hard saves and the goals prevented game by game.</div></div>
+    <select id="dec-gk" style="width:auto;font-size:12px;" onchange="_decPick=null;renderDecisive()"><option data-i18n="st.allGks" value="">All GKs</option></select>
+  </div>
+  <div class="card" id="dec-card"></div>
+  <div class="card" id="dec-games" style="margin-top:14px"></div>
 </div>
 
 <!-- DO LANCE AO GOL: xG (a chance) -> PsxG (o chute que chegou) -> gol -->
@@ -1087,12 +1136,20 @@ function hydrate(){
 
 // ═══ NAV ══════════════════════════════════════════════════════════
 function showPage(name){
+  /* "Numeros" usa a mesma pagina (e os mesmos filtros) do Painel, em outro modo:
+     so os numeros quantitativos puros, como sempre foram entregues a direcao */
+  const pg=(name==='numbers')?'dashboard':name;
+  const pd=document.getElementById('page-dashboard'); if(pd) pd.classList.toggle('modo-num',name==='numbers');
+  const tt=document.getElementById('dash-title'), ts=document.getElementById('dash-sub');
+  if(tt){ tt.textContent=name==='numbers'?_txf('st.tab.num','Numbers'):TX('st.tab.dash'); tt.setAttribute('data-i18n',name==='numbers'?'st.tab.num':'st.tab.dash'); }
+  if(ts){ ts.textContent=name==='numbers'?_txf('st.num.sub','Pure quantitative numbers of the period'):TX('st.overview'); ts.setAttribute('data-i18n',name==='numbers'?'st.num.sub':'st.overview'); }
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
-  document.getElementById('page-'+name).classList.add('active');
-  const pages=['dashboard','flow','record','history','reports','settings'];
+  document.getElementById('page-'+pg).classList.add('active');
+  const pages=['dashboard','decisive','flow','numbers','record','history','reports','settings'];
   const idx=pages.indexOf(name); if(idx>=0) document.querySelectorAll('.nav-btn')[idx].classList.add('active');
-  if(name==='dashboard') renderDashboard();
+  if(pg==='dashboard') renderDashboard();
+  if(name==='decisive') renderDecisive();
   if(name==='flow') renderFlow();
   if(name==='history') renderHistory();
   if(name==='reports'){populateReportFilters();buildReport();}
@@ -1830,7 +1887,8 @@ function renderShotsList(){
   if(CUR.shots.length===0){el.innerHTML='<div style="color:var(--mute);font-size:13px;">'+TX("st.noShots")+'</div>';return;}
   el.innerHTML='';
   CUR.shots.forEach((s,i)=>{
-    const isGoal=s.result==='Goal conceded',isSave=s.result==='Save';
+    /* pelo TIPO do resultado (funciona com rotulos renomeados, ex.: 'Gol sofrido', 'Defesa') */
+    const isGoal=resKind(s.result)==='goal',isSave=resKind(s.result)==='save';
     const d=document.createElement('div');
     d.className=`shot-item${isGoal?' goal':isSave?' save':''}`;
     const tags=[s.gk,s.moment,s.skill,s.hDistance].filter(Boolean).map(t=>`<span class="shot-tag">${stLbl(t)}</span>`).join('')
@@ -1989,6 +2047,17 @@ function buildReview(){
     <div class="kpi"><div class="kpi-n" style="color:var(--red)">${s.goals}</div><div class="kpi-l">${TX("st.goals")}</div></div>
     <div class="kpi"><div class="kpi-n">${s.savePct}%</div><div class="kpi-l">${TX("st.saveRate")}</div></div>
     <div class="kpi"><div class="kpi-n">${s.out}</div><div class="kpi-l">${stLbl("Out")}</div></div>`;
+  /* xG e PsxG do jogo, logo abaixo (mesmo calculo do painel) */
+  { const xs=xgStats(CUR.shots), falta=CUR.shots.filter(psxFalta).length;
+    let box=document.getElementById('review-xg');
+    if(!box){ box=document.createElement('div'); box.id='review-xg'; box.className='g4 mb20'; const k=document.getElementById('review-kpis'); k.parentNode.insertBefore(box,k.nextSibling); }
+    const cor=xs.nPs?(xs.prev>=0?'#1d4ed8':'var(--red)'):'var(--mute)';
+    box.innerHTML=`
+    <div class="kpi"><div class="kpi-n">${xs.n?xgFmt(xs.xg,2):'—'}</div><div class="kpi-l">${esc(_txf('st.rv.xg','xG · {n} shots on the court').replace('{n}',xs.n))}</div></div>
+    <div class="kpi"><div class="kpi-n">${xs.nPs?xgFmt(xs.ps,2):'—'}</div><div class="kpi-l">${esc(_txf('st.rv.ps','PsxG · {n} of {t} on target').replace('{n}',xs.nPs).replace('{t}',xs.alvo))}</div></div>
+    <div class="kpi"><div class="kpi-n" style="color:var(--red)">${xs.nPs?xs.psGoals:'—'}</div><div class="kpi-l">${esc(_txf('st.rv.goalsPs','Goals (shots with PsxG)'))}</div></div>
+    <div class="kpi"><div class="kpi-n" style="color:${cor}">${xs.nPs?xgSigned(xs.prev):'—'}</div><div class="kpi-l">${esc(_txf('st.rv.prev','Goals prevented (PsxG − goals)'))}</div></div>`
+    + (falta?`<div style="grid-column:1/-1;font-size:12px;color:#b45309">${esc(_txf('st.rv.missing','{n} shot(s) on target without the goal point: no PsxG yet.').replace('{n}',falta))}</div>`:''); }
   /* ── acoes ofensivas tambem entram na revisao (antes ficavam de fora) ── */
   const _oa=_asArr(CUR.offActions);
   /* segunda faixa de KPIs dentro do Game Summary: total + desfechos mais frequentes */
@@ -2117,7 +2186,8 @@ function renderHistoryShotsList(gameId){
   if(g.shots.length===0){el.innerHTML='<div style="color:var(--mute);font-size:12px;padding:8px 0;">'+TX("st.noShotsRec")+'</div>';return;}
   el.innerHTML='';
   g.shots.forEach((s,i)=>{
-    const isGoal=s.result==='Goal conceded',isSave=s.result==='Save';
+    /* pelo TIPO do resultado (funciona com rotulos renomeados, ex.: 'Gol sofrido', 'Defesa') */
+    const isGoal=resKind(s.result)==='goal',isSave=resKind(s.result)==='save';
     const tags=[s.gk,s.moment,s.skill,s.hDistance].filter(Boolean).map(t=>`<span class="shot-tag">${stLbl(t)}</span>`).join('')
       +(xgOf(s)!=null?`<span class="shot-tag" style="color:#2563eb;font-weight:600">xG ${xgFmt(xgOf(s),2)}</span>`:'');
     const d=document.createElement('div');
@@ -2668,7 +2738,7 @@ async function xgmCalibrar(manual){
 function _repintaTudo(){
   const a=document.querySelector('.page.active'); if(!a) return;
   const id=a.id.replace('page-','');
-  if(id==='dashboard') renderDashboard(); else if(id==='flow') renderFlow(); else if(id==='history') renderHistory();
+  if(id==='dashboard') renderDashboard(); else if(id==='decisive') renderDecisive(); else if(id==='flow') renderFlow(); else if(id==='history') renderHistory();
 }
 /* jogo novo ou editado (com finalizacoes na quadra) conta para a proxima calibracao */
 function xgmContaJogo(g){
@@ -3467,7 +3537,7 @@ function _drillLbl(campo, valor){
 }
 function renderDrillChips(totShots, nShots, totOffs, nOffs){
   const box = document.getElementById('dash-chips'); if (!box) return;
-  if (!_drillAtivo()){ box.innerHTML = '<span class="drhint">' + TX('st.dr.hint') + '</span>'; return; }
+  if (!_drillAtivo()){ box.innerHTML = _modoNum() ? '<span class="drhint">' + TX('st.dr.hint') + '</span>' : ''; return; }   /* a dica dos graficos so vale em Numeros */
   let h = '';
   const chip = function(campo, valor, ofensiva){
     return '<button class="drchip" title="' + esc(TX('st.dr.clearOne')) + '" onclick="drillDel(\'' + campo + '\',' + (ofensiva ? 'true' : 'false') + ')">'
@@ -3580,7 +3650,10 @@ function renderDashboard(){
 
   /* So desenha os graficos da sub-aba visivel: um canvas escondido nasce com
      tamanho zero no Chart.js e sairia em branco ao voltar para a aba. */
-  if(_dashSub==='def'){
+  const _num=_modoNum();
+  if(!_num){ try{ renderLean(shots,games,fGk); }catch(e){ console.warn('[FluxGK] painel',e); } }
+  if(!_num){ /* graficos das sub-abas so no modo Numeros */ }
+  else if(_dashSub==='def'){
     orderedChart('ch-result','bar',countBy(shots,'result'),cfgOrder(ST.results,RESULT_ORDER),resultColor,false,'result');
     orderedChart('ch-moment','bar',countBy(shots,'moment'),cfgOrder(ST.moments,MOMENT_ORDER),null,false,'moment');
     orderedChart('ch-skill','doughnut',countBy(shots,'skill'),cfgOrder(ST.skills,SKILL_ORDER),null,false,'skill');
@@ -3601,7 +3674,7 @@ function renderDashboard(){
   }
   /* abertura (sempre visivel): mapa de calor e oportunidades.
      O resumo por momento do mapa ignora so o recorte de momento. */
-  { const _semMom=Object.assign({},_drillS); delete _semMom.moment;
+  if(!_num){ const _semMom=Object.assign({},_drillS); delete _semMom.moment;
     try{ renderShotMapCard(shots,_drillAplica(_antesDoRecorte,_semMom)); }catch(e){ console.warn('[FluxGK] mapa',e); }
     try{ renderOppCard(games,fGk); }catch(e){ console.warn('[FluxGK] oportunidades',e); } }
 }
@@ -3735,6 +3808,117 @@ function renderOppCard(games,fGk){
     + '<div style="overflow-x:auto"><svg class="op-svg" viewBox="0 0 '+W+' '+H+'" style="min-width:620px" role="img" aria-label="'+esc(_txf('st.op.title','Opportunities by complexity'))+'">'+h+'</svg></div>'
     + '<div class="op-det" id="op-det"></div>';
   renderOppDetail();
+}
+
+// ═══ PAINEL ENXUTO + LANCES DECISIVOS ═════════════════════════════
+/* Limites das classes (rascunho; podem entrar na calibracao depois) */
+const GOL_IND=.7, GOL_DEF=.3, DEF_DIF=.5;
+function golClasse(p){ return p>=GOL_IND?'ind':(p>=GOL_DEF?'dif':'def'); }
+const GOL_COR={ind:'#9ca3af',dif:'#f59e0b',def:'#ef4444'};
+function _modoNum(){ const pd=document.getElementById('page-dashboard'); return !!(pd&&pd.classList.contains('modo-num')); }
+/* abertura do Painel: uma frase e tres numeros (mesmos filtros e recortes) */
+function renderLean(shots,games,fGk){
+  const box=document.getElementById('dash-lean'); if(!box) return;
+  const s=calcStats(shots), xs=xgStats(shots);
+  const comPs=shots.filter(function(x){ return psxgOf(x)!=null; });
+  const gPs=comPs.filter(function(x){ return resKind(x.result)==='goal'; });
+  const nC=function(k){ return gPs.filter(function(x){ return golClasse(psxgOf(x))===k; }).length; };
+  const dif=comPs.filter(function(x){ return psxgOf(x)>=DEF_DIF; }), difDef=dif.filter(function(x){ return resKind(x.result)!=='goal'; });
+  const semPs=s.goals-gPs.length, alvo=shots.filter(psxNoAlvo).length;
+  const um=!!(fGk&&fGk.size===1);
+  const B=function(v,c){ return '<b'+(c?' style="color:'+c+'"':'')+'>'+v+'</b>'; };
+  const corPrev=xs.nPs?(xs.prev>=0?'#1d4ed8':'#b91c1c'):'var(--mute)';
+  let frase=_txf(um?'st.ln.f1one':'st.ln.f1','In {j} games, the goalkeepers conceded {g} goals.').replace('{j}',B(games.length)).replace('{g}',B(s.goals));
+  if(xs.nPs){
+    frase+=' '+(xs.prev>=0?_txf('st.ln.f2','In the shots with PsxG, {e} goals were expected and {gp} were conceded: {p} prevented.'):_txf('st.ln.f2neg','In the shots with PsxG, {e} goals were expected and {gp} were conceded: {p} more than expected.'))
+      .replace('{e}',B(xgFmt(xs.ps,1))).replace('{gp}',B(xs.psGoals)).replace('{p}',B(xs.prev>=0?xgSigned(xs.prev):xgFmt(Math.abs(xs.prev),1),corPrev));
+    frase+=' '+_txf('st.ln.f3','{d} of the goals were saveable.').replace('{d}',B(nC('def'),'#b91c1c'));
+  } else frase+=' '+_txf('st.ln.f0','There are no shots with PsxG in this cut yet.');
+  /* retrospecto */
+  const rec={W:0,D:0,L:0}; games.forEach(function(g){ const o=outcomeDe(g); if(rec[o]!=null) rec[o]++; });
+  const link=function(js,t){ return '<a href="javascript:void(0)" onclick="'+js+'">'+esc(t)+'</a>'; };
+  box.innerHTML='<p class="ln-frase">'+frase.replace(/<b/g,'<b').replace(/(?![^<]*>)&/g,'&amp;')+'</p>'
+    + '<div class="ln-cards">'
+    +   '<div class="ln-c"><div class="ln-l">'+esc(TX('st.goalsConceded'))+'</div><div class="ln-n" style="color:var(--red)">'+s.goals+'</div>'
+    +     '<div class="ln-s">'+(xs.nPs?(B(nC('def'))+' '+esc(_txf('st.ln.cDef','saveable'))+' · '+nC('dif')+' '+esc(_txf('st.ln.cDif','hard'))+' · '+nC('ind')+' '+esc(_txf('st.ln.cInd','unsaveable'))):'')
+    +     (semPs>0?(xs.nPs?' · ':'')+'<span style="color:#b45309">'+esc(_txf('st.ln.noPs','{n} without PsxG').replace('{n}',semPs))+'</span>':'')+'</div></div>'
+    +   '<div class="ln-c"><div class="ln-l">'+esc(_txf('st.xg.prev','Goals prevented'))+'</div><div class="ln-n" style="color:'+corPrev+'">'+(xs.nPs?xgSigned(xs.prev):'—')+'</div>'
+    +     '<div class="ln-s">'+(xs.nPs?esc(_txf('st.ln.exp','expected {e} · conceded {g}').replace('{e}',xgFmt(xs.ps,1)).replace('{g}',xs.psGoals)):'')+'</div></div>'
+    +   '<div class="ln-c"><div class="ln-l">'+esc(_txf('st.ln.hard','Hard saves'))+'</div><div class="ln-n" style="color:#1d4ed8">'+difDef.length+' <span style="font-size:22px;color:var(--mute)">'+esc(_txf('st.ln.of','of'))+' '+dif.length+'</span></div>'
+    +     '<div class="ln-s">'+esc(_txf('st.ln.hardS','shots with PsxG ≥ 0.50 that were saved'))+'</div></div>'
+    + '</div>'
+    + '<div class="ln-ctx">'+s.total+' '+esc(TX('st.shots').toLowerCase())+' · '+s.saves+' '+esc(TX('st.saves').toLowerCase())+' · '+(s.total?s.savePct+'%':'—')+' '+esc(_txf('st.ln.saveRate','save rate'))
+    +   ' · '+esc(_txf('st.ln.record','record'))+' '+rec.W+'-'+rec.D+'-'+rec.L
+    +   ' · <span style="color:'+(xs.nPs<alvo?'#b45309':'var(--mute)')+'">'+esc(_txf('st.ln.cover','PsxG in {n} of {t} shots on target').replace('{n}',xs.nPs).replace('{t}',alvo))+'</span>'
+    +   ' · '+link("showPage('decisive')",_txf('st.ln.seeShots','see the shots →'))+' · '+link("showPage('numbers')",_txf('st.ln.seeNum','full numbers →'))+'</div>';
+}
+
+/* ── aba LANCES DECISIVOS: cada gol com o seu valor, defesas dificeis, jogo a jogo ── */
+let _decPick=null, _decList=[];
+function decPick(i){ _decPick=i; renderDecisive(); }
+function renderDecisive(){
+  const box=document.getElementById('dec-card'); if(!box) return;
+  const sel=document.getElementById('dec-gk');
+  if(sel){ const cur=sel.value, gks=[]; (ST.games||[]).forEach(function(g){ _asArr(g.shots).forEach(function(s){ if(s&&s.gk&&gks.indexOf(s.gk)<0) gks.push(s.gk); }); });
+    sel.innerHTML='<option value="">'+esc(TX('st.allGks'))+'</option>'+gks.sort().map(function(n){ return '<option'+(n===cur?' selected':'')+'>'+esc(n)+'</option>'; }).join(''); }
+  const gk=sel?sel.value:'';
+  const todas=[];
+  (ST.games||[]).forEach(function(g){ _asArr(g.shots).forEach(function(s){ if(!s) return; if(gk&&s.gk!==gk) return; todas.push(Object.assign({},s,{_g:g})); }); });
+  _decList=todas;
+  const gols=todas.filter(function(s){ return resKind(s.result)==='goal'; });
+  const golsPs=gols.filter(function(s){ return psxgOf(s)!=null; }), sem=gols.length-golsPs.length;
+  const dif=todas.filter(function(s){ const p=psxgOf(s); return p!=null&&p>=DEF_DIF; });
+  const defs=dif.filter(function(s){ return resKind(s.result)!=='goal'; }).sort(function(a,b){ return psxgOf(b)-psxgOf(a); });
+  const NOME={ind:_txf('st.dc.ind','Unsaveable'),dif:_txf('st.dc.dif','Hard'),def:_txf('st.dc.def','Saveable')};
+  const item=function(s){
+    const i=todas.indexOf(s), p=psxgOf(s), x=xgOf(s), cor=resKind(s.result)==='goal'?GOL_COR[golClasse(p)]:'#2563eb';
+    const hf=(s.half===1||s.half===2)?' '+_txf(s.half===1?'st.xg.hs1':'st.xg.hs2',s.half===1?'1H':'2H'):'';
+    const tags=(s.reb?'<span class="dc-tag">'+esc(_txf('st.dc.reb','rebound'))+'</span>':'')+(xgGkMarcado(s)?'<span class="dc-tag">'+esc(_txf('st.dc.gkM','goalkeeper marked'))+'</span>':'')+(s.gkIn===false||xgGkAtras(s)?'<span class="dc-tag">'+esc(_txf('st.dc.off','off the line'))+'</span>':'');
+    const vid=s._g.shotsLink?'<a class="dc-vid" href="'+esc(s._g.shotsLink)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">'+esc(_txf('st.dc.video','video'))+'</a>':'';
+    return '<div class="dc-it'+(_decPick===i?' on':'')+'" onclick="decPick('+i+')">'
+      + '<div><div class="dc-bar"><i style="width:'+Math.round(p*100)+'%;background:'+cor+'"></i>'+(x!=null?'<s style="left:'+Math.round(Math.min(1,x)*100)+'%"></s>':'')+'</div><div class="dc-val">'+xgFmt(p,2)+'</div></div>'
+      + '<div class="dc-desc">'+esc((s._g.opponent||'—')+' · '+(s.minute?s.minute+"'":'—')+hf)+'<small>'+esc(s.moment?stLbl(s.moment):'')+tags+'</small></div>'+vid+'</div>';
+  };
+  let colG='<div class="lbl-sm" style="margin-bottom:2px">'+esc(_txf('st.dc.goals','Goals conceded · {n}').replace('{n}',gols.length))+'</div>';
+  ['def','dif','ind'].forEach(function(k){
+    const L=golsPs.filter(function(s){ return golClasse(psxgOf(s))===k; }).sort(function(a,b){ return psxgOf(a)-psxgOf(b); });
+    colG+='<div class="dc-grp"><span style="color:'+(k==='def'?'#b91c1c':k==='dif'?'#92400e':'#374151')+'">'+esc(NOME[k])+'</span><span>'+L.length+'</span></div>'
+      + (L.length?L.map(item).join(''):'<div class="dc-none">'+esc(_txf('st.dc.none','none'))+'</div>');
+  });
+  if(sem) colG+='<div class="dc-grp"><span style="color:#b45309">'+esc(_txf('st.dc.noPs','Without PsxG (missing the goal point)'))+'</span><span>'+sem+'</span></div>';
+  const colD='<div class="lbl-sm" style="margin-bottom:2px">'+esc(_txf('st.dc.saves','Hard saves · {n} of {t} shots with PsxG ≥ 0.50').replace('{n}',defs.length).replace('{t}',dif.length))+'</div>'
+    + '<div class="dc-grp"><span style="color:#1d4ed8">'+esc(_txf('st.dc.order','From the hardest'))+'</span><span></span></div>'
+    + (defs.length?defs.map(item).join(''):'<div class="dc-none">'+esc(_txf('st.dc.none','none'))+'</div>');
+  /* detalhe */
+  const o=todas[_decPick]; let det=esc(_txf('st.dc.hint','Click a shot to see the detail.'));
+  if(o&&psxgOf(o)!=null){ const p=psxgOf(o), x=xgOf(o), gol=resKind(o.result)==='goal';
+    det='<b>'+esc((o._g.date||'—')+' · '+(o._g.opponent||'—')+(o.minute?' · '+o.minute+"'":'')+(o.moment?' · '+stLbl(o.moment):''))+'</b><br>'
+      + 'xG '+(x==null?'—':xgFmt(x,2))+' → PsxG '+xgFmt(p,2)+' → <b style="color:'+(gol?'#b91c1c':'#1d4ed8')+'">'+esc(stLbl(o.result)||'—')+(gol?' ('+esc(NOME[golClasse(p)].toLowerCase())+')':'')+'</b>'+(o.gk?' · '+esc(o.gk):''); }
+  /* jogo a jogo: uma barra por jogo, sem media */
+  const jogos=(ST.games||[]).filter(function(g){ return todas.some(function(s){ return s._g===g&&psxgOf(s)!=null; }); })
+    .sort(function(a,b){ return String(a.date||'').localeCompare(String(b.date||'')); });
+  let svg='';
+  if(jogos.length){
+    const W=1000,X0=40,X1=990,Y0=28,Y1=190,mid=(Y0+Y1)/2;
+    const vals=jogos.map(function(g){ const L=todas.filter(function(s){ return s._g===g&&psxgOf(s)!=null; }); const ps=L.reduce(function(a,s){ return a+psxgOf(s); },0);
+      const gg=L.filter(function(s){ return resKind(s.result)==='goal'; });
+      return {g:g,v:ps-gg.length,ind:gg.filter(function(s){ return psxgOf(s)>=GOL_IND; }).length,dif:gg.filter(function(s){ const p=psxgOf(s); return p>=GOL_DEF&&p<GOL_IND; }).length,def:gg.filter(function(s){ return psxgOf(s)<GOL_DEF; }).length}; });
+    const mx=Math.max(1,...vals.map(function(v){ return Math.abs(v.v); })), bw=(X1-X0)/vals.length;
+    svg+='<line x1="'+X0+'" y1="'+mid+'" x2="'+X1+'" y2="'+mid+'" stroke="#a3a3a3"/>';
+    vals.forEach(function(v,i){ const x=X0+i*bw+bw*.2, w=bw*.6, h=Math.abs(v.v)/mx*(mid-Y0-6), y=v.v>=0?mid-h:mid;
+      svg+='<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+Math.max(1,h).toFixed(1)+'" rx="3" fill="'+(v.v>=0?'#1d4ed8':'#b91c1c')+'"/>';
+      svg+='<text x="'+(x+w/2).toFixed(1)+'" y="'+(v.v>=0?y-6:y+h+14).toFixed(1)+'" text-anchor="middle" font-size="12" font-weight="700" font-family="JetBrains Mono,monospace">'+esc(xgSigned(v.v))+'</text>';
+      svg+='<text x="'+(x+w/2).toFixed(1)+'" y="'+(Y1+24)+'" text-anchor="middle" font-size="11.5">'+esc(String(v.g.opponent||'—').slice(0,16))+'</text>';
+      svg+='<text x="'+(x+w/2).toFixed(1)+'" y="'+(Y1+40)+'" text-anchor="middle" font-size="10.5" fill="#737373">'+esc((v.g.date||'').slice(5))+' · '+v.def+'/'+v.dif+'/'+v.ind+'</text>'; });
+    svg='<svg viewBox="0 0 1000 245" role="img" style="display:block;width:100%;height:auto">'+svg+'</svg>';
+  } else svg='<div class="hm-empty">'+esc(_txf('st.dc.noGames','No game with PsxG yet.'))+'</div>';
+  box.innerHTML='<div class="card-title">'+esc(_txf('st.dc.title','Goals conceded and hard saves · each shot with its value (PsxG)'))+'</div>'
+    + '<div class="dc-leg"><span><i style="background:#ef4444"></i>'+esc(_txf('st.dc.lDef','saveable (PsxG < 0.30)'))+'</span><span><i style="background:#f59e0b"></i>'+esc(_txf('st.dc.lDif','hard (0.30–0.70)'))+'</span><span><i style="background:#9ca3af"></i>'+esc(_txf('st.dc.lInd','unsaveable (≥ 0.70)'))+'</span><span><i style="background:#2563eb"></i>'+esc(_txf('st.dc.lSave','save'))+'</span><span>'+esc(_txf('st.dc.lTick','| mark = xG (the chance before the shot)'))+'</span></div>'
+    + '<div class="dc-two"><div>'+colG+'</div><div>'+colD+'</div></div>'
+    + '<div class="fl-det" style="margin-top:10px">'+det+'</div>';
+  const jb=document.getElementById('dec-games');
+  if(jb) jb.innerHTML='<div class="card-title">'+esc(_txf('st.dc.byGame','Goals prevented game by game · no average'))+'</div>'
+    + '<div class="dc-leg"><span><i style="background:#1d4ed8"></i>'+esc(_txf('st.dc.gUp','prevented more than expected'))+'</span><span><i style="background:#b91c1c"></i>'+esc(_txf('st.dc.gDn','conceded more than expected'))+'</span><span>'+esc(_txf('st.dc.gNum','numbers = goals saveable / hard / unsaveable'))+'</span></div>'+svg;
 }
 
 // ═══ DO LANCE AO GOL (xG -> PsxG -> gol) ═══════════════════════════
