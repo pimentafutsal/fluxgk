@@ -3,6 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
+<script src="fluxgk-audit.js"></script>  <!-- historico de alteracoes + logs (so observa) -->
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <title>FluxGK · Training Planner</title>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
@@ -29,6 +30,31 @@ body{background:var(--paper);color:var(--ink);font-family:'Space Grotesk',sans-s
 .mono{font-family:'JetBrains Mono',monospace}
 .lbl{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
 .card{background:var(--sur);border:1px solid var(--bdr);border-radius:6px;padding:20px}
+.lib-ths{display:flex;gap:6px;margin:-2px 0 12px;flex-wrap:wrap}
+.lib-th{position:relative;width:74px;height:52px;border:1px solid var(--faint);border-radius:4px;overflow:hidden;padding:0;background:var(--paper);cursor:pointer;flex:none}
+.lib-th:hover{border-color:var(--ink)}
+.lib-th img{width:100%;height:100%;object-fit:cover;display:block}
+.lib-th-vazio{display:flex;align-items:center;justify-content:center;height:100%;font-size:9px;color:var(--mute);font-family:'JetBrains Mono',monospace;text-align:center;padding:2px}
+.lib-th-n{position:absolute;left:3px;top:3px;background:rgba(10,10,10,.75);color:#fff;font:600 9px 'JetBrains Mono',monospace;border-radius:2px;padding:0 4px}
+.lib-th-mais{display:flex;align-items:center;justify-content:center;font:600 13px 'JetBrains Mono',monospace;color:var(--mute)}
+.lib-ov{position:fixed;inset:0;background:rgba(10,10,10,.62);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px}
+.lib-box{background:var(--sur);border-radius:10px;max-width:980px;width:100%;max-height:94vh;overflow:auto;padding:18px 20px}
+.lib-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+.lib-meta{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--mute);letter-spacing:.06em;text-transform:uppercase}
+.lib-tit{font-weight:700;font-size:18px;letter-spacing:-.02em;margin-top:3px}
+.lib-img{position:relative;background:var(--paper);border:1px solid var(--faint);border-radius:6px;display:flex;align-items:center;justify-content:center;min-height:240px}
+.lib-img img{max-width:100%;max-height:62vh;display:block;border-radius:6px}
+.lib-semimg{color:var(--mute);font-size:13px;padding:60px}
+.lib-nav{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:1px solid var(--faint);background:rgba(255,255,255,.92);font-size:24px;line-height:1;cursor:pointer;color:var(--ink)}
+.lib-prev{left:10px}.lib-next{right:10px}
+.lib-info{margin-top:12px;font-size:13.5px;line-height:1.55}
+.lib-tags{display:flex;gap:10px;align-items:center;margin-bottom:6px;font-size:11px;color:var(--mute)}
+.lib-desc{margin-bottom:6px}.lib-var{color:var(--mute);font-style:italic;font-size:12.5px}.lib-mat{font-family:'JetBrains Mono',monospace;font-size:10.5px;margin-top:4px}
+.lib-goal{margin-top:6px;font-weight:600}
+.lib-dots{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.lib-dot{min-width:30px;height:28px;border:1px solid var(--faint);border-radius:4px;background:var(--paper);font:600 11px 'JetBrains Mono',monospace;cursor:pointer}
+.lib-dot.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
 .fg{display:flex;flex-direction:column;gap:5px}
 .fl{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
 .fi{background:var(--paper);border:1px solid var(--faint);border-radius:4px;padding:9px 12px;color:var(--ink);font-size:14px;font-family:'Space Grotesk',sans-serif;transition:border .15s;outline:none;width:100%}
@@ -1554,6 +1580,7 @@ function renderLibrary(){
         ${s.objMet?`<span style="font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:${objColor}">${objLabel}</span>`:''}
         <span class="bdg b-n">${_ex.length} exercises</span>
       </div>
+      ${_libMiniaturas(s,_ex)}
       <div style="display:flex;gap:7px;flex-wrap:wrap">
         <button class="btn btn-o btn-sm" onclick="editSessionFromLibrary(${s.id})">${TX("common.edit")}</button>
         <button class="btn btn-o btn-sm" onclick="exportSession(${s.id})">${TX("plan.export")}</button>
@@ -1573,6 +1600,78 @@ function renderLibrary(){
   }).join('');
   document.getElementById('exportSelBtn').style.display=selectedSessions.size>0?'inline-flex':'none';
 }
+
+
+/* ── Biblioteca de sessoes: desenhos das atividades ──
+   Cada cartao mostra as miniaturas dos desenhos dos exercicios da sessao;
+   clicar abre o visualizador (desenho grande + nome, fase, duracao, descricao,
+   objetivo), com setas para passar pelos exercicios da mesma sessao.
+   Se a sessao veio sem a imagem (copia local enxuta), busca o desenho na
+   biblioteca de exercicios pelo id e, se preciso, pelo nome. */
+function _libExImg(e){
+  if(!e) return null;
+  if(e.img) return e.img;
+  const lib = savedExercises || [];
+  const porId = lib.find(function(x){ return x && x.id===e.id && x.img; });
+  if(porId) return porId.img;
+  const nome = String(e.name||'').trim().toLowerCase();
+  const porNome = nome ? lib.find(function(x){ return x && x.img && String(x.name||'').trim().toLowerCase()===nome; }) : null;
+  return porNome ? porNome.img : null;
+}
+function _libEsc(t){ return String(t==null?'':t).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function _libMiniaturas(s,_ex){
+  if(!_ex.length) return '';
+  const MAX=4;
+  const tiles=_ex.slice(0,MAX).map(function(e,i){
+    const img=_libExImg(e), nome=_libEsc(e.name||('#'+(i+1)));
+    return '<button type="button" class="lib-th" title="'+nome+'" onclick="libVerDesenho('+JSON.stringify(s.id)+','+i+')">'
+      + (img?'<img src="'+img+'" alt="'+nome+'" loading="lazy">':'<span class="lib-th-vazio">'+_libEsc(TX('plan.noDiagram','sem desenho'))+'</span>')
+      + '<span class="lib-th-n">'+(i+1)+'</span></button>';
+  }).join('');
+  const mais=_ex.length>MAX?'<button type="button" class="lib-th lib-th-mais" onclick="libVerDesenho('+JSON.stringify(s.id)+','+MAX+')">+'+(_ex.length-MAX)+'</button>':'';
+  return '<div class="lib-ths">'+tiles+mais+'</div>';
+}
+let _libVer=null;
+function libVerDesenho(sid,i){
+  const s=(savedSessions||[]).find(function(x){ return x && String(x.id)===String(sid); }); if(!s) return;
+  const ex=Array.isArray(s.exercises)?s.exercises:(s.exercises?Object.values(s.exercises):[]);
+  if(!ex.length) return;
+  _libVer={s:s,ex:ex,i:Math.max(0,Math.min(ex.length-1,i))};
+  _libVerPinta();
+}
+function libVerPasso(d){ if(!_libVer) return; const n=_libVer.ex.length; _libVer.i=(_libVer.i+d+n)%n; _libVerPinta(); }
+function libVerFecha(){ _libVer=null; const o=document.getElementById('libVerOv'); if(o) o.remove(); }
+function _libVerPinta(){
+  let o=document.getElementById('libVerOv');
+  if(!o){ o=document.createElement('div'); o.id='libVerOv'; o.className='lib-ov';
+    o.addEventListener('click',function(ev){ if(ev.target===o) libVerFecha(); });
+    document.body.appendChild(o); }
+  const v=_libVer, e=v.ex[v.i]||{}, img=_libExImg(e), n=v.ex.length;
+  const _dt=v.s.date?new Date(v.s.date):null;
+  const dia=(_dt&&!isNaN(_dt))?_dt.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):(v.s.date||'');
+  const pontos=v.ex.map(function(x,k){ return '<button type="button" class="lib-dot'+(k===v.i?' on':'')+'" onclick="_libVer.i='+k+';_libVerPinta()" title="'+_libEsc(x.name||'')+'">'+(k+1)+'</button>'; }).join('');
+  o.innerHTML='<div class="lib-box" role="dialog" aria-modal="true">'
+    + '<div class="lib-top"><div><div class="lib-meta">'+_libEsc(dia)+(v.s.time?' · '+_libEsc(v.s.time):'')+' · '+_libEsc(v.s.objective||typeLabel(v.s.type)||'')+'</div>'
+    +   '<div class="lib-tit">#'+String(v.i+1).padStart(2,'0')+' · '+_libEsc(e.name||'—')+'</div></div>'
+    +   '<button type="button" class="btn btn-o btn-sm" onclick="libVerFecha()" aria-label="'+_libEsc(TX('common.close','Fechar'))+'">✕</button></div>'
+    + '<div class="lib-img">'+(img?'<img src="'+img+'" alt="'+_libEsc(e.name||'')+'">':'<div class="lib-semimg">'+_libEsc(TX('plan.noDiagram','sem desenho'))+'</div>')
+    +   (n>1?'<button type="button" class="lib-nav lib-prev" onclick="libVerPasso(-1)" aria-label="anterior">‹</button><button type="button" class="lib-nav lib-next" onclick="libVerPasso(1)" aria-label="próximo">›</button>':'')+'</div>'
+    + '<div class="lib-info">'
+    +   '<div class="lib-tags">'+(e.phase?'<span class="bdg b-n">'+_libEsc(phaseLabel(e.phase))+'</span>':'')+(e.duration?'<span class="mono">'+_libEsc(e.duration)+'min</span>':'')+(e.players?'<span class="mono">'+_libEsc(e.players)+'p</span>':'')+'</div>'
+    +   (e.desc?'<div class="lib-desc">'+_libEsc(e.desc)+'</div>':'')
+    +   (e.variations?'<div class="lib-var">↗ '+_libEsc(e.variations)+'</div>':'')
+    +   (e.materials?'<div class="lib-mat">MAT: '+_libEsc(e.materials)+'</div>':'')
+    +   (e.goal?'<div class="lib-goal">→ '+_libEsc(e.goal)+'</div>':'')
+    + '</div>'
+    + (n>1?'<div class="lib-dots">'+pontos+'</div>':'')
+    + '</div>';
+}
+document.addEventListener('keydown',function(ev){
+  if(!_libVer) return;
+  if(ev.key==='Escape') libVerFecha();
+  else if(ev.key==='ArrowRight') libVerPasso(1);
+  else if(ev.key==='ArrowLeft') libVerPasso(-1);
+});
 
 function toggleSelect(id,checked){
   if(checked) selectedSessions.add(id); else selectedSessions.delete(id);
