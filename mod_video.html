@@ -1999,12 +1999,18 @@ function idbOpen(){
 }
 async function idbSet(k, v){ try{ const db = await idbOpen(); return await new Promise((res, rej) => { const tx = db.transaction(IDB_STORE, 'readwrite'); tx.objectStore(IDB_STORE).put(v, k); tx.oncomplete = () => res(true); tx.onerror = () => rej(tx.error); }); }catch(e){ return false; } }
 async function idbGet(k){ try{ const db = await idbOpen(); return await new Promise((res) => { const tx = db.transaction(IDB_STORE, 'readonly'); const rq = tx.objectStore(IDB_STORE).get(k); rq.onsuccess = () => res(rq.result || null); rq.onerror = () => res(null); }); }catch(e){ return null; } }
+/* O Chrome as vezes nunca responde a uma consulta de permissao de um atalho de
+   arquivo antigo (a promessa fica pendurada para sempre). Era isso que fazia o
+   botao "Abrir" do projeto nao fazer nada. Toda consulta agora tem prazo. */
+function _prazo(promessa, ms, seEsgotar){
+  return Promise.race([promessa, new Promise(function(res){ setTimeout(function(){ res(seEsgotar); }, ms); })]);
+}
 async function ensurePerm(handle){
   try{
     if (!handle || !handle.queryPermission) return false;
     const opts = { mode: 'read' };
-    if ((await handle.queryPermission(opts)) === 'granted') return true;
-    if ((await handle.requestPermission(opts)) === 'granted') return true;
+    if ((await _prazo(handle.queryPermission(opts), 2000, 'sem-resposta')) === 'granted') return true;
+    if ((await _prazo(handle.requestPermission(opts), 30000, 'sem-resposta')) === 'granted') return true;
   }catch(e){}
   return false;
 }
@@ -2096,10 +2102,15 @@ async function arquivoPeloAtalho(chave, pedirPermissao){
   const h = await idbGet('vfile:' + chave); if (!h) return null;
   try {
     const op = { mode: 'read' };
-    if (h.queryPermission && (await h.queryPermission(op)) !== 'granted'){
-      if (!pedirPermissao || !h.requestPermission || (await h.requestPermission(op)) !== 'granted') return null;
+    if (h.queryPermission){
+      const q = await _prazo(h.queryPermission(op), 2000, 'sem-resposta');
+      /* atalho que nao responde: segue pela pasta do projeto (que regrava um atalho novo) */
+      if (q === 'sem-resposta'){ console.warn('[FluxGK] atalho do video sem resposta, procurando pela pasta:', chave); return null; }
+      if (q !== 'granted'){
+        if (!pedirPermissao || !h.requestPermission || (await _prazo(h.requestPermission(op), 30000, 'sem-resposta')) !== 'granted') return null;
+      }
     }
-    return await h.getFile();
+    return await _prazo(h.getFile(), 5000, null);
   } catch (e) { return null; }      /* arquivo apagado ou movido para fora do alcance */
 }
 /* arquivos de video da pasta do projeto, com tamanho (para achar renomeados) */
