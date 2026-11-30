@@ -6298,7 +6298,13 @@ function cineZoomFixar(){
   cineZoomPaint();
   log(z.zoom > 1.001 ? TX('vid.cine.zoomSaved') : TX('vid.cine.zoomCleared'));
 }
-/* arrastar a imagem move o enquadramento (so com zoom) */
+/* arrastar a imagem move o enquadramento (so com zoom).
+   Um toque solta/pausa o video; segurar e arrastar reposiciona.
+   O "click" do navegador chega DEPOIS do mouseup (quando a marca de arraste
+   ja tinha saido), entao todo arraste tambem soltava o video. Agora o fim do
+   arraste fica registrado e o click logo em seguida e ignorado. */
+let _cineArrastouEm = 0;
+const CINE_LIMIAR_ARRASTE = 5;      /* px: abaixo disso conta como toque */
 function cineLigarPan(){
   const stage = $('cineStage'); if (!stage) return;
   let ini = null;
@@ -6314,7 +6320,8 @@ function cineLigarPan(){
   document.addEventListener('mousemove', (e) => {
     if (!ini) return;
     const dx = e.clientX - ini.x, dy = e.clientY - ini.y;
-    if (Math.abs(dx) + Math.abs(dy) > 3) ini.mexeu = true;
+    if (!ini.mexeu && Math.abs(dx) + Math.abs(dy) <= CINE_LIMIAR_ARRASTE) return;   /* ainda e um toque */
+    ini.mexeu = true;
     const it = cineItem(); if (!it) return;
     const v = $('cineVid');
     const w = v.clientWidth || 1, h = v.clientHeight || 1;
@@ -6329,7 +6336,7 @@ function cineLigarPan(){
     const mexeu = ini.mexeu, z = ini.atual;
     stage.classList.remove('panning');
     ini = null;
-    if (mexeu && z) cineVistaAplica(z);   /* fica na tela; Fixar e que grava */
+    if (mexeu){ _cineArrastouEm = Date.now(); if (z) cineVistaAplica(z); }   /* fica na tela; Fixar e que grava */
   });
 }
 
@@ -6417,6 +6424,7 @@ function cineWire(){
   });
   $('cineStage').addEventListener('click', (e) => {
     if ($('cineStage').classList.contains('panning')) return;   /* foi arraste, nao clique */
+    if (Date.now() - _cineArrastouEm < 400) return;                 /* click que vem no fim de um arraste */
     /* apresentacao: com caneta na mao, clicar e desenhar; parado num desenho, so play/espaco seguem */
     if (_cine && _cine.apr){
       if (aprInk.tool || e.target === $('cineLoc')) return;
