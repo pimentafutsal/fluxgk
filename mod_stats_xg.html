@@ -2508,7 +2508,8 @@ function xgMomKind(m){
   if(i>=0) return XG_MOM_KIND[i];
   const n=_xgNorm(m);
   const NOMES={'saida de pressao':'pres','ataque organizado':'org','transicao':'trans','bola parada':'bs','jogo especial':'sp',
-               'leaving pressure':'pres','organized attack':'org','transition':'trans','ball stop':'bs','special game':'sp'};
+               'leaving pressure':'pres','organized attack':'org','transition':'trans','ball stop':'bs','special game':'sp',
+               '5x4':'cinco','goleiro linha':'cinco','power play':'cinco','incorporacao':'inc','goalkeeper incorporation':'inc'};
   if(NOMES[n]) return NOMES[n];
   const lista=_asArr(ST.moments); i=lista.indexOf(m);
   if(i>=0&&i<5&&lista.length>=5&&!lista.some(v=>XG_MOM_DEF.indexOf(v)>=0)) return XG_MOM_KIND[i];
@@ -2788,33 +2789,62 @@ function renderCal(){
   box.innerHTML=h;
 }
 
+/* ── xG (modelo de 01/12/2026, aprovado no prototipo com os dados reais) ──
+   logit(xG) = base pela distancia + angulo de gol VISIVEL + contexto.
+   - distancia: a chance cai rapido nos primeiros metros (curva logistica);
+   - angulo visivel: quanto da boca do gol o finalizador enxerga entre as traves
+     (chute quase sem angulo vale quase zero);
+   - tipo de ataque (momento de jogo), pressao, defensores de linha, parte do
+     corpo, assistencia, rebote, posicao do goleiro;
+   - valores padrao neutros: nao marcar nada nao altera o xG;
+   - nivel ancorado em ~9-10% de conversao (Copa do Mundo de Futsal 2024).
+   A calibracao a cada 5 jogos ajusta os pesos (XGM.xg.*) e mantem o nivel. */
+const XGN={ a:0.46, b:-0.26, ang:1.0, livre:1.0,
+  tipo:{ trans:0.35, pres:0.25, org:0, bs:-0.30, sp:0.10, cinco:0.10, inc:0.25 },
+  sub:{ corner:-0.40, throwin:-0.25, freekick:-0.20, '5x4':0.10, '4x3':0.05 },
+  press:-0.40, def:[0,-0.30,-0.60,-0.85,-1.05], body:{ dom:0, ndom:-0.30, head:-0.50, other:-0.70 },
+  assist:0.15, reb:{ imediato:0.60, curto:0.30, tempo:0 }, foraLinha:1.40,
+  pen:0.85, dez:0.65 };
+function xgAngVisivel(d,x){ d=Math.max(.05,d); return Math.abs(Math.atan2(1.5-x,d)-Math.atan2(-1.5-x,d)); }
+function xgLogit(s){
+  const p=xgPosOf(s); const d=Math.max(0,p.d), x=p.x, dm=Math.hypot(x,d);
+  let L=XGN.a+XGN.b*XGM.xg.dist*dm;
+  const ac=2*Math.atan(1.5/Math.max(.3,dm));
+  L+=XGN.ang*XGM.xg.ang*Math.log(Math.max(.02,xgAngVisivel(d,x)/ac));
+  const k=xgMomKind(s.moment);
+  L+=(s.xgSub&&XGN.sub[s.xgSub]!=null)?XGN.sub[s.xgSub]:(XGN.tipo[k]||0);
+  if(s.press) L+=XGN.press;
+  L+=XGN.def[Math.min(parseInt(s.defs,10)||0,4)];
+  L+=XGN.body[s.body]||0;
+  if(s.assist) L+=XGN.assist;
+  if(s.reb) L+=(XGN.reb[s.rebT]||0)*XGM.xg.reb;
+  return {L:L,dm:dm};
+}
 function xgCompute(s){
   if(!s) return null;
   const gkIn=s.gkIn!==false;
-  if(s.setPiece==='pen') return gkIn?.76:.95;
-  if(s.setPiece==='10m') return gkIn?.65:.88;
+  if(s.setPiece==='pen') return gkIn?XGN.pen:.95;
+  if(s.setPiece==='10m') return gkIn?XGN.dez:.90;
   const p=xgPosOf(s); if(!p) return null;
-  const d=Math.max(0,p.d), x=p.x, dm=Math.hypot(x,d);
-  const distF=Math.max(0,1-Math.pow(dm/XG_DMAX,XG_CFG.dist*XGM.xg.dist));
-  const aF=Math.max(0,1-Math.atan2(Math.abs(x),d)/(Math.PI/2)*XG_CFG.ang*XGM.xg.ang);
-  let b=XG_CFG.base*distF*aF;
-  b*=XG_BODY[s.body]||1;
-  b*=xgMomMult(s.moment,s.xgSub);
-  if(s.assist) b*=1.10;
-  b*=s.press?.82:1.08;
-  if(gkIn) b*=.62; else b=Math.max(b*1.30,.88-Math.min(dm/32,1)*.38);
+  const r=xgLogit(s); let L=r.L;
   if(gkIn&&xgGeo(s)){
     /* posicao do goleiro marcada (ou rebote): compara o angulo LIVRE real com o do goleiro
        estimado. Marcar o goleiro onde o sistema ja o estimava nao muda nada; mal
        posicionado (mais gol livre) aumenta; bem fechado diminui. */
     const fl=function(A){ return .35+.9*((A&&A.gol)?A.livre/A.gol:0); };
     const fM=fl(xgAngulos(s)), fA=fl(xgAngulos(Object.assign({},s,{gkPos:null,reb:false})));
-    b*=Math.pow(fM/Math.max(.05,fA),XGM.xg.livre);
+    L+=XGN.livre*XGM.xg.livre*Math.log(fM/Math.max(.05,fA));
   }
-  if(s.reb) b*=Math.pow(XG_REB[s.rebT]||1,XGM.xg.reb);
-  b*=[1,.9,.8,.72,.65][Math.min(parseInt(s.defs,10)||0,4)];
+  if(!gkIn) L+=XGN.foraLinha;
+  let b=1/(1+Math.exp(-L));
+  /* goleiro fora da linha do chute: gol praticamente sem goleiro na frente */
+  if(!gkIn){
+    /* o piso tambem respeita o angulo visivel: gol vazio, mas da linha de fundo continua dificil */
+    const pp=xgPosOf(s), ac=2*Math.atan(1.5/Math.max(.3,r.dm)), fa=Math.sqrt(Math.min(1,xgAngVisivel(Math.max(0,pp.d),pp.x)/ac));
+    b=Math.max(b,(.88-Math.min(r.dm/32,1)*.38)*fa*[1,.9,.8,.72,.65][Math.min(parseInt(s.defs,10)||0,4)]);
+  }
   b*=XGM.kxg;
-  return Math.round(Math.min(Math.max(b,.01),.97)*1000)/1000;
+  return Math.round(Math.min(Math.max(b,.005),.97)*1000)/1000;
 }
 /* ── PsxG: gols esperados DEPOIS do chute (so chutes no alvo) ──
    Mede quao dificil era defender a bola que de fato chegou. Entra:
