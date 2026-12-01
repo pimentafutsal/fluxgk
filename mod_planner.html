@@ -276,6 +276,10 @@ select.fi option{background:var(--paper)}
         <div data-i18n="plan.equipment" class="fl">Equipment / Materials</div>
         <input class="fi" id="exMat" placeholder="e.g. 4 balls, 2 cones, agility ladder..." data-i18n-placeholder="plan.ph.equipment">
       </div>
+      <label id="exAlsoLibWrap" style="display:flex;align-items:center;gap:8px;font-size:13px;margin:-6px 0 14px;cursor:pointer">
+        <input type="checkbox" id="exAlsoLib" style="width:16px;height:16px;accent-color:var(--ink)">
+        <span data-i18n="plan.alsoLib">Also save to the exercise library</span>
+      </label>
       <div style="display:flex;gap:10px">
         <button data-i18n="plan.saveExercise" class="btn btn-p" onclick="confirmEx()">Save Exercise</button>
         <button data-i18n="common.cancel" class="btn btn-o" onclick="closeWizard()">Cancel</button>
@@ -747,6 +751,8 @@ function openWizard(idx=-1, mode='session'){
   document.getElementById('exVar').value     = ex?ex.variations:'';
   document.getElementById('exMat').value     = ex?ex.materials:'';
   if(ex&&ex.img) setExImg(ex.img); else clearExImg();
+  { const w=document.getElementById('exAlsoLibWrap'), c=document.getElementById('exAlsoLib');
+    if(w) w.style.display=(mode==='lib')?'none':'flex'; if(c) c.checked=false; }
   /* abrir um exercicio ja feito traz o desenho dele para poder alterar */
   _currentTatica = (ex && ex.tatica) || null; _updTaticaBtn();
   document.getElementById('wizModal').classList.add('open');
@@ -786,10 +792,14 @@ function confirmEx(){
     _libEditId=null;
     return;
   }
+  /* mantem a ligacao com a biblioteca ao editar na sessao */
+  if(editIdx>=0 && exercises[editIdx] && exercises[editIdx].libId) ex.libId=exercises[editIdx].libId;
+  const _alsoLib=!!(document.getElementById('exAlsoLib')||{}).checked;
   if(editIdx>=0) exercises[editIdx]=ex; else exercises.push(ex);
-  renderExercises();
+  const _idx=editIdx>=0?editIdx:exercises.length-1;
   closeWizard();
-  toast(editIdx>=0?TX('plan.msg.exUpdated'):TX('plan.msg.exAdded'));
+  if(_alsoLib){ saveExToLib(_idx,true); }
+  else { renderExercises(); toast(editIdx>=0?TX('plan.msg.exUpdated'):TX('plan.msg.exAdded')); }
 }
 
 // ── EXERCISE LIBRARY ──────────────────────────────────────────
@@ -955,9 +965,50 @@ function renderExLib(){
     </div>`;
   }).join('');
 }
+
+/* ── Salvar na biblioteca um exercicio criado no planejamento ──
+   O exercicio da sessao guarda libId (o id dele na biblioteca). Assim o botao
+   sabe se ja esta la, se mudou desde entao (atualizar) ou se e novo. */
+const _LIB_CAMPOS=['phase','name','duration','players','desc','goal','variations','materials','img','tatica'];
+function _libDoEx(ex){ return ex&&ex.libId!=null ? (savedExercises||[]).find(function(x){ return x&&String(x.id)===String(ex.libId); }) : null; }
+function _libIgual(a,b){ return _LIB_CAMPOS.every(function(k){ return JSON.stringify(a[k]==null?null:a[k])===JSON.stringify(b[k]==null?null:b[k]); }); }
+function _libBotao(ex,i){
+  const l=_libDoEx(ex);
+  if(l && _libIgual(ex,l)) return '<span class="bdg b-ok" style="align-self:center" title="'+TX('plan.inLibT','Saved in the exercise library')+'">✓ '+TX('plan.inLib','In library')+'</span>';
+  return '<button class="btn btn-o btn-sm" onclick="saveExToLib('+i+')">'+(l?TX('plan.updLib','Update in library'):TX('plan.toLib','Save to library'))+'</button>';
+}
+function saveExToLib(i,doFormulario){
+  const ex=exercises[i]; if(!ex) return;
+  const l=_libDoEx(ex);
+  let id;
+  if(l){
+    if(_libIgual(ex,l)){ renderExercises(); toast(TX('plan.msg.alreadyLib','This exercise is already in the library')); return; }
+    if(!confirm(TX('plan.updLibQ','Update "{n}" in the exercise library with the changes made in this session?').replace('{n}',l.name||ex.name))){
+      if(!confirm(TX('plan.newLibQ','Save it as a new exercise in the library instead?'))){ renderExercises(); return; }
+      id=Date.now();
+    } else id=l.id;
+  } else {
+    const nome=String(ex.name||'').trim().toLowerCase();
+    const mesmo=nome&&(savedExercises||[]).find(function(x){ return x&&String(x.name||'').trim().toLowerCase()===nome; });
+    if(mesmo&&!confirm(TX('plan.dupLibQ','The library already has an exercise named "{n}". Save another one with the same name?').replace('{n}',mesmo.name))){ renderExercises(); return; }
+    id=Date.now();
+  }
+  const lib={id:id};
+  _LIB_CAMPOS.forEach(function(k){ if(ex[k]!=null&&ex[k]!=='') lib[k]=ex[k]; else if(k!=='img'&&k!=='tatica') lib[k]=ex[k]==null?'':ex[k]; });
+  if(!lib.img) lib.img=null;
+  if(ex.imgQ) lib.imgQ=ex.imgQ;
+  const li=savedExercises.findIndex(function(x){ return x&&x.id===id; });
+  if(li>=0) savedExercises[li]=lib; else savedExercises.unshift(lib);
+  _persistExercise(lib);
+  ex.libId=id;
+  renderExercises();
+  try{ renderExLib(); }catch(e){}
+  toast(li>=0?TX('plan.msg.libUpdated'):TX('plan.msg.libSaved'));
+}
+
 function addLibToSession(i){
   const src=savedExercises[i]; if(!src) return;
-  const copy=Object.assign({}, src, {id:Date.now()});
+  const copy=Object.assign({}, src, {id:Date.now(), libId:src.id});
   exercises.push(copy);
   _sessionOpen=true;
   toast('"'+copy.name+TX('plan.addedToSession'));
@@ -1118,6 +1169,7 @@ function renderExercises(){
           <button class="btn btn-o btn-sm" onclick="moveEx(${i},-1)" ${i===0?'disabled style="opacity:.35;cursor:default"':''} title="${TX('plan.moveUp')}">↑</button>
           <button class="btn btn-o btn-sm" onclick="moveEx(${i},1)" ${i===exercises.length-1?'disabled style="opacity:.35;cursor:default"':''} title="${TX('plan.moveDown')}">↓</button>
           <button class="btn btn-o btn-sm" onclick="openWizard(${i})">${TX("common.edit")}</button>
+          ${_libBotao(ex,i)}
           <button class="btn-danger" onclick="rmEx(${i})">${TX("common.remove")}</button>
         </div>
       </div>
