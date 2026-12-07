@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-fx-hub>
 <head>
 <meta charset="UTF-8">
 <script src="fluxgk-audit.js"></script>  <!-- historico de alteracoes + logs (so observa) -->
@@ -85,7 +85,6 @@ html,body{height:100%;background:#0a0a0a;font-family:'Space Grotesk',sans-serif;
 .hst:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 .hsv{font-size:21px;font-weight:700;color:var(--ink);font-family:'JetBrains Mono',monospace}
 .hsl{font-size:9px;color:var(--mute);font-family:'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;margin-top:2px}
-.mgrid{display:grid;gap:9px}
 
 /* ---------- LARGURA: notebook + iPad ----------
    O hub nasceu para celular e esticava ate a borda no monitor.
@@ -97,13 +96,8 @@ html,body{height:100%;background:#0a0a0a;font-family:'Space Grotesk',sans-serif;
 .hnav{padding:0}
 .hnav>*:first-child{margin-left:max(16px,calc((100% - var(--maxw))/2))}
 .hnav>*:last-child{margin-right:max(16px,calc((100% - var(--maxw))/2))}
-/* cards dos modulos: 1 coluna no celular, 2 no iPad retrato, 3 no notebook */
 @media(min-width:680px){
-  .mgrid{grid-template-columns:1fr 1fr;gap:11px}
   .hbody{padding-left:24px;padding-right:24px}
-}
-@media(min-width:1100px){
-  .mgrid{grid-template-columns:repeat(3,1fr)}   /* 6 modulos = 2 linhas de 3 */
 }
 /* barra do modulo alinhada com o mesmo limite */
 .mtbar{padding:0}
@@ -181,11 +175,95 @@ html,body{height:100%;background:#0a0a0a;font-family:'Space Grotesk',sans-serif;
 .empty{text-align:center;padding:26px 14px;color:var(--mute);font-size:13px}
 .toastEl{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:11px 18px;border-radius:9px;font-size:13px;font-weight:500;z-index:200;opacity:0;transition:opacity .25s;pointer-events:none;max-width:88vw;text-align:center}
 .toastEl.show{opacity:1}
+
+/* ---------- HUB EM ÓRBITA (07/12/2026) ----------
+   Escudo do clube no centro, módulos em volta ligados por linhas.
+   Tema escuro (padrão) e claro; "ver no celular" força a lista.
+   Cores dos grupos: Treino verde · Jogo laranja · Goleiro roxo. */
+#scr-home{--hb:#07090c;--hc:#12161c;--hcg:rgba(18,22,28,.6);--hl:#232832;--ht:#f2f2ef;--hm:#8a8f98;--hesc:#0d141b;--hclub:#00aeef;--hglow:rgba(0,174,239,.13);--hsel:rgba(0,174,239,.14);
+  background:var(--hb);color:var(--ht);position:relative;transition:background .3s;color-scheme:dark}
+#scr-home.claro{color-scheme:light;--hb:#f3f4f1;--hc:#fff;--hcg:rgba(255,255,255,.66);--hl:#dcdfe3;--ht:#0f1115;--hm:#6b7079;--hesc:#fff}
+#scr-home::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(60% 50% at 50% 55%,var(--hglow),transparent 70%)}
+#scr-home .hnav{position:relative;z-index:2;background:transparent!important;border-bottom:1px solid var(--hl);height:60px}
+#scr-home .hbadge{background:var(--hcg);border:1px solid var(--hl)}
+#scr-home .hbph,#scr-home .hcname{color:var(--ht)}
+#scr-home .hcseas{color:var(--hm)}
+#scr-home .hswap{border-color:var(--hl);background:var(--hcg);color:var(--ht)}
+#scr-home .hswap:hover{border-color:var(--hclub);background:var(--hcg)}
+#scr-home .hnbtn{background:var(--hcg);border:1px solid var(--hl);color:var(--hm)}
+#scr-home .hnbtn:hover,#scr-home .hnbtn.on{color:var(--hclub);border-color:var(--hclub)}
+#scr-home .hudot{background:var(--hcg);border-color:var(--hl);color:var(--ht)}
+.hbusca{height:40px;display:flex;align-items:center;gap:8px;border:1px solid var(--hl);border-radius:10px;padding:0 12px;color:var(--hm);cursor:pointer;background:var(--hcg);font:13px 'Space Grotesk',sans-serif;white-space:nowrap;min-width:0}
+.hbusca:hover{border-color:var(--hclub)}
+.hbusca svg{flex:none}
+.hbusca kbd{font:500 10.5px 'JetBrains Mono',monospace;border:1px solid var(--hl);border-radius:5px;padding:1px 6px;margin-left:10px}
+@media(max-width:860px){.hbusca .hbtx,.hbusca kbd{display:none}.hbusca{width:40px;justify-content:center;padding:0}}
+@media(max-width:560px){#hbCel,#scr-home .hnav .hnbtn.hset{display:none}#scr-home .hnr{gap:7px}}
+#scr-home .hbody{position:relative;z-index:1}
+#scr-home .hgreet{text-align:center;font-size:30px;letter-spacing:-.025em;color:var(--ht);margin-top:4px}
+#scr-home .hgsub{text-align:center;color:var(--hm);margin-bottom:0}
+.hchips{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:12px;margin-bottom:4px}
+#scr-home .hst,.hchip{display:inline-flex;align-items:baseline;gap:6px;font:500 11.5px 'JetBrains Mono',monospace;color:var(--hm);border:1px solid var(--hl);border-radius:999px;padding:5px 13px;background:var(--hcg);transform:none}
+#scr-home .hst:hover{border-color:var(--hclub);transform:none}
+#scr-home .hsv{font-size:12.5px;color:var(--ht)}
+#scr-home .hsl{font-size:11px;letter-spacing:.03em;text-transform:none;color:var(--hm);margin:0}
+#st-gk-out{margin:0!important;font-size:10.5px!important;color:#f59e0b!important}
+.hchip b{color:var(--ht);font-weight:600}
+#scr-home .orb-wrap{position:relative;margin-top:4px;max-width:none}
+.orb{position:relative;width:1000px;height:620px;transform-origin:0 0}
+.orb-bg{position:absolute;left:0;top:0;width:1000px;height:620px;overflow:visible}
+.orb-lk{stroke:var(--hl);stroke-width:1.3;fill:none;stroke-dasharray:1;transition:stroke .15s,opacity .15s}
+.orb.anima .orb-lk{animation:orbTraca .9s ease .35s backwards}
+@keyframes orbTraca{from{stroke-dashoffset:1}}
+.orb-lk.on{stroke:var(--c);stroke-width:2.2}
+.orb-esc{position:absolute;left:500px;top:310px;transform:translate(-50%,-50%);width:190px;height:190px}
+.orb-anel{transform-origin:95px 95px;animation:orbGira 40s linear infinite}
+@keyframes orbGira{to{transform:rotate(360deg)}}
+.orb-resp{transform-origin:95px 95px;animation:orbResp 4s ease-in-out infinite}
+@keyframes orbResp{50%{transform:scale(1.06);opacity:.55}}
+.ocard{position:absolute;width:218px;display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:14px;cursor:pointer;background:var(--hcg);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.08);transform:translate(-50%,-50%);transition:transform .2s,opacity .2s,box-shadow .2s,border-color .2s}
+#scr-home.claro .ocard{border-color:rgba(0,0,0,.08)}
+.orb.anima .ocard{animation:orbSai .6s cubic-bezier(.2,.8,.2,1) calc(var(--i)*55ms) backwards}
+@keyframes orbSai{from{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.3);opacity:0}}
+.ocard:hover,.ocard.on,.ocard:focus-visible{outline:none;border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 10px 30px -8px var(--c);transform:translate(-50%,-50%) translateY(-3px)}
+.orb.dim .ocard:not(.on){opacity:.35}.orb.dim .orb-lk:not(.on){opacity:.2}
+.oico{width:34px;height:34px;flex:none;border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--cb)}
+.oico svg{width:19px;height:19px;fill:none;stroke:var(--c);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.otx{min-width:0}
+.otx b{display:block;font-size:13.5px;font-weight:600;line-height:1.25;color:var(--ht);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.olive{display:block;font:500 10px 'JetBrains Mono',monospace;color:var(--hm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.olive i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--c);margin-right:5px;vertical-align:1px;opacity:.8}
+.odesc{display:none;font-size:11.5px;color:var(--hm);margin-top:1px}
+.orb-info{text-align:center;color:var(--hm);font-size:13px;min-height:40px;margin-top:4px}
+.orb-info b{color:var(--ht)}
+#scr-home.lista .orb-wrap{width:auto!important;height:auto!important;max-width:460px}
+#scr-home.lista .orb{width:auto;height:auto;transform:none!important;display:flex;flex-direction:column;gap:8px}
+#scr-home.lista .orb-bg,#scr-home.lista .orb-info{display:none}
+#scr-home.lista .orb-esc{position:relative;left:auto;top:auto;transform:none;margin:0 auto 6px;width:130px;height:130px}
+#scr-home.lista .orb-esc svg{width:130px;height:130px}
+#scr-home.lista .ocard{position:relative;left:auto!important;top:auto!important;width:100%;transform:none!important;order:var(--o);padding:12px 14px;border-left:3px solid var(--c)}
+#scr-home.lista .odesc{display:block}
+#scr-home.lista .ocard.temlive .odesc{display:none}
+#scr-home.lista .hgreet{font-size:24px}
+#scr-home .langrow{border-top-color:var(--hl);max-width:920px}
+#scr-home .langsw{background:var(--hcg);border-color:var(--hl)}
+#scr-home .langbtn{color:var(--hm)}
+#scr-home .langbtn+.langbtn{border-left-color:var(--hl)}
+#scr-home .langbtn:hover{background:transparent;color:var(--ht)}
+#scr-home .langbtn.on{background:var(--ht);color:var(--hb)}
+.hpal{position:fixed;inset:0;z-index:150;background:rgba(0,0,0,.5);display:none;align-items:flex-start;justify-content:center;padding-top:12vh}
+.hpal.ab{display:flex}
+.hpal .bx{width:min(520px,92vw);background:var(--hc);border:1px solid var(--hl);border-radius:14px;overflow:hidden;box-shadow:0 30px 80px -20px rgba(0,0,0,.6)}
+.hpal input{width:100%;border:0;border-bottom:1px solid var(--hl);background:transparent;color:var(--ht);font:16px 'Space Grotesk',sans-serif;padding:14px 16px;outline:none}
+.hpal .it{display:flex;gap:10px;align-items:center;padding:10px 16px;cursor:pointer;font-size:14px;color:var(--ht)}
+.hpal .it.sel,.hpal .it:hover{background:var(--hsel)}
+.hpal .it span{margin-left:auto;font:11px 'JetBrains Mono',monospace;color:var(--hm)}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 </style>
 <script src="fluxgk-i18n.js"></script>
+<script src="fluxgk-tema.js"></script>  <!-- base comum: tema e tons da cor do clube -->
 </head>
 <body>
 
@@ -212,8 +290,11 @@ html,body{height:100%;background:#0a0a0a;font-family:'Space Grotesk',sans-serif;
     <div class="hbadge" id="hbadge"><span class="hbph" id="hbph">GK</span><img id="hbimg" src="" alt="Club badge" data-i18n-alt="hub.altBadge" style="display:none"></div>
     <div class="hct"><span class="hcname" id="hcname">FluxGK</span><span class="hcseas" id="hcseas">—</span></div>
     <div class="hnr">
+      <button class="hbusca" onclick="hubBusca()" aria-label="Search module" data-i18n-aria="hub.search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span class="hbtx" data-i18n="hub.search">Search module</span><kbd>⌘K</kbd></button>
+      <button class="hnbtn" id="hbCel" onclick="hubCel()" title="Mobile view" aria-label="Mobile view" aria-pressed="false" data-i18n-title="hub.mobileView" data-i18n-aria="hub.mobileView"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></button>
+      <button class="hnbtn" id="hbTema" onclick="hubTema()" title="Light / dark theme" aria-label="Light / dark theme" data-i18n-title="hub.theme" data-i18n-aria="hub.theme"></button>
       <button class="hswap" onclick="openSwitch()" aria-label="Switch club or season" data-i18n-aria="hub.ariaSwitch" data-i18n="hub.switch">SWITCH</button>
-      <button class="hnbtn" onclick="openSettings()" title="Settings" aria-label="Open settings" data-i18n-title="common.settings" data-i18n-aria="hub.ariaOpenSettings">
+      <button class="hnbtn hset" onclick="openSettings()" title="Settings" aria-label="Open settings" data-i18n-title="common.settings" data-i18n-aria="hub.ariaOpenSettings">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06-.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       </button>
       <div class="hudot" id="hudot" onclick="openSettings()" role="button" tabindex="0" aria-label="Profile and settings" data-i18n-aria="hub.ariaProfile" onkeydown="kbAct(event,openSettings)">GK</div>
@@ -221,13 +302,15 @@ html,body{height:100%;background:#0a0a0a;font-family:'Space Grotesk',sans-serif;
   </div>
   <div class="hbody">
     <div class="hgreet" id="htime" data-i18n="hub.welcome">Welcome</div>
-    <div class="hgsub"><span id="hcoach" data-i18n="common.coach">Coach</span> · <span id="hmeth">—</span></div>
-    <div class="hstats">
-      <div class="hst" role="button" tabindex="0" onclick="openStatList('sess')" onkeydown="kbAct(event,function(){openStatList('sess')})"><div class="hsv" id="st-sess">-</div><div class="hsl" data-i18n="hub.statSessions">Sessions</div></div>
-      <div class="hst" role="button" tabindex="0" onclick="openStatList('match')" onkeydown="kbAct(event,function(){openStatList('match')})"><div class="hsv" id="st-match">-</div><div class="hsl" data-i18n="hub.statMatches">Matches</div></div>
-      <div class="hst" role="button" tabindex="0" onclick="openStatList('gk')" onkeydown="kbAct(event,function(){openStatList('gk')})"><div class="hsv" id="st-gk">-</div><div class="hsl" data-i18n="hub.statKeepers">Keepers</div><div id="st-gk-out" style="display:none;font-size:10px;font-weight:600;letter-spacing:.04em;color:#B45309;margin-top:2px"></div></div>
+    <div class="hgsub"><span id="hmeth">—</span></div>
+    <div class="hchips">
+      <span class="hchip" id="ch-next" style="display:none"></span>
+      <div class="hst" role="button" tabindex="0" onclick="openStatList('sess')" onkeydown="kbAct(event,function(){openStatList('sess')})"><b class="hsv" id="st-sess">-</b><span class="hsl" data-i18n="hub.statSessions">Sessions</span></div>
+      <div class="hst" role="button" tabindex="0" onclick="openStatList('match')" onkeydown="kbAct(event,function(){openStatList('match')})"><b class="hsv" id="st-match">-</b><span class="hsl" data-i18n="hub.statMatches">Matches</span></div>
+      <div class="hst" role="button" tabindex="0" onclick="openStatList('gk')" onkeydown="kbAct(event,function(){openStatList('gk')})"><b class="hsv" id="st-gk">-</b><span class="hsl" data-i18n="hub.statKeepers">Keepers</span><span id="st-gk-out" style="display:none"></span></div>
     </div>
-    <div class="mgrid" id="mgrid"></div>
+    <div class="orb-wrap" id="orbWrap"><div class="orb" id="orb"></div></div>
+    <div class="orb-info" id="orbInfo"></div>
     <div class="langrow">
       <span class="langlbl" data-i18n="hub.language">Language</span>
       <div class="langsw" role="group" aria-label="Language / Idioma">
@@ -236,6 +319,7 @@ html,body{height:100%;background:#0a0a0a;font-family:'Space Grotesk',sans-serif;
       </div>
     </div>
   </div>
+  <div class="hpal" id="hpal" onclick="if(event.target===this)hubBuscaFecha()"><div class="bx"><input id="hpalIn" placeholder="Type a module name…" data-i18n-placeholder="hub.searchPh" oninput="hubBuscaFiltra()" onkeydown="hubBuscaTecla(event)" aria-label="Search module" data-i18n-aria="hub.search"><div id="hpalLs"></div></div></div>
 </div>
 
 <div class="screen" id="scr-module">
@@ -334,7 +418,6 @@ var PRESETS=['#0a0a0a','#1e3a5f','#7c3aed','#0f6e56','#b91c1c','#c2410c','#1d4ed
 var MODS=[
   {k:'planner',i:'<path d="M3 5h18M3 12h18M3 19h18"/>'},
   {k:'period', i:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>'},
-  {k:'xg',     i:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/>'},
   {k:'stats',  i:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'},
   {k:'statsxg',i:'<path d="M4 20v-7M9 20V7M14 20v-5M22 20H2"/><circle cx="18.5" cy="6.5" r="3"/>'},
   {k:'minutes',i:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'},
@@ -468,37 +551,204 @@ async function loadAll(){
 function applyIdentity(){
   var c=club(),s=season();
   var color=(c&&c.meta&&c.meta.color)||'#0a0a0a';
-  document.getElementById('hnav').style.background=color;
   document.getElementById('mtbar').style.background=color;
+  _hubCor();
+  var oe=document.querySelector('#orb .orb-esc'); if(oe) oe.innerHTML=_orbEscudo();
   var ph=document.getElementById('hbph'),img=document.getElementById('hbimg');
   if(c&&c.badge){img.src=c.badge;img.style.display='block';ph.style.display='none';}
   else{img.style.display='none';ph.style.display='block';ph.textContent=(c&&c.meta&&(c.meta.abbr||c.meta.name)||'GK').slice(0,2).toUpperCase();}
   document.getElementById('hcname').textContent=(c&&c.meta&&c.meta.name)||TX('hub.noClub');
   document.getElementById('hcseas').textContent=(s&&s.label)||TX('hub.noSeason');
-  document.getElementById('hcoach').textContent=(APP.profile.coachName||TX('common.coach')).split(' ')[0];
   document.getElementById('hmeth').textContent=APP.profile.methodology||'—';
   document.getElementById('hudot').textContent=(APP.profile.coachName||'GK').slice(0,2).toUpperCase();
   var h=new Date().getHours();
-  document.getElementById('htime').textContent=h<12?TX('hub.morning'):h<18?TX('hub.afternoon'):TX('hub.evening');
+  var nome1=(APP.profile.coachName||'').trim().split(' ')[0];
+  document.getElementById('htime').textContent=(h<12?TX('hub.morning'):h<18?TX('hub.afternoon'):TX('hub.evening'))+(nome1?', '+nome1:'');
+}
+/* ══════════════════════════════════════════════════════════════
+   HUB EM ÓRBITA (07/12/2026)
+   Escudo no centro, módulos numa elipse agrupados por cor, linhas até
+   o escudo com pulsos, quadra de futsal ao fundo e entrada animada.
+   Abaixo de 620 px (ou com "ver no celular") vira lista.
+   ══════════════════════════════════════════════════════════════ */
+/* Sistema xG antigo aposentado em 07/12/2026 (sai do hub; o arquivo mod_xg.html e os dados continuam) */
+var ORB_ORD=['planner','period','data','feedback','profile','scouting','video','minutes','stats','statsxg'];
+var ORB_GRP={planner:'treino',period:'treino',data:'treino',feedback:'treino',profile:'gk',scouting:'gk',video:'jogo',minutes:'jogo',stats:'jogo',statsxg:'jogo'};
+/* cor de cada grupo = tom da cor do clube (claro/medio/escuro), definido em fluxgk-tema.js */
+var ORB_COR={treino:'var(--g-treino)',jogo:'var(--g-jogo)',gk:'var(--g-gk)'};
+var ORB_GORD={treino:0,jogo:1,gk:2};
+var ORB={CX:500,CY:310,RX:385,RY:226};
+var HUB_RAW={};            /* dados leves do painel: sessoes, jogos, goleiros, proximo jogo */
+var HUBV={tema:'escuro',cel:false};
+try{ HUBV.tema=localStorage.getItem('fluxgk_hub_tema')||'escuro'; HUBV.cel=localStorage.getItem('fluxgk_hub_cel')==='1'; }catch(e){}
+function _hEsc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function _orbAng(i){return -Math.PI/2+i*2*Math.PI/ORB_ORD.length;}
+function _orbPt(a){return [ORB.CX+Math.cos(a)*ORB.RX,ORB.CY+Math.sin(a)*ORB.RY];}
+function _modIco(k){var m=MODS.filter(function(x){return x.k===k;})[0];return m?m.i:'';}
+function _ddmm(iso){return (iso&&iso.length>=10)?iso.slice(8,10)+'/'+iso.slice(5,7):'';}
+/* cor do clube como acento; muito escura no tema escuro (ou muito clara no claro) cai para o ambar do FluxGK */
+function _hubCor(){
+  var c=club(), cor=(c&&c.meta&&c.meta.color)||'';
+  var h=document.getElementById('scr-home'); if(!h||!window.FXT) return;
+  var t=FXT.tons(cor,HUBV.tema);
+  h.style.setProperty('--hclub',t.club); h.style.setProperty('--hglow',t.club+'21'); h.style.setProperty('--hsel',t.club+'24');
+  ['treino','jogo','gk'].forEach(function(g){ h.style.setProperty('--g-'+g,t[g]); h.style.setProperty('--g-'+g+'-bg',t[g]+'29'); });
+  try{ FXT.aplicar({tema:HUBV.tema,cor:cor}); }catch(e){}
+}
+function _orbEscudo(){
+  var c=club(), m=(c&&c.meta)||{}, ab=String(m.abbr||m.name||'GK').slice(0,4).toUpperCase();
+  var s='<svg viewBox="0 0 190 190" width="190" height="190" aria-hidden="true">'
+   +'<circle class="orb-resp" cx="95" cy="95" r="88" fill="var(--hclub)" fill-opacity=".10"/>'
+   +'<g class="orb-anel"><circle cx="95" cy="95" r="80" fill="none" stroke="var(--hclub)" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="2 9"/></g>'
+   +'<circle cx="95" cy="95" r="66" fill="var(--hesc)" stroke="var(--hclub)" stroke-width="2.5"/>';
+  if(c&&c.badge){
+    s+='<clipPath id="orbClip"><circle cx="95" cy="95" r="58"/></clipPath>'
+      +'<image href="'+_hEsc(c.badge)+'" x="47" y="47" width="96" height="96" preserveAspectRatio="xMidYMid meet" clip-path="url(#orbClip)"/>';
+  }else{
+    s+='<path d="M95 53 L127 65 L127 97 C127 119 111 133 95 141 C79 133 63 119 63 97 L63 65 Z" fill="var(--hclub)" fill-opacity=".14" stroke="var(--hclub)" stroke-width="2.5"/>'
+      +'<text x="95" y="103" text-anchor="middle" font-size="'+(ab.length>3?15:18)+'" font-weight="800" fill="var(--ht)" font-family="Space Grotesk,sans-serif" letter-spacing="1">'+_hEsc(ab)+'</text>';
+  }
+  return s+'</svg>';
+}
+function _orbQuadra(){ /* quadra 40 x 20 m, 22 px por metro, bem apagada */
+  var k=22,w=40*k,h=20*k,x0=ORB.CX-w/2,y0=ORB.CY-h/2,a6=6*k,cy=ORB.CY,t=.8*k;
+  return '<g fill="none" stroke="var(--hclub)" stroke-opacity=".09" stroke-width="1.5">'
+   +'<rect x="'+x0+'" y="'+y0+'" width="'+w+'" height="'+h+'" rx="2"/><path d="M'+ORB.CX+' '+y0+'V'+(y0+h)+'"/><circle cx="'+ORB.CX+'" cy="'+cy+'" r="'+(3*k)+'"/>'
+   +'<path d="M'+x0+' '+(cy-a6-t)+' A'+a6+' '+a6+' 0 0 1 '+(x0+a6)+' '+(cy-t)+' V'+(cy+t)+' A'+a6+' '+a6+' 0 0 1 '+x0+' '+(cy+a6+t)+'"/>'
+   +'<path d="M'+(x0+w)+' '+(cy-a6-t)+' A'+a6+' '+a6+' 0 0 0 '+(x0+w-a6)+' '+(cy-t)+' V'+(cy+t)+' A'+a6+' '+a6+' 0 0 0 '+(x0+w)+' '+(cy+a6+t)+'"/>'
+   +'<rect x="'+(x0-k)+'" y="'+(cy-1.5*k)+'" width="'+k+'" height="'+(3*k)+'"/><rect x="'+(x0+w)+'" y="'+(cy-1.5*k)+'" width="'+k+'" height="'+(3*k)+'"/></g>';
+}
+function _orbArcos(){
+  var P=2*Math.PI/ORB_ORD.length, s='<g fill="none" stroke-width="3" stroke-linecap="round">';
+  ['treino','gk','jogo'].forEach(function(g){
+    var ix=[]; ORB_ORD.forEach(function(k,i){ if(ORB_GRP[k]===g) ix.push(i); });
+    var a0=_orbAng(ix[0])-P*.44, a1=_orbAng(ix[ix.length-1])+P*.44, d='';
+    for(var t=0;t<=40;t++){ var p=_orbPt(a0+(a1-a0)*t/40); d+=(t?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1); }
+    s+='<path d="'+d+'" style="stroke:'+ORB_COR[g]+'" stroke-opacity=".85"/>';
+  });
+  return s+'</g>';
 }
 function renderMods(){
-  var g=document.getElementById('mgrid');g.innerHTML='';
-  MODS.forEach(function(m){
-    var d=document.createElement('div');
-    d.className='mcard';d.setAttribute('role','button');d.setAttribute('tabindex','0');
-    d.setAttribute('aria-label',TX('hub.ariaOpen')+modName(m.k));
-    d.onclick=function(){openModule(m.k);};
-    d.onkeydown=function(e){kbAct(e,function(){openModule(m.k);});};
-    d.innerHTML='<div class="mico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+m.i+'</svg></div>'
-      +'<div class="mtx"><div class="mnm">'+modName(m.k)+'</div><div class="mdesc">'+modDesc(m.k)+'</div></div>'
-      +'<span class="marr">›</span>';
-    g.appendChild(d);
+  var o=document.getElementById('orb'); if(!o) return;
+  var svg='<svg class="orb-bg" viewBox="0 0 1000 620" aria-hidden="true">'+_orbQuadra()
+    +'<ellipse cx="'+ORB.CX+'" cy="'+ORB.CY+'" rx="'+ORB.RX+'" ry="'+ORB.RY+'" fill="none" stroke="var(--hl)" stroke-dasharray="2 6"/>'+_orbArcos();
+  var pul='<g>', cards='';
+  ORB_ORD.forEach(function(k,i){
+    var g=ORB_GRP[k], cor=ORB_COR[g], p=_orbPt(_orbAng(i));
+    svg+='<path id="olk-'+k+'" class="orb-lk" pathLength="1" style="--c:'+cor+'" d="M'+p[0].toFixed(1)+' '+p[1].toFixed(1)+' L'+ORB.CX+' '+ORB.CY+'"/>';
+    pul+='<circle r="2.6" style="fill:'+cor+'"><animateMotion dur="2.8s" repeatCount="indefinite" begin="-'+((i*0.37)%2.8).toFixed(2)+'s"><mpath href="#olk-'+k+'"/></animateMotion></circle>';
+    cards+='<div class="ocard" role="button" tabindex="0" data-k="'+k+'" aria-label="'+_hEsc(TX('hub.ariaOpen')+modName(k))+'"'
+      +' style="left:'+p[0].toFixed(1)+'px;top:'+p[1].toFixed(1)+'px;--c:'+cor+';--cb:var(--g-'+g+'-bg);--dx:'+(ORB.CX-p[0]).toFixed(1)+'px;--dy:'+(ORB.CY-p[1]).toFixed(1)+'px;--i:'+i+';--o:'+(ORB_GORD[g]*20+i)+'">'
+      +'<div class="oico"><svg viewBox="0 0 24 24">'+_modIco(k)+'</svg></div>'
+      +'<div class="otx"><b>'+_hEsc(modName(k))+'</b><span class="olive" style="display:none"></span><span class="odesc">'+_hEsc(modDesc(k))+'</span></div></div>';
   });
+  o.innerHTML=svg+pul+'</g></svg><div class="orb-esc">'+_orbEscudo()+'</div>'+cards;
+  o.querySelectorAll('.ocard').forEach(function(d){
+    var k=d.getAttribute('data-k');
+    d.onclick=function(){openModule(k);};
+    d.onkeydown=function(e){kbAct(e,function(){openModule(k);});};
+    d.onmouseenter=d.onfocus=function(){_orbFoco(k);};
+    d.onmouseleave=d.onblur=function(){_orbFoco(null);};
+  });
+  _orbFoco(null); _orbLiveSet(); _hubVisual();
+  o.classList.remove('anima'); void o.offsetWidth; o.classList.add('anima');
 }
+function _orbFoco(k){
+  var o=document.getElementById('orb'), inf=document.getElementById('orbInfo'); if(!o) return;
+  o.classList.toggle('dim',!!k);
+  o.querySelectorAll('.ocard').forEach(function(c){c.classList.toggle('on',c.getAttribute('data-k')===k);});
+  o.querySelectorAll('.orb-lk').forEach(function(l){l.classList.toggle('on',l.id==='olk-'+k);});
+  if(inf) inf.innerHTML=k?'<b>'+_hEsc(modName(k))+'</b> · '+_hEsc(modDesc(k)):_hEsc(TX('hub.orbHint','Hover over a module to see what it does · ⌘K to search'));
+}
+/* linha "viva" de cada cartão: só dados leves (sem atraso extra) */
+function _orbLiveTx(k){
+  var R=HUB_RAW;
+  if(k==='period'&&R.next) return TX('hub.nextGame','Next match')+' · '+_ddmm(R.next.date);
+  if(k==='data'&&R.sess!=null) return R.sess+' '+TX('hub.live.sessions','sessions recorded');
+  if(k==='profile'&&R.gk!=null) return R.gk+' '+TX('hub.live.keepers','active goalkeepers');
+  if(k==='minutes'&&R.games!=null) return R.games+' '+TX('hub.live.games','matches')+(R.last?' · '+TX('hub.lastGame','last')+' '+_ddmm(R.last):'');
+  return '';
+}
+function _orbLiveSet(){
+  document.querySelectorAll('#orb .ocard').forEach(function(d){
+    var v=_orbLiveTx(d.getAttribute('data-k')), el=d.querySelector('.olive'); if(!el) return;
+    if(v){ el.innerHTML='<i></i>'+_hEsc(v); el.style.display=''; d.classList.add('temlive'); }
+    else { el.innerHTML=''; el.style.display='none'; d.classList.remove('temlive'); }
+  });
+  var ch=document.getElementById('ch-next');
+  if(ch){
+    if(HUB_RAW.next){ ch.innerHTML=_hEsc(TX('hub.nextGame','Next match'))+' · <b>'+_ddmm(HUB_RAW.next.date)+(HUB_RAW.next.label?' · '+_hEsc(HUB_RAW.next.label):'')+'</b>'; ch.style.display=''; }
+    else ch.style.display='none';
+  }
+}
+/* tamanho: a orbita escala para caber; estreito ou "ver no celular" = lista */
+function orbEscala(){
+  var home=document.getElementById('scr-home'), w=document.getElementById('orbWrap'), o=document.getElementById('orb');
+  var hb=home&&home.querySelector('.hbody'); if(!w||!o||!hb) return;
+  if(HUBV.cel){ home.classList.add('lista'); w.style.width=''; w.style.height=''; o.style.transform=''; return; }
+  if(!hb.clientWidth) return;
+  var cs=getComputedStyle(hb), av=hb.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+  var lista=av<620; home.classList.toggle('lista',lista);
+  if(lista){ w.style.width=''; w.style.height=''; o.style.transform=''; return; }
+  var sc=Math.min(1,av/1000); o.style.transform='scale('+sc+')'; w.style.width=(1000*sc)+'px'; w.style.height=(620*sc)+'px';
+}
+var _ICO_SOL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+var _ICO_LUA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+function _hubVisual(){
+  var h=document.getElementById('scr-home'); if(!h) return;
+  var claro=HUBV.tema==='claro'; h.classList.toggle('claro',claro);
+  var bt=document.getElementById('hbTema'); if(bt) bt.innerHTML=claro?_ICO_LUA:_ICO_SOL;
+  var bc=document.getElementById('hbCel'); if(bc){ bc.classList.toggle('on',HUBV.cel); bc.setAttribute('aria-pressed',HUBV.cel?'true':'false'); }
+  _hubCor(); orbEscala();
+}
+function hubTema(){ HUBV.tema=HUBV.tema==='claro'?'escuro':'claro'; try{localStorage.setItem('fluxgk_hub_tema',HUBV.tema);}catch(e){} _hubVisual(); }
+function hubCel(){ HUBV.cel=!HUBV.cel; try{localStorage.setItem('fluxgk_hub_cel',HUBV.cel?'1':'0');}catch(e){} _hubVisual(); }
+/* busca rapida: Cmd+K / Ctrl+K */
+var _hbSel=0,_hbLista=[];
+function _hbNorm(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');}
+function hubBusca(){ var p=document.getElementById('hpal'); p.classList.add('ab'); var i=document.getElementById('hpalIn'); i.value=''; hubBuscaFiltra(); setTimeout(function(){i.focus();},10); }
+function hubBuscaFecha(){ document.getElementById('hpal').classList.remove('ab'); }
+function hubBuscaFiltra(){
+  var q=_hbNorm(document.getElementById('hpalIn').value);
+  _hbLista=ORB_ORD.filter(function(k){return _hbNorm(modName(k)+' '+modDesc(k)).indexOf(q)>-1;}); _hbSel=0; _hbDesenha();
+}
+function _hbDesenha(){
+  var GN={treino:TX('hub.grp.treino','Training'),jogo:TX('hub.grp.jogo','Match'),gk:TX('hub.grp.gk','Goalkeeper')};
+  document.getElementById('hpalLs').innerHTML=_hbLista.map(function(k,i){var g=ORB_GRP[k];
+    return '<div class="it'+(i===_hbSel?' sel':'')+'" data-k="'+k+'"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" style="stroke:'+ORB_COR[g]+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+_modIco(k)+'</svg>'+_hEsc(modName(k))+'<span>'+_hEsc(GN[g])+'</span></div>';
+  }).join('')||'<div class="it" style="cursor:default;color:var(--hm)">'+_hEsc(TX('hub.searchNone','Nothing found'))+'</div>';
+  document.querySelectorAll('#hpalLs .it[data-k]').forEach(function(el){ el.onclick=function(){ hubBuscaFecha(); openModule(el.getAttribute('data-k')); }; });
+}
+function hubBuscaTecla(e){
+  if(e.key==='ArrowDown'){ _hbSel=Math.min(_hbLista.length-1,_hbSel+1); _hbDesenha(); e.preventDefault(); }
+  else if(e.key==='ArrowUp'){ _hbSel=Math.max(0,_hbSel-1); _hbDesenha(); e.preventDefault(); }
+  else if(e.key==='Enter'&&_hbLista[_hbSel]){ var k=_hbLista[_hbSel]; hubBuscaFecha(); openModule(k); }
+  else if(e.key==='Escape') hubBuscaFecha();
+}
+document.addEventListener('keydown',function(e){
+  var home=document.getElementById('scr-home');
+  if((e.metaKey||e.ctrlKey)&&String(e.key).toLowerCase()==='k'&&home&&home.classList.contains('active')&&!document.querySelector('.sh.open')){ e.preventDefault(); hubBusca(); }
+  else if(e.key==='Escape'){ var p=document.getElementById('hpal'); if(p&&p.classList.contains('ab')) hubBuscaFecha(); }
+});
+(function(){
+  var hb=document.querySelector('#scr-home .hbody');
+  if(hb&&window.ResizeObserver) new ResizeObserver(function(){orbEscala();}).observe(hb);
+  window.addEventListener('resize',orbEscala);
+  _hubVisual();
+})();
 function loadStats(){
   var p=dataPath();
   ['st-sess','st-match','st-gk'].forEach(function(i){document.getElementById(i).textContent=p?'-':'0';});
+  HUB_RAW={}; _orbLiveSet();
   if(!p)return;
+  /* proximo jogo = evento 'game' da Periodizacao de hoje em diante (le so a lista de eventos, que e leve) */
+  _rtdb.ref(p+'/periodization/events').get().then(function(s){
+    var ev=s.val()||[], hj=new Date(), hoje=hj.getFullYear()+'-'+('0'+(hj.getMonth()+1)).slice(-2)+'-'+('0'+hj.getDate()).slice(-2), prox=null;
+    (Array.isArray(ev)?ev:Object.keys(ev).map(function(k){return ev[k];})).forEach(function(e){
+      if(e&&e.type==='game'&&e.date&&e.date>=hoje&&(!prox||e.date<prox.date)) prox=e;
+    });
+    HUB_RAW.next=prox?{date:prox.date,label:prox.label||''}:null; _orbLiveSet();
+  }).catch(function(e){console.error(e);});
   /* sessoes = eventos de treino do Load Control
      (users/{uid}/data/{clube}/{temporada}/load/sessions/{goleiro}/{id}).
      A sessao e um EVENTO, nao um registro por goleiro: varios goleiros (e faltas)
@@ -515,16 +765,23 @@ function loadStats(){
       });
     });
     document.getElementById('st-sess').textContent=Object.keys(eventos).length;
+    HUB_RAW.sess=Object.keys(eventos).length; _orbLiveSet();
   }).catch(function(e){console.error(e);});
   /* jogos = partidas do modulo Minutagem (users/{uid}/data/{clube}/{temporada}/minutes/games).
      Estrutura: games/{id} = {...} — cada id e um jogo, entao basta contar as chaves. */
-  _rtdb.ref(p+'/minutes/games').get().then(function(s){document.getElementById('st-match').textContent=s.exists()?Object.keys(s.val()).length:0;}).catch(function(e){console.error(e);});
+  _rtdb.ref(p+'/minutes/games').get().then(function(s){
+    var g=s.val()||{}, ks=Object.keys(g), ult='';
+    ks.forEach(function(k){ var d=g[k]&&g[k].date; if(d&&d>ult) ult=d; });
+    document.getElementById('st-match').textContent=ks.length;
+    HUB_RAW.games=ks.length; HUB_RAW.last=ult; _orbLiveSet();
+  }).catch(function(e){console.error(e);});
   /* goleiros = elenco do Load Control (users/{uid}/data/{clube}/{temporada}/load/players).
      Antes lia '/roster', caminho que nenhum modulo grava — por isso ficava sempre em zero. */
   _rtdb.ref(p+'/load/players').get().then(function(s){
     var pl=s.val()||{};
     var ativos=Object.keys(pl).filter(function(k){return _gkAtivo(pl[k]);}).length;
     document.getElementById('st-gk').textContent=ativos;
+    HUB_RAW.gk=ativos; _orbLiveSet();
     /* o afastado nao some do painel sem aviso: fica um rodape discreto */
     var resumo=_gkResumoFora(pl);
     var nota=document.getElementById('st-gk-out');
@@ -930,6 +1187,7 @@ function ctxPayload(){
     firebaseConfig:FBC,
     dataPath:dataPath(),                     /* onde o modulo grava */
     lang:FluxGKI18n.getLang(),               /* idioma escolhido no hub */
+    tema:HUBV.tema,                          /* claro / escuro (fluxgk-tema.js no modulo) */
     club:{id:APP.active.clubId,name:m.name||'',abbr:m.abbr||'',color:m.color||'#0a0a0a',badge:c.badge||''},
     season:{id:APP.active.seasonId,label:s.label||''},
     coach:{name:APP.profile.coachName||'',methodology:APP.profile.methodology||''},

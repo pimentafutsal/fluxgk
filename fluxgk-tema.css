@@ -1,0 +1,87 @@
+/* ══════════════════════════════════════════════════════════════
+   FluxGK · TEMA (base comum, etapa 1 — 07/12/2026)
+   Valores únicos para todo o sistema: cores, texto, cantos, espaços
+   e movimento, nos temas escuro e claro. Regras em GUIA-VISUAL.md.
+
+   NÃO estiliza nada sozinho: só define variáveis --fx-* e classes
+   fx-* prontas. Um módulo só muda quando passa a usar essas classes.
+   O tema e as cores do clube/grupo são ligados por fluxgk-tema.js.
+   ══════════════════════════════════════════════════════════════ */
+:root{
+  /* texto */
+  --fx-font:'Space Grotesk',-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  --fx-mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+  --fx-fs-label:11px;   /* rotulo em mono, maiusculas — MINIMO do sistema */
+  --fx-fs-small:13px;   /* apoio, descricao */
+  --fx-fs-body:14px;    /* corpo */
+  --fx-fs-lead:16px;    /* destaque, campo de digitar (evita zoom no iPhone) */
+  --fx-fs-h2:20px;      /* titulo de secao */
+  --fx-fs-h1:28px;      /* titulo de tela */
+  --fx-fs-num:26px;     /* numero grande (mono) */
+  /* cantos */
+  --fx-r-sm:6px; --fx-r-md:10px; --fx-r-lg:14px; --fx-r-pill:999px;
+  /* espacos (ritmo de 4) */
+  --fx-sp-1:4px; --fx-sp-2:8px; --fx-sp-3:12px; --fx-sp-4:16px; --fx-sp-5:24px; --fx-sp-6:32px;
+  /* movimento */
+  --fx-t-fast:150ms; --fx-t-med:220ms; --fx-ease:cubic-bezier(.2,.8,.2,1);
+  /* identidade (fluxgk-tema.js troca pela cor do clube e seus tons) */
+  --fx-club:#00aeef; --fx-on-club:#0a0a0a; --fx-club-bg:rgba(0,174,239,.14);
+  --fx-g-treino:#7dd3fc; --fx-g-jogo:#00aeef; --fx-g-gk:#0369a1;
+  --fx-grp:var(--fx-club); --fx-grp-bg:var(--fx-club-bg);
+  /* tema ESCURO (padrao) */
+  --fx-bg:#07090c; --fx-surface:#12161c; --fx-surface-2:#181d25; --fx-glass:rgba(18,22,28,.6);
+  --fx-line:#232832; --fx-text:#f2f2ef; --fx-text-2:#8a8f98; --fx-scrim:rgba(0,0,0,.55);
+  /* situacao: sempre com texto ou icone junto, nunca so a cor */
+  --fx-ok:#22c55e; --fx-warn:#f59e0b; --fx-risk:#ef4444; --fx-info:#94a3b8; --fx-mut:#6b7079;
+}
+html[data-fx-tema="claro"]{
+  --fx-bg:#f3f4f1; --fx-surface:#ffffff; --fx-surface-2:#f7f7f5; --fx-glass:rgba(255,255,255,.66);
+  --fx-line:#dcdfe3; --fx-text:#0f1115; --fx-text-2:#5f6570; --fx-scrim:rgba(0,0,0,.45);
+  --fx-ok:#15803d; --fx-warn:#b45309; --fx-risk:#b91c1c; --fx-info:#475569; --fx-mut:#a8a59d;
+}
+html[data-fx-tema="escuro"]{color-scheme:dark}
+html[data-fx-tema="claro"]{color-scheme:light}
+
+/* pontos de estado de fluxgk-icones.js seguem o tema */
+html .fx-dot.crit{background:var(--fx-risk)} html .fx-dot.warn{background:var(--fx-warn)}
+html .fx-dot.good{background:var(--fx-ok)} html .fx-dot.mut{background:var(--fx-mut)}
+
+/* ---------- componentes prontos (etapa 2 em diante) ---------- */
+/* barra de topo do modulo */
+.fx-bar{display:flex;align-items:center;gap:var(--fx-sp-3);min-height:52px;padding:0 var(--fx-sp-4);background:var(--fx-surface);border-bottom:1px solid var(--fx-line);color:var(--fx-text)}
+.fx-bar-tit{display:flex;align-items:center;gap:9px;font:600 15px var(--fx-font);min-width:0}
+.fx-bar-ic{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex:none;color:var(--fx-grp);background:var(--fx-grp-bg)}
+.fx-bar-ctx{margin-left:auto;font:500 var(--fx-fs-label) var(--fx-mono);letter-spacing:.06em;color:var(--fx-text-2);white-space:nowrap}
+/* abas */
+.fx-tabs{display:flex;gap:4px;padding:0 var(--fx-sp-4);border-bottom:1px solid var(--fx-line);overflow-x:auto;background:var(--fx-surface);scrollbar-width:none}
+.fx-tab{padding:12px 14px;font:var(--fx-fs-body) var(--fx-font);color:var(--fx-text-2);border:0;border-bottom:2px solid transparent;background:none;cursor:pointer;white-space:nowrap;transition:color var(--fx-t-fast)}
+.fx-tab:hover{color:var(--fx-text)}
+.fx-tab.on,.fx-tab[aria-selected="true"]{color:var(--fx-text);border-bottom-color:var(--fx-grp);font-weight:600}
+/* cartao e rotulo */
+.fx-card{background:var(--fx-surface);border:1px solid var(--fx-line);border-radius:var(--fx-r-lg);padding:var(--fx-sp-4);color:var(--fx-text)}
+.fx-lbl{font:500 var(--fx-fs-label) var(--fx-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--fx-text-2)}
+.fx-num{font:600 var(--fx-fs-num) var(--fx-mono);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.fx-ok{color:var(--fx-ok)} .fx-warn{color:var(--fx-warn)} .fx-risk{color:var(--fx-risk)} .fx-mute{color:var(--fx-text-2)}
+/* botoes: a cor do clube so no principal de cada tela */
+.fx-btn{min-height:40px;padding:0 16px;border-radius:var(--fx-r-md);font:600 13.5px var(--fx-font);display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;border:1px solid var(--fx-line);background:transparent;color:var(--fx-text);transition:transform var(--fx-t-fast) var(--fx-ease),border-color var(--fx-t-fast),background var(--fx-t-fast);touch-action:manipulation}
+.fx-btn:hover{border-color:var(--fx-club)}
+.fx-btn:active{transform:scale(.97)}
+.fx-btn.pri{background:var(--fx-club);border-color:var(--fx-club);color:var(--fx-on-club)}
+.fx-btn.del{color:var(--fx-risk);border-color:color-mix(in srgb,var(--fx-risk) 45%,transparent)}
+.fx-btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.fx-btn.ico{width:40px;padding:0}
+/* campos */
+.fx-campo{display:flex;flex-direction:column;gap:5px}
+.fx-campo>label{font:500 var(--fx-fs-label) var(--fx-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--fx-text-2)}
+.fx-inp{min-height:42px;border-radius:var(--fx-r-md);border:1px solid var(--fx-line);background:var(--fx-surface-2);color:var(--fx-text);font:var(--fx-fs-lead) var(--fx-font);padding:0 12px}
+.fx-campo>small{font-size:12px;color:var(--fx-text-2)}
+.fx-campo.erro .fx-inp{border-color:var(--fx-risk)} .fx-campo.erro>small{color:var(--fx-risk)}
+/* foco visivel em tudo que e clicavel */
+.fx-btn:focus-visible,.fx-tab:focus-visible,.fx-inp:focus-visible,.fx-card[tabindex]:focus-visible{outline:2px solid var(--fx-club);outline-offset:2px}
+/* estados: vazio, carregando, aviso */
+.fx-vazio{text-align:center;padding:24px 12px;color:var(--fx-text-2);font-size:var(--fx-fs-small)}
+.fx-vazio b{display:block;color:var(--fx-text);font-size:var(--fx-fs-body);margin-bottom:2px}
+.fx-skel{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--fx-surface-2),var(--fx-line),var(--fx-surface-2));background-size:200% 100%;animation:fxSkel 1.3s linear infinite}
+@keyframes fxSkel{to{background-position:-200% 0}}
+.fx-toast{display:inline-flex;align-items:center;gap:9px;background:var(--fx-text);color:var(--fx-bg);border-radius:var(--fx-r-md);padding:10px 14px;font:var(--fx-fs-small) var(--fx-font)}
+@media (prefers-reduced-motion: reduce){.fx-skel{animation:none}.fx-btn,.fx-tab{transition:none}}
