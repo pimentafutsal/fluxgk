@@ -555,7 +555,8 @@ html[data-fx-tema] #fb-loading [data-i18n]{color:var(--fx-text)!important}
 html[data-fx-tema] #fb-bar{background:var(--fx-grp)!important}
 
 /* barra de topo: abas do módulo (o nome e o voltar ficam na barra do hub) */
-html[data-fx-tema] #header{background:var(--fx-surface);border-bottom:1px solid var(--fx-line);padding:0 16px}
+/* o modulo pintava a barra com a cor do clube (estilo direto no elemento); a base manda */
+html[data-fx-tema] #header{background:var(--fx-surface)!important;border-bottom:1px solid var(--fx-line);padding:0 16px}
 html[data-fx-tema] #header-inner{height:52px}
 html[data-fx-tema] .logo{display:none}
 html[data-fx-tema] .nav{min-width:0;gap:2px;overflow-x:auto;scrollbar-width:none;align-self:stretch}

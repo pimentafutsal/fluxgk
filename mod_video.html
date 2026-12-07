@@ -991,6 +991,19 @@ html[data-fx-tema] button.danger{color:var(--fx-risk);border-color:color-mix(in 
 html[data-fx-tema] .speeds button.active{background:var(--fx-text);border-color:var(--fx-text);color:var(--fx-bg)}
 html[data-fx-tema="escuro"] input:not([type=range]):not([type=color]):not([type=checkbox]):not([type=radio]),html[data-fx-tema="escuro"] select,html[data-fx-tema="escuro"] textarea{background:var(--fx-surface-2)!important;color:var(--fx-text)!important;border-color:var(--fx-line-2)!important}
 html[data-fx-tema="escuro"] .spchip,html[data-fx-tema="escuro"] .oc-btn{background:var(--fx-surface-2);color:var(--fx-text)}
+
+/* — correção 07/12/2026: fundos claros fixos que ficavam ilegíveis no escuro (lance selecionado, barra do clipe…) — */
+html[data-fx-tema="escuro"] #clipBar,html[data-fx-tema="escuro"] #nowPlaying,html[data-fx-tema="escuro"] .erow.current,html[data-fx-tema="escuro"] .pitem.pcur,html[data-fx-tema="escuro"] .dlrow.sel,html[data-fx-tema="escuro"] #dropzone.drag{background:var(--fx-club-bg)}
+html[data-fx-tema="escuro"] .erow.sel,html[data-fx-tema="escuro"] .pfold.pdropin,html[data-fx-tema="escuro"] #cineSide .cirow.on,html[data-fx-tema="escuro"] #cineSide .cfold.cdropin,html[data-fx-tema="escuro"] .aprcard .aprjogo,html[data-fx-tema="escuro"] #cineSide .cjogo{background:color-mix(in srgb,var(--fx-club) 24%,var(--fx-surface))}
+html[data-fx-tema="escuro"] .aprcard .aprgrp,html[data-fx-tema="escuro"] #cineSide .cgrp{background:var(--fx-surface-2)}
+html[data-fx-tema="escuro"] #slowRow,html[data-fx-tema="escuro"] .aprcard .aprrow .aj{background:color-mix(in srgb,var(--fx-warn) 12%,var(--fx-surface))}
+html[data-fx-tema="escuro"] .tagedit .tnum,html[data-fx-tema="escuro"] .aprcard .aprgrp input:focus,html[data-fx-tema="escuro"] .aprcard .aprfold input:focus{background:var(--fx-surface-2);color:var(--fx-text)}
+html[data-fx-tema="escuro"] .ctxitem:hover{background:var(--fx-surface-2)}
+html[data-fx-tema="escuro"] #ctxMenu,html[data-fx-tema="escuro"] .ctxsub{border-color:var(--fx-line-2)}
+html[data-fx-tema="escuro"] .expnote{background:var(--fx-surface-2)!important;border-color:var(--fx-line-2)!important}
+/* voltar ao jogo: cor do clube (antes azul fixo) */
+html[data-fx-tema] #clipBack{background:var(--fx-club);color:var(--fx-on-club)}
+html[data-fx-tema] #clipBack:hover{background:var(--fx-club);opacity:.9}
 /* o que fica sobre o vídeo continua escuro nos dois temas */
 html[data-fx-tema] #drawbar button,html[data-fx-tema] .zoomctl button,html[data-fx-tema] #drawRail .dtool{border:none;color:#fff}
 html[data-fx-tema] #drawbar button:hover,html[data-fx-tema] .zoomctl button:hover{background:rgba(255,255,255,.28)}
