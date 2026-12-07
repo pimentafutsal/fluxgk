@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-theme="light">
+<html lang="pt-BR" data-theme="light" data-fx-grupo="gk" data-fx-escuro>
 <head>
 <meta charset="utf-8">
 <script src="fluxgk-audit.js"></script>  <!-- historico de alteracoes + logs (so observa) -->
@@ -7,7 +7,10 @@
 <title>GK Profile · FluxGK</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fluxgk-tema.css">   <!-- base comum (07/12/2026) -->
+<script src="fluxgk-tema.js"></script>
+<script src="fluxgk-icones.js"></script>
 <style>
 /* =============================================================
    Tokens do FluxGK. Os mesmos nomes dos outros módulos, para que
@@ -113,6 +116,65 @@ textarea.inp{resize:vertical;min-height:66px;line-height:1.55}
 .checkline{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer}
 .linkish{background:none;border:0;color:var(--club-color);font-size:12.5px;font-weight:500;
   text-decoration:underline;padding:4px}
+
+/* ══════════════════════════════════════════════════════════════
+   BASE COMUM NO PERFIL DO GOLEIRO (07/12/2026)
+   Só na tela (a impressão continua com as cores dela).
+   ══════════════════════════════════════════════════════════════ */
+@media screen{
+html[data-fx-tema]{
+  --ink:var(--fx-text);--paper:var(--fx-bg);--mute:var(--fx-text-2);--faint:var(--fx-line);--sur:var(--fx-surface);--bdr:var(--fx-line);
+  --ok:var(--fx-ok);--cau:var(--fx-warn);--risk:var(--fx-risk);
+  --text-secondary:var(--fx-text-2);--axis:var(--fx-line-2);--border-strong:var(--fx-line-2);
+  --accent-soft:var(--fx-club-bg);--shadow:none;--r:var(--fx-r-lg);--good-text:var(--fx-ok);
+  --fx-line-2:#2e3440;
+}
+html[data-fx-tema="claro"]{--fx-line-2:#c9cdd3}
+html[data-fx-tema] body{background:var(--fx-bg);color:var(--fx-text);font-family:var(--fx-font)}
+/* barra: o nome do módulo e o escudo já estão na barra do hub */
+html[data-fx-tema] .topbar{background:var(--fx-surface);border-bottom-color:var(--fx-line)}
+html[data-fx-tema] .brand{display:none}
+html[data-fx-tema] .nav{margin-left:0}
+html[data-fx-tema] .nav button{border-radius:0;padding:12px 13px;border-bottom:2px solid transparent;font-size:13.5px;color:var(--fx-text-2)}
+html[data-fx-tema] .nav button[aria-current="true"]{background:transparent;color:var(--fx-text);border-bottom-color:var(--fx-grp);font-weight:600}
+html[data-fx-tema] .nav button:hover{color:var(--fx-text)}
+/* botões */
+html[data-fx-tema] .btn{border-radius:var(--fx-r-md);min-height:34px;border-color:var(--fx-line-2);background:transparent;color:var(--fx-text);font-size:13px}
+html[data-fx-tema] .btn:hover{border-color:var(--fx-club)}
+html[data-fx-tema] .btn.primary{background:var(--fx-club);color:var(--fx-on-club);border-color:transparent}
+html[data-fx-tema] .btn.sm{min-height:28px;font-size:12px}
+html[data-fx-tema] .btn.danger{color:var(--fx-risk);border-color:color-mix(in srgb,var(--fx-risk) 45%,transparent)}
+html[data-fx-tema] .seg{background:var(--fx-surface-2);border-color:var(--fx-line-2);border-radius:var(--fx-r-md)}
+html[data-fx-tema] .seg button[aria-pressed="true"]{background:var(--fx-text);color:var(--fx-bg)}
+html[data-fx-tema] .menu{background:var(--fx-surface);border-color:var(--fx-line)}
+/* cartões, títulos e campos */
+html[data-fx-tema] .card{border-color:var(--fx-line)}
+html[data-fx-tema] .card > h3,html[data-fx-tema] h3.ttl{font:500 var(--fx-fs-label) var(--fx-mono);letter-spacing:.1em;color:var(--fx-text-2)}
+html[data-fx-tema] .page-head h2{font-size:var(--fx-fs-h1);font-weight:700;letter-spacing:-.025em}
+html[data-fx-tema] .inp{background:var(--fx-surface-2);border-color:var(--fx-line-2);border-radius:var(--fx-r-md);color:var(--fx-text)}
+html[data-fx-tema] .inp.locked{background:var(--fx-line);color:var(--fx-text-2)}
+html[data-fx-tema] .banner{background:color-mix(in srgb,var(--fx-warn) 12%,var(--fx-surface));border-bottom-color:color-mix(in srgb,var(--fx-warn) 35%,var(--fx-line));color:var(--fx-text)}
+html[data-fx-tema] .modal-bg{background:var(--fx-scrim)}
+/* tamanhos: nada abaixo de 11 px */
+html[data-fx-tema] .mini span,html[data-fx-tema] .rp-ic,html[data-fx-tema] .tri-f span{font-size:var(--fx-fs-label)}
+}
+
+@media screen{
+/* cores fixas escritas no código (textos, fundos e desenhos), só no tema escuro */
+html[data-fx-tema="escuro"] [style*="color:#0a0a0a"],html[data-fx-tema="escuro"] [style*="color:#0A0A0A"],html[data-fx-tema="escuro"] [style*="color:#111"],html[data-fx-tema="escuro"] [style*="color:#222"],html[data-fx-tema="escuro"] [style*="color:#333"],html[data-fx-tema="escuro"] [style*="color:#404040"],html[data-fx-tema="escuro"] [style*="color:var(--ink)"]{color:var(--fx-text)!important}
+html[data-fx-tema="escuro"] [style*="color:#555"],html[data-fx-tema="escuro"] [style*="color:#666"],html[data-fx-tema="escuro"] [style*="color:#737373"],html[data-fx-tema="escuro"] [style*="color:#888"],html[data-fx-tema="escuro"] [style*="color:#999"],html[data-fx-tema="escuro"] [style*="color:#a3a3a3"],html[data-fx-tema="escuro"] [style*="color:#A3A3A3"]{color:var(--fx-text-2)!important}
+html[data-fx-tema="escuro"] [style*="background:#fff;"],html[data-fx-tema="escuro"] [style*="background:#fff\""],html[data-fx-tema="escuro"] [style*="background:#FFF"],html[data-fx-tema="escuro"] [style*="background:#ffffff"],html[data-fx-tema="escuro"] [style*="background:#FAFAF7"],html[data-fx-tema="escuro"] [style*="background:#fafaf7"],html[data-fx-tema="escuro"] [style*="background:white"]{background:var(--fx-surface)!important}
+html[data-fx-tema="escuro"] [style*="background:#f4f4f1"],html[data-fx-tema="escuro"] [style*="background:#F4F4F1"],html[data-fx-tema="escuro"] [style*="background:#f5f5f5"],html[data-fx-tema="escuro"] [style*="background:#f0f0f0"],html[data-fx-tema="escuro"] [style*="background:#eee"],html[data-fx-tema="escuro"] [style*="background:#f1f1ee"],html[data-fx-tema="escuro"] [style*="background:#F5F5F3"],html[data-fx-tema="escuro"] [style*="background:#f5f5f3"]{background:var(--fx-surface-2)!important}
+html[data-fx-tema="escuro"] [style*="solid #e5e5e5"],html[data-fx-tema="escuro"] [style*="solid #E5E5E5"],html[data-fx-tema="escuro"] [style*="solid #d4d4d4"],html[data-fx-tema="escuro"] [style*="solid #eee"],html[data-fx-tema="escuro"] [style*="solid #ddd"]{border-color:var(--fx-line)!important}
+html[data-fx-tema="escuro"] [style*="color:#b91c1c"],html[data-fx-tema="escuro"] [style*="color:#B91C1C"],html[data-fx-tema="escuro"] [style*="color:#dc2626"],html[data-fx-tema="escuro"] [style*="color:#DC2626"],html[data-fx-tema="escuro"] [style*="color:#991b1b"]{color:var(--fx-risk)!important}
+html[data-fx-tema="escuro"] [style*="color:#15803d"],html[data-fx-tema="escuro"] [style*="color:#15803D"],html[data-fx-tema="escuro"] [style*="color:#16a34a"],html[data-fx-tema="escuro"] [style*="color:#16A34A"],html[data-fx-tema="escuro"] [style*="color:#166534"]{color:var(--fx-ok)!important}
+html[data-fx-tema="escuro"] [style*="color:#b45309"],html[data-fx-tema="escuro"] [style*="color:#B45309"],html[data-fx-tema="escuro"] [style*="color:#c2410c"],html[data-fx-tema="escuro"] [style*="color:#d97706"],html[data-fx-tema="escuro"] [style*="color:#D97706"],html[data-fx-tema="escuro"] [style*="color:#92400e"]{color:var(--fx-warn)!important}
+html[data-fx-tema="escuro"] [style*="color:#1d4ed8"],html[data-fx-tema="escuro"] [style*="color:#2563eb"],html[data-fx-tema="escuro"] [style*="color:#2563EB"]{color:#60a5fa!important}
+html[data-fx-tema="escuro"] svg [fill="#ffffff"],html[data-fx-tema="escuro"] svg [fill="#fff"],html[data-fx-tema="escuro"] svg [fill="#fafaf7"],html[data-fx-tema="escuro"] svg [fill="#FAFAF7"]{fill:var(--fx-surface)}
+html[data-fx-tema="escuro"] svg [fill="#0a0a0a"],html[data-fx-tema="escuro"] svg [fill="#0A0A0A"],html[data-fx-tema="escuro"] svg [fill="#111"]{fill:var(--fx-text)}
+html[data-fx-tema="escuro"] svg [stroke="#e5e5e5"],html[data-fx-tema="escuro"] svg [stroke="#d4d4d4"],html[data-fx-tema="escuro"] svg [stroke="#E5E5E5"]{stroke:var(--fx-line-2,#2e3440)}
+
+}
 </style>
 <style id="fluxShared">
 h1,h2,h3,h4{margin:0;font-weight:640;letter-spacing:-.01em}
@@ -4353,7 +4415,7 @@ Object.assign(T, {
                style="--sc:${seriesVar(AXCOLOR(axis))}" aria-label="${esc(item[L()])}">
         <div class="score" data-sv="${item.id}"${v ? '' : ' data-zero="1"'}>${v || '–'}</div>
       </div>
-      <button class="note-btn no-print" data-note="${item.id}" aria-pressed="${open}">✎</button>
+      <button class="note-btn no-print" data-note="${item.id}" aria-pressed="${open}" aria-label="Nota">${window.FXI?FXI.ico('pencil','sm'):'✎'}</button>
     </div>
     ${open ? `<div class="note-wrap"><textarea class="inp" data-p="item_notes.${item.id}" rows="2"
         placeholder="${esc(t('obsItem'))}">${esc(note)}</textarea></div>` : ''}`;
@@ -4462,7 +4524,7 @@ Object.assign(T, {
     const coluna = lista => {
       const at = lista.filter(x => !dorme(x)), dm = lista.filter(dorme);
       return (at.map(tema).join('') || '<div class="hint">—</div>')
-        + (dm.length ? `<details style="margin-top:6px"><summary class="hint" style="cursor:pointer">💤 ${esc(t('fbSemMencao'))} (${dm.length})</summary><div style="opacity:.75;margin-top:6px">${dm.map(tema).join('')}</div></details>` : '');
+        + (dm.length ? `<details style="margin-top:6px"><summary class="hint" style="cursor:pointer">${window.FXI?FXI.ico('clock','sm'):''} ${esc(t('fbSemMencao'))} (${dm.length})</summary><div style="opacity:.75;margin-top:6px">${dm.map(tema).join('')}</div></details>` : '');
     };
     return `<div class="card">
       <div class="hint" style="margin-bottom:12px">${esc(t('fbIntro'))}</div>
@@ -5959,7 +6021,8 @@ Object.assign(T, {
 
   async function bootFromHub(ctx) {
     App.lang = (ctx.lang === 'pt' || ctx.lang === 'en') ? ctx.lang : 'pt';
-    App.theme = 'light';
+    /* tema escolhido no hub (base comum): as cores das séries acompanham */
+    App.theme = (ctx.tema === 'claro') ? 'light' : 'dark';
     App.seasonLabel = (ctx.season && ctx.season.label) || '';
     App.db = FluxAdapter;
     App.user = { id: ctx.uid, email: '' };

@@ -1,12 +1,15 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-fx-grupo="treino" data-fx-escuro>
 <head>
 <meta charset="UTF-8">
 <script src="fluxgk-audit.js"></script>  <!-- historico de alteracoes + logs (so observa) -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FluxGK</title>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<!-- icones: antes a fonte Tabler (de fora do site); desde 07/12/2026 os icones de traco do FluxGK -->
+<link rel="stylesheet" href="fluxgk-tema.css">   <!-- base comum (07/12/2026) -->
+<script src="fluxgk-tema.js"></script>
+<script src="fluxgk-icones.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -21,7 +24,7 @@
   --sig-cau:#D97706;--sig-cau-l:rgba(217,119,6,0.10);
   --sig-risk:#DC2626;--sig-risk-l:rgba(220,38,38,0.10);
   /* App tokens mapped to brand */
-  --p:var(--sig-ok);--pl:var(--sig-ok-l);--pd:#15803D;--p-rgb:22,163,74;
+  --p:var(--sig-ok);--pl:var(--sig-ok-l);--p-orig:#16A34A; /* graficos: continuam verdes */--pd:#15803D;--p-rgb:22,163,74;
   --a:var(--sig-cau);--al:var(--sig-cau-l);
   --dng:var(--sig-risk);--dngl:var(--sig-risk-l);
   --info:#2563EB;
@@ -413,6 +416,100 @@ textarea{width:100%;resize:vertical;min-height:110px}
   .metrics-row{grid-template-columns:repeat(2,1fr)}
   .content{padding:10px}
   .toggle-grid{grid-template-columns:1fr}
+}
+
+/* ══════════════════════════════════════════════════════════════
+   BASE COMUM NO CONTROLE DE CARGA (07/12/2026)
+   Liga os tokens do módulo (--bg, --tx, --p…) aos da base, com o tema
+   escolhido no hub (antes seguia o modo escuro do aparelho).
+   Gráficos continuam verdes (--p-orig); o relatório PDF não muda.
+   ══════════════════════════════════════════════════════════════ */
+html[data-fx-tema]{
+  --bg:var(--fx-surface);--bg2:var(--fx-surface-2);--bg3:var(--fx-bg);
+  --tx:var(--fx-text);--mt:var(--fx-text-2);--ht:var(--fx-mut-tx);
+  --bd:var(--fx-line);--bd2:var(--fx-line-2);
+  --p:var(--fx-club);--pl:var(--fx-club-bg);--pd:var(--fx-club-tx);
+  --a:var(--fx-warn);--al:color-mix(in srgb,var(--fx-warn) 14%,transparent);
+  --sig-ok:var(--fx-ok);--sig-ok-l:color-mix(in srgb,var(--fx-ok) 14%,transparent);
+  --sig-cau:var(--fx-warn);--sig-cau-l:color-mix(in srgb,var(--fx-warn) 14%,transparent);
+  --sig-risk:var(--fx-risk);--sig-risk-l:color-mix(in srgb,var(--fx-risk) 14%,transparent);
+  --dng:var(--fx-risk);--dngl:color-mix(in srgb,var(--fx-risk) 12%,transparent);
+  --info:var(--fx-surface-2);--rm:8px;--rl:var(--fx-r-lg);
+  --font-display:var(--fx-font);--font-mono:var(--fx-mono);
+  --fx-line-2:#2e3440;--fx-mut-tx:#6b7079;--fx-club-tx:color-mix(in srgb,var(--fx-club) 75%,#ffffff);
+}
+html[data-fx-tema="claro"]{--fx-line-2:#c9cdd3;--fx-mut-tx:#8a8f98;--fx-club-tx:color-mix(in srgb,var(--fx-club) 70%,#000000)}
+html[data-fx-tema] body{background:var(--fx-bg);color:var(--fx-text)}
+html[data-fx-tema] a{color:var(--fx-club-tx)}
+
+/* cabeçalho: o nome do módulo já está na barra do hub; fica clube, sincronização e ajustes */
+html[data-fx-tema] .club-header{background:var(--fx-surface)!important;color:var(--fx-text);border-bottom:1px solid var(--fx-line);min-height:48px}
+html[data-fx-tema] .fluxgk-logo-header{display:none}
+html[data-fx-tema] .club-sub-text{font-size:var(--fx-fs-label);color:var(--fx-text-2);opacity:1}
+html[data-fx-tema] .hdr-btn{width:36px;height:36px;background:transparent;border:1px solid var(--fx-line);border-radius:10px;color:var(--fx-text)}
+html[data-fx-tema] .hdr-btn:hover{border-color:var(--fx-club);background:transparent}
+html[data-fx-tema] .status-bar{color:var(--fx-text)}
+html[data-fx-tema] .status-bar.ok{background:color-mix(in srgb,var(--fx-ok) 22%,var(--fx-surface))}
+html[data-fx-tema] .status-bar.err{background:color-mix(in srgb,var(--fx-risk) 22%,var(--fx-surface))}
+
+/* barra de baixo (abas do módulo) */
+html[data-fx-tema] .bottom-nav{background:var(--fx-surface);border-top:1px solid var(--fx-line)}
+html[data-fx-tema] .bottom-nav button{font-size:var(--fx-fs-label);color:var(--fx-text-2);min-height:52px;font-family:var(--fx-font)}
+html[data-fx-tema] .bottom-nav button.active{color:var(--fx-grp);font-weight:600}
+html[data-fx-tema] .bottom-nav button:hover{color:var(--fx-text)}
+
+/* cartões, rótulos e tamanhos (mínimo 11 px) */
+html[data-fx-tema] .card,html[data-fx-tema] .chart-wrap,html[data-fx-tema] .rb-card,html[data-fx-tema] .player-bar,html[data-fx-tema] .sq-card{border:1px solid var(--fx-line);border-radius:var(--fx-r-lg)}
+html[data-fx-tema] .metric-card,html[data-fx-tema] .ua-display,html[data-fx-tema] .pse-desc,html[data-fx-tema] .toggle-item{border-radius:var(--fx-r-md)}
+html[data-fx-tema] .card h3,html[data-fx-tema] .chart-wrap h3,html[data-fx-tema] .rb-card h3,html[data-fx-tema] .msec h3,html[data-fx-tema] .sq-group-t{font:500 var(--fx-fs-label) var(--fx-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--fx-text-2)}
+html[data-fx-tema] .sec-header h2{font-size:var(--fx-fs-h2);font-weight:700;letter-spacing:-.02em}
+html[data-fx-tema] .scale-labels,html[data-fx-tema] .mc-sub,html[data-fx-tema] .wb-mini-d,html[data-fx-tema] .wb-inv,html[data-fx-tema] .sr-type,html[data-fx-tema] .chk-avatar,
+html[data-fx-tema] .sq-orig,html[data-fx-tema] .sq-band,html[data-fx-tema] .mc-label,html[data-fx-tema] .sr-date,html[data-fx-tema] .sr-detail,html[data-fx-tema] .legend-item,
+html[data-fx-tema] .wb-tab,html[data-fx-tema] .wb-mini-h,html[data-fx-tema] .wb-pick,html[data-fx-tema] .wb-note,html[data-fx-tema] .ua-sub,html[data-fx-tema] .zone-badge,
+html[data-fx-tema] .sq-meta,html[data-fx-tema] .sq-btn,html[data-fx-tema] .sq-group-n{font-size:var(--fx-fs-label)}
+html[data-fx-tema] .mc-val,html[data-fx-tema] .ua-big{font-variant-numeric:tabular-nums}
+
+/* botões: cor do clube no principal */
+html[data-fx-tema] .btn-primary,html[data-fx-tema] .gen-btn{border-radius:var(--fx-r-md);font-weight:600;color:var(--fx-on-club);min-height:46px}
+html[data-fx-tema] .btn-add,html[data-fx-tema] .pse-btn.selected,html[data-fx-tema] .scope-tab.active,html[data-fx-tema] .chk-avatar,html[data-fx-tema] .toast{color:var(--fx-on-club)}
+html[data-fx-tema] .btn-primary.accent{color:#0a0a0a}
+html[data-fx-tema] .btn-add{border-radius:var(--fx-r-md);min-height:36px}
+html[data-fx-tema] .btn-cancel,html[data-fx-tema] .btn-neutral,html[data-fx-tema] .btn-sec{border-radius:var(--fx-r-md);border-width:1px;min-height:36px}
+html[data-fx-tema] .btn-sec{color:var(--fx-text);border-color:var(--fx-line-2)}
+html[data-fx-tema] .btn-sec:hover{border-color:var(--fx-club);background:transparent}
+html[data-fx-tema] .act-btn{width:32px;height:32px;border-radius:8px;border-width:1px;color:var(--fx-text-2)}
+html[data-fx-tema] .act-btn i{font-size:15px}
+html[data-fx-tema] .pse-btn,html[data-fx-tema] .filter-btn,html[data-fx-tema] .pp-btn,html[data-fx-tema] .scope-tab,html[data-fx-tema] .check-item,html[data-fx-tema] .wb-chip{border-width:1px;border-radius:8px}
+html[data-fx-tema] .filter-btn,html[data-fx-tema] .pp-btn{font-size:13px;padding:6px 12px}
+html[data-fx-tema] .wb-tab.active{background:var(--fx-text);color:var(--fx-bg);border-color:var(--fx-text)}
+html[data-fx-tema] .modal{background:var(--fx-surface);border-radius:var(--fx-r-lg) var(--fx-r-lg) 0 0}
+html[data-fx-tema] .overlay{background:var(--fx-scrim)}
+
+/* campos */
+html[data-fx-tema] input[type=number],html[data-fx-tema] input[type=date],html[data-fx-tema] input[type=text],html[data-fx-tema] textarea,html[data-fx-tema] select,
+html[data-fx-tema] .player-bar select,html[data-fx-tema] .srow .sinp,html[data-fx-tema] .solo-select{border:1px solid var(--fx-line-2);border-radius:var(--fx-r-md);background:var(--fx-surface-2);color:var(--fx-text);min-height:38px;font-size:14px}
+html[data-fx-tema] input:focus,html[data-fx-tema] select:focus,html[data-fx-tema] textarea:focus{border-color:var(--fx-club);outline:none}
+html[data-fx-tema] input[type=range]{accent-color:var(--fx-club)}
+
+/* selos que tinham cor fixa */
+html[data-fx-tema] .db-badge.ok{background:color-mix(in srgb,var(--fx-ok) 14%,transparent);color:var(--fx-ok)}
+html[data-fx-tema] .db-badge.err{background:color-mix(in srgb,var(--fx-risk) 14%,transparent);color:var(--fx-risk)}
+html[data-fx-tema] .sq-add{border-color:var(--fx-line-2)}
+html[data-fx-tema] .sq-card:hover{box-shadow:0 6px 20px -8px rgba(0,0,0,.4)}
+
+/* cores fixas vindas do código, no escuro */
+html[data-fx-tema="escuro"] [style*="color:#0A0A0A"],html[data-fx-tema="escuro"] [style*="color:#0a0a0a"],html[data-fx-tema="escuro"] [style*="color:#222"],html[data-fx-tema="escuro"] [style*="color:#333"]{color:var(--fx-text)!important}
+html[data-fx-tema="escuro"] [style*="color:#555"],html[data-fx-tema="escuro"] [style*="color:#737373"],html[data-fx-tema="escuro"] [style*="color:#999"],html[data-fx-tema="escuro"] [style*="color:#888"]{color:var(--fx-text-2)!important}
+html[data-fx-tema="escuro"] [style*="background:#fff;"],html[data-fx-tema="escuro"] [style*="background:#FFF"],html[data-fx-tema="escuro"] [style*="background:#ffffff"],html[data-fx-tema="escuro"] [style*="background:#FAFAF7"],html[data-fx-tema="escuro"] [style*="background:#fafaf7"]{background:var(--fx-surface)!important}
+html[data-fx-tema="escuro"] [style*="color:#B91C1C"],html[data-fx-tema="escuro"] [style*="color:#b91c1c"],html[data-fx-tema="escuro"] [style*="color:#DC2626"]{color:var(--fx-risk)!important}
+html[data-fx-tema="escuro"] [style*="color:#B45309"],html[data-fx-tema="escuro"] [style*="color:#b45309"],html[data-fx-tema="escuro"] [style*="color:#BA7517"]{color:var(--fx-warn)!important}
+html[data-fx-tema="escuro"] [style*="color:#15803D"],html[data-fx-tema="escuro"] [style*="color:#16A34A"],html[data-fx-tema="escuro"] [style*="color:#0F6E56"]{color:var(--fx-ok)!important}
+
+/* impressão (relatório PDF): volta exatamente às cores de antes */
+@media print{
+  html[data-fx-tema]{--bg:#FAFAF7;--bg2:#F0F0ED;--bg3:#E8E8E5;--tx:#0A0A0A;--mt:#737373;--ht:#A3A3A3;--bd:rgba(0,0,0,0.09);--bd2:rgba(0,0,0,0.16);
+    --p:#16A34A;--pl:rgba(22,163,74,0.10);--pd:#15803D;--a:#D97706;--al:rgba(217,119,6,0.10);
+    --sig-ok:#16A34A;--sig-cau:#D97706;--sig-risk:#DC2626;--dng:#DC2626;--rm:6px;--rl:10px}
 }
 </style>
 <script src="fluxgk-i18n.js"></script>
@@ -1616,12 +1713,12 @@ window.openPM=function(id){
   // Charts
   Object.values(_pmCH).forEach(ch=>{try{ch.destroy();}catch(e){}});_pmCH={};
   setTimeout(()=>{
-    const dark=window.matchMedia("(prefers-color-scheme:dark)").matches;
+    const dark=_fxDark();
     const gc=dark?"rgba(255,255,255,.07)":"rgba(0,0,0,.06)",tc=dark?"#888":"#999";
-    const pc=getCSS("--p")||"#1D9E75",ac=getCSS("--a")||"#BA7517";
+    const pc=getCSS("--p-orig")||"#1D9E75",ac=getCSS("--a")||"#BA7517";
     const base={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
-      scales:{x:{grid:{color:gc},ticks:{color:tc,font:{size:9},maxRotation:45,autoSkip:true,maxTicksLimit:10}},
-              y:{grid:{color:gc},ticks:{color:tc,font:{size:9}}}}};
+      scales:{x:{grid:{color:gc},ticks:{color:tc,font:{size:11},maxRotation:45,autoSkip:true,maxTicksLimit:10}},
+              y:{grid:{color:gc},ticks:{color:tc,font:{size:11}}}}};
     if(post.length){
       // Sum same-day sessions for live chart
       const _ubd={};post.forEach(s=>{_ubd[s.date]=(_ubd[s.date]||0)+s.ua;});
@@ -1982,7 +2079,7 @@ function renderDashboard(){
     const lbl=x.st==="present"?"P":x.st==="rest"?"D":"A";
     const tit=x.st==="present"?TX("data.present"):x.st==="rest"?TX("data.rest","Descanso"):TX("data.absent");
     return'<div title="'+tit+' · '+fd(x.d)+'" style="display:flex;flex-direction:column;align-items:center;gap:2px;min-width:36px">'+
-      '<span style="font-size:9px;color:#888">'+fd(x.d)+'</span>'+
+      '<span style="font-size:11px;color:#888">'+fd(x.d)+'</span>'+
       '<span style="width:28px;height:28px;border-radius:50%;background:'+bg+';color:'+col+';font-weight:700;font-size:11px;display:flex;align-items:center;justify-content:center">'+lbl+'</span>'+
       '</div>';
   }).join("")+'</div>':"";
@@ -1993,7 +2090,7 @@ function renderDashboard(){
     <div class="metric-card"><div class="mc-label">${TX("data.m.avgRPE")}</div><div class="mc-val">${aPSE}</div><div class="mc-sub">${TX("data.m.cr10")}</div></div>
     <div class="metric-card"><div class="mc-label">${TX("data.m.avgDur")}</div><div class="mc-val">${aDur}</div><div class="mc-sub">${TX("data.m.minutes")}</div></div>
     `+_wbCards;
-  if(attHtml){const ar=document.getElementById("metricsRow");if(ar)ar.insertAdjacentHTML("beforeend",'<div style="grid-column:1/-1"><div data-i18n="data.pre.attendance" style="font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mt);margin-bottom:4px">Attendance</div>'+attHtml+'</div>');}
+  if(attHtml){const ar=document.getElementById("metricsRow");if(ar)ar.insertAdjacentHTML("beforeend",'<div style="grid-column:1/-1"><div data-i18n="data.pre.attendance" style="font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mt);margin-bottom:4px">Attendance</div>'+attHtml+'</div>');}
   renderCharts(post,pre);
 }
 
@@ -2112,14 +2209,16 @@ function mAvg(d,w){return d.map((_,i)=>{const s=d.slice(Math.max(0,i-w+1),i+1);r
 function fd(s){if(!s)return"";const[y,m,d]=s.split("-");return`${d}/${m}/${y.slice(2)}`;}
 function fdfull(s){if(!s)return"";const[y,m,d]=s.split("-");return`${d}/${m}/${y}`;}
 function getCSS(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+/* escuro = tema escolhido no hub (base comum); sem ele, o modo do aparelho */
+function _fxDark(){var t=document.documentElement.getAttribute("data-fx-tema");return t?t==="escuro":window.matchMedia("(prefers-color-scheme:dark)").matches;}
 function renderCharts(post,pre){
   destroyCharts();
-  const dark=window.matchMedia("(prefers-color-scheme:dark)").matches;
+  const dark=_fxDark();
   const gc=dark?"rgba(255,255,255,.07)":"rgba(0,0,0,.06)",tc=dark?"#888":"#999";
-  const pc=getCSS("--p")||"#1D9E75",ac=getCSS("--a")||"#BA7517",rgb=getCSS("--p-rgb")||"29,158,117";
+  const pc=getCSS("--p-orig")||"#1D9E75",ac=getCSS("--a")||"#BA7517",rgb=getCSS("--p-rgb")||"29,158,117";
   const base={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
-    scales:{x:{grid:{color:gc},ticks:{color:tc,font:{size:10},maxRotation:45,autoSkip:true,maxTicksLimit:12}},
-            y:{grid:{color:gc},ticks:{color:tc,font:{size:10}}}}};
+    scales:{x:{grid:{color:gc},ticks:{color:tc,font:{size:11},maxRotation:45,autoSkip:true,maxTicksLimit:12}},
+            y:{grid:{color:gc},ticks:{color:tc,font:{size:11}}}}};
 
   // ── AU chart ──
   if(post.length){
@@ -2474,7 +2573,7 @@ function renderReportBuilder(){
   grid.innerHTML=players.map(p=>{
     const ini=p.name.split(" ").map(w=>w[0]).join("").toUpperCase().slice(0,2);
     const ativo=plAtivo(p), d=stDef(plSt(p));
-    const tag=ativo?"":`<span style="margin-left:5px;font-size:10px;font-weight:600;padding:1px 5px;border-radius:3px;background:${d.c};color:#fff">${stLabel(p)}</span>`;
+    const tag=ativo?"":`<span style="margin-left:5px;font-size:11px;font-weight:600;padding:1px 5px;border-radius:3px;background:${d.c};color:#fff">${stLabel(p)}</span>`;
     return`<label class="check-item"${ativo?"":' style="opacity:.75"'}><input type="checkbox" value="${p.id}"${ativo?" checked":""}><div class="chk-avatar">${ini}</div>${p.name}${tag}</label>`;
   }).join("");
   // Solo select
@@ -3133,5 +3232,6 @@ try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:'FL
 
 
 </script>
+<script>try{ if(window.FXI&&FXI.tabler) FXI.tabler(); }catch(e){}</script>
 </body>
 </html>

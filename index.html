@@ -1235,7 +1235,7 @@ window.addEventListener('message',function(e){
   if(e.data.type==='FLUXGK_VIDEO_MAXIMIZE'){var fr=document.getElementById('mfrm');if(fr)fr.classList.toggle('vidmax',!!e.data.on);}
 });
 /* modulos que ja tem modo escuro (base comum). Os demais abrem claros. */
-var MOD_ESCURO={statsxg:1};
+var MOD_ESCURO={statsxg:1,data:1,planner:1,minutes:1,profile:1,period:1,scouting:1,feedback:1,video:1};
 function _barraModulo(key){
   var sm=document.getElementById('scr-module'); if(!sm) return;
   var esc=!!MOD_ESCURO[key]&&HUBV.tema!=='claro';

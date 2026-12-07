@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-fx-grupo="jogo" data-fx-escuro>
 <head>
 <meta charset="UTF-8">
 <script src="fluxgk-audit.js"></script>  <!-- historico de alteracoes + logs (so observa) -->
@@ -16,6 +16,8 @@
     document.write('<scr' + 'ipt src="https://cdnjs.cloudflare.com/ajax/libs/mp4box/0.5.2/mp4box.all.min.js"></scr' + 'ipt>');
   }
 </script>
+<link rel="stylesheet" href="fluxgk-tema.css">   <!-- base comum (07/12/2026) -->
+<script src="fluxgk-tema.js"></script>
 <style>
   :root{
     --paper:#fafaf7;
@@ -966,6 +968,45 @@
   .vltile-nm{font-weight:700;font-size:15px;color:var(--ink)}
   .vltile-ds{font-size:12px;color:var(--muted);line-height:1.35}
   #navHome{font-size:15px;line-height:1;padding:6px 11px}
+
+/* ══════════════════════════════════════════════════════════════
+   BASE COMUM NO LABORATÓRIO DE VÍDEO (07/12/2026)
+   Tokens do módulo ligados aos da base; o player e as ferramentas de
+   desenho continuam escuros (são sobre o vídeo). Relatórios não mudam.
+   ══════════════════════════════════════════════════════════════ */
+html[data-fx-tema]{--paper:var(--fx-bg);--ink:var(--fx-text);--blue:var(--fx-club);--red:var(--fx-risk);--line:var(--fx-line);--muted:var(--fx-text-2);--card:var(--fx-surface);--fx-line-2:#2e3440}
+html[data-fx-tema="claro"]{--fx-line-2:#c9cdd3}
+html[data-fx-tema] body,html[data-fx-tema]{background:var(--fx-bg);color:var(--fx-text)}
+html[data-fx-tema] header{border-bottom:1px solid var(--fx-line);background:var(--fx-surface);padding:0 16px;align-items:center}
+html[data-fx-tema] header .brand,html[data-fx-tema] header .tag{display:none}
+html[data-fx-tema] nav#tabs{margin-left:0;gap:2px;align-self:stretch}
+html[data-fx-tema] .tabbtn{border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;padding:14px 13px;color:var(--fx-text-2);font:500 13.5px var(--fx-font)}
+html[data-fx-tema] .tabbtn.active{background:transparent;color:var(--fx-text);border-bottom-color:var(--fx-grp);font-weight:600}
+html[data-fx-tema] .card{border-color:var(--fx-line);border-radius:var(--fx-r-lg)}
+html[data-fx-tema] button{border-color:var(--fx-line-2);border-radius:8px;color:var(--fx-text)}
+html[data-fx-tema] button:hover{background:var(--fx-surface-2)}
+html[data-fx-tema] button.primary{background:var(--fx-club);border-color:var(--fx-club);color:var(--fx-on-club)}
+html[data-fx-tema] button.primary:hover{background:var(--fx-club);opacity:.9}
+html[data-fx-tema] button.danger{color:var(--fx-risk);border-color:color-mix(in srgb,var(--fx-risk) 45%,transparent)}
+html[data-fx-tema] .speeds button.active{background:var(--fx-text);border-color:var(--fx-text);color:var(--fx-bg)}
+html[data-fx-tema="escuro"] input:not([type=range]):not([type=color]):not([type=checkbox]):not([type=radio]),html[data-fx-tema="escuro"] select,html[data-fx-tema="escuro"] textarea{background:var(--fx-surface-2)!important;color:var(--fx-text)!important;border-color:var(--fx-line-2)!important}
+html[data-fx-tema="escuro"] .spchip,html[data-fx-tema="escuro"] .oc-btn{background:var(--fx-surface-2);color:var(--fx-text)}
+/* o que fica sobre o vídeo continua escuro nos dois temas */
+html[data-fx-tema] #drawbar button,html[data-fx-tema] .zoomctl button,html[data-fx-tema] #drawRail .dtool{border:none;color:#fff}
+html[data-fx-tema] #drawbar button:hover,html[data-fx-tema] .zoomctl button:hover{background:rgba(255,255,255,.28)}
+/* cores fixas escritas no código (textos, fundos e desenhos), só no tema escuro */
+html[data-fx-tema="escuro"] [style*="color:#0a0a0a"],html[data-fx-tema="escuro"] [style*="color:#0A0A0A"],html[data-fx-tema="escuro"] [style*="color:#111"],html[data-fx-tema="escuro"] [style*="color:#222"],html[data-fx-tema="escuro"] [style*="color:#333"],html[data-fx-tema="escuro"] [style*="color:#404040"],html[data-fx-tema="escuro"] [style*="color:var(--ink)"]{color:var(--fx-text)!important}
+html[data-fx-tema="escuro"] [style*="color:#555"],html[data-fx-tema="escuro"] [style*="color:#666"],html[data-fx-tema="escuro"] [style*="color:#737373"],html[data-fx-tema="escuro"] [style*="color:#888"],html[data-fx-tema="escuro"] [style*="color:#999"],html[data-fx-tema="escuro"] [style*="color:#a3a3a3"],html[data-fx-tema="escuro"] [style*="color:#A3A3A3"]{color:var(--fx-text-2)!important}
+html[data-fx-tema="escuro"] [style*="background:#fff;"],html[data-fx-tema="escuro"] [style*="background:#fff\""],html[data-fx-tema="escuro"] [style*="background:#FFF"],html[data-fx-tema="escuro"] [style*="background:#ffffff"],html[data-fx-tema="escuro"] [style*="background:#FAFAF7"],html[data-fx-tema="escuro"] [style*="background:#fafaf7"],html[data-fx-tema="escuro"] [style*="background:white"]{background:var(--fx-surface)!important}
+html[data-fx-tema="escuro"] [style*="background:#f4f4f1"],html[data-fx-tema="escuro"] [style*="background:#F4F4F1"],html[data-fx-tema="escuro"] [style*="background:#f5f5f5"],html[data-fx-tema="escuro"] [style*="background:#f0f0f0"],html[data-fx-tema="escuro"] [style*="background:#eee"],html[data-fx-tema="escuro"] [style*="background:#f1f1ee"],html[data-fx-tema="escuro"] [style*="background:#F5F5F3"],html[data-fx-tema="escuro"] [style*="background:#f5f5f3"]{background:var(--fx-surface-2)!important}
+html[data-fx-tema="escuro"] [style*="solid #e5e5e5"],html[data-fx-tema="escuro"] [style*="solid #E5E5E5"],html[data-fx-tema="escuro"] [style*="solid #d4d4d4"],html[data-fx-tema="escuro"] [style*="solid #eee"],html[data-fx-tema="escuro"] [style*="solid #ddd"]{border-color:var(--fx-line)!important}
+html[data-fx-tema="escuro"] [style*="color:#b91c1c"],html[data-fx-tema="escuro"] [style*="color:#B91C1C"],html[data-fx-tema="escuro"] [style*="color:#dc2626"],html[data-fx-tema="escuro"] [style*="color:#DC2626"],html[data-fx-tema="escuro"] [style*="color:#991b1b"]{color:var(--fx-risk)!important}
+html[data-fx-tema="escuro"] [style*="color:#15803d"],html[data-fx-tema="escuro"] [style*="color:#15803D"],html[data-fx-tema="escuro"] [style*="color:#16a34a"],html[data-fx-tema="escuro"] [style*="color:#16A34A"],html[data-fx-tema="escuro"] [style*="color:#166534"]{color:var(--fx-ok)!important}
+html[data-fx-tema="escuro"] [style*="color:#b45309"],html[data-fx-tema="escuro"] [style*="color:#B45309"],html[data-fx-tema="escuro"] [style*="color:#c2410c"],html[data-fx-tema="escuro"] [style*="color:#d97706"],html[data-fx-tema="escuro"] [style*="color:#D97706"],html[data-fx-tema="escuro"] [style*="color:#92400e"]{color:var(--fx-warn)!important}
+html[data-fx-tema="escuro"] [style*="color:#1d4ed8"],html[data-fx-tema="escuro"] [style*="color:#2563eb"],html[data-fx-tema="escuro"] [style*="color:#2563EB"]{color:#60a5fa!important}
+html[data-fx-tema="escuro"] svg [fill="#ffffff"],html[data-fx-tema="escuro"] svg [fill="#fff"],html[data-fx-tema="escuro"] svg [fill="#fafaf7"],html[data-fx-tema="escuro"] svg [fill="#FAFAF7"]{fill:var(--fx-surface)}
+html[data-fx-tema="escuro"] svg [fill="#0a0a0a"],html[data-fx-tema="escuro"] svg [fill="#0A0A0A"],html[data-fx-tema="escuro"] svg [fill="#111"]{fill:var(--fx-text)}
+html[data-fx-tema="escuro"] svg [stroke="#e5e5e5"],html[data-fx-tema="escuro"] svg [stroke="#d4d4d4"],html[data-fx-tema="escuro"] svg [stroke="#E5E5E5"]{stroke:var(--fx-line-2,#2e3440)}
 </style>
 <script src="fluxgk-i18n.js"></script>
 <script src="fluxgk-icones.js"></script>  <!-- icones de linha (visual) -->
@@ -2567,7 +2608,7 @@ function relGerar(){
    + (geral ? '<div class="intro"><div class="t">' + e(TX('vid.rel.geral','Nota de abertura')) + '</div><div class="b">' + e(geral) + '</div></div>' : '')
    + corpo
    + '<div class="footer"><span>FluxGK · ' + e(C.nome) + '</span><span>' + e(hoje) + '</span></div>'
-   + '<div class="no-print"><button onclick="window.print()" style="padding:11px 26px;background:' + P + ';color:#fff;border:none;border-radius:7px;cursor:pointer;font-weight:700;font-size:14px">🖨 '
+   + '<div class="no-print"><button onclick="window.print()" style="padding:11px 26px;background:' + P + ';color:#fff;border:none;border-radius:7px;cursor:pointer;font-weight:700;font-size:14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>'
    + e(TX('period.print', 'Print / Save as PDF')) + '</button></div>'
    + '</body></html>';
 

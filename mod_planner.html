@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- FluxGK v5.2 - FIXED NAVIGATION -->
-<html lang="en">
+<html lang="en" data-fx-grupo="treino" data-fx-escuro>
 <head>
 <meta charset="UTF-8"/>
 <script src="fluxgk-audit.js"></script>  <!-- historico de alteracoes + logs (so observa) -->
@@ -8,6 +8,9 @@
 <title>FluxGK · Training Planner</title>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="fluxgk-tema.css">   <!-- base comum (07/12/2026) -->
+<script src="fluxgk-tema.js"></script>
+<script src="fluxgk-icones.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--ink:#0A0A0A;--paper:#FAFAF7;--mute:#737373;--faint:#E5E5E5;--sur:#fff;--bdr:#E5E5E5;--ok:#16A34A;--cau:#D97706;--risk:#DC2626;--club-color:#0A0A0A}
@@ -173,6 +176,92 @@ select.fi option{background:var(--paper)}
 .mb8{margin-bottom:8px}.mb12{margin-bottom:12px}.mb14{margin-bottom:14px}.mb20{margin-bottom:20px}
 ::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--faint);border-radius:10px}
 @media(max-width:900px){.court-step,.det-step,.set-grid,.g2{grid-template-columns:1fr}.ctbar{max-height:200px;overflow-x:auto}}
+
+/* ══════════════════════════════════════════════════════════════
+   BASE COMUM NO PLANEJADOR GK (07/12/2026)
+   Liga as variáveis do módulo às da base e alinha barra, abas,
+   cartões, botões e campos (mínimo 11 px). Quadra tática continua escura.
+   ══════════════════════════════════════════════════════════════ */
+html[data-fx-tema]{
+  --ink:var(--fx-text);--paper:var(--fx-bg);--mute:var(--fx-text-2);--faint:var(--fx-line);--sur:var(--fx-surface);--bdr:var(--fx-line);
+  --ok:var(--fx-ok);--cau:var(--fx-warn);--risk:var(--fx-risk);--line:var(--fx-line);--fx-line-2:#2e3440;
+}
+html[data-fx-tema="claro"]{--fx-line-2:#c9cdd3}
+html[data-fx-tema] body{background:var(--fx-bg);color:var(--fx-text);font-family:var(--fx-font)}
+
+/* barra: abas do módulo (o nome e o voltar ficam na barra do hub) */
+html[data-fx-tema] .nav{background:var(--fx-surface)!important;border-bottom:1px solid var(--fx-line);padding:0 16px}
+html[data-fx-tema] .nlogo,html[data-fx-tema] .nver{display:none}
+html[data-fx-tema] .ntabs{overflow-x:auto;scrollbar-width:none;align-self:stretch;gap:2px}
+html[data-fx-tema] .ntab{height:52px;padding:0 13px;border-radius:0;background:transparent;border:0;border-bottom:2px solid transparent;color:var(--fx-text-2);font:500 13.5px var(--fx-font);letter-spacing:0;text-transform:none;white-space:nowrap}
+html[data-fx-tema] .ntab.active{background:transparent;color:var(--fx-text);border-bottom-color:var(--fx-grp);font-weight:600}
+html[data-fx-tema] .ntab:hover:not(.active){color:var(--fx-text)}
+html[data-fx-tema] #syncDot{background:var(--fx-line-2)}
+html[data-fx-tema] #ctxStrip{background:var(--fx-bg)!important;border-bottom:1px solid var(--fx-line)!important;color:var(--fx-text-2)!important}
+
+/* títulos, rótulos e tamanhos */
+html[data-fx-tema] .disp{font-size:var(--fx-fs-h1);letter-spacing:-.025em}
+html[data-fx-tema] .lbl,html[data-fx-tema] .fl,html[data-fx-tema] .kpi-l,html[data-fx-tema] .ws,html[data-fx-tema] .lib-meta,html[data-fx-tema] .exc-num,html[data-fx-tema] .exc-goal{font-size:var(--fx-fs-label)}
+html[data-fx-tema] .bdg,html[data-fx-tema] .lib-th-vazio,html[data-fx-tema] .lib-th-n,html[data-fx-tema] .ws-n,html[data-fx-tema] .ct-lbl,html[data-fx-tema] .ie-label,html[data-fx-tema] .ie-btn,html[data-fx-tema] .chint,html[data-fx-tema] .lib-mat,html[data-fx-tema] .lib-tags{font-size:var(--fx-fs-label)}
+html[data-fx-tema] .ws-n{width:20px;height:20px}
+
+/* cartões */
+html[data-fx-tema] .card,html[data-fx-tema] .exc,html[data-fx-tema] .kpi,html[data-fx-tema] .wizard,html[data-fx-tema] .lib-box{border-radius:var(--fx-r-lg);border-color:var(--fx-line)}
+html[data-fx-tema] .exc:hover,html[data-fx-tema] .lib-th:hover,html[data-fx-tema] .exc-thumb:hover{border-color:var(--fx-line-2)}
+html[data-fx-tema] .exc-hdr{background:var(--fx-surface-2)}
+html[data-fx-tema] .kpi-n{font-family:var(--fx-mono);font-variant-numeric:tabular-nums}
+html[data-fx-tema] .empty{border-color:var(--fx-line-2);border-radius:var(--fx-r-lg)}
+/* cabeçalho da sessão: antes um bloco preto; agora superfície com a faixa do grupo */
+html[data-fx-tema] .sh{background:var(--fx-surface);color:var(--fx-text);border:1px solid var(--fx-line);border-left:3px solid var(--fx-grp);border-radius:var(--fx-r-lg)}
+html[data-fx-tema] .sh .fi{background:var(--fx-surface-2);border-color:var(--fx-line-2);color:var(--fx-text)}
+html[data-fx-tema] .sh .fi:focus{border-color:var(--fx-club)}
+html[data-fx-tema] .sh select.fi option,html[data-fx-tema] .sh-meta select.fi option{background:var(--fx-surface)}
+html[data-fx-tema] .sh-meta .fl{color:var(--fx-text-2)}
+html[data-fx-tema] .sh-meta .fi{background:transparent;border-bottom:1px solid var(--fx-line-2);color:var(--fx-text)}
+html[data-fx-tema] .sh-meta .fi:focus{border-bottom-color:var(--fx-club)}
+html[data-fx-tema] .sh-flow{display:none}
+/* quadra tática e barra de ferramentas: continuam escuras nos dois temas */
+html[data-fx-tema] .ctbar,html[data-fx-tema] .cprev{background:#0d1117}
+html[data-fx-tema] .ct-actions{background:var(--fx-surface-2);border-top-color:var(--fx-line)}
+html[data-fx-tema] .wsteps{background:var(--fx-surface-2);border-bottom-color:var(--fx-line)}
+html[data-fx-tema] .ws.active{color:var(--fx-text);border-bottom-color:var(--fx-grp)}
+html[data-fx-tema] .ws.active .ws-n{background:var(--fx-text);color:var(--fx-bg)}
+html[data-fx-tema] .ws-n{background:var(--fx-line)}
+html[data-fx-tema] .overlay,html[data-fx-tema] .lib-ov{background:var(--fx-scrim)}
+html[data-fx-tema] .lib-nav{background:var(--fx-surface);border-color:var(--fx-line);color:var(--fx-text)}
+html[data-fx-tema] .lib-dot.on{background:var(--fx-text);color:var(--fx-bg);border-color:var(--fx-text)}
+html[data-fx-tema] .star.lit{color:var(--fx-warn)}
+html[data-fx-tema] .toast{background:var(--fx-text);color:var(--fx-bg);border-radius:var(--fx-r-md);font:500 13px var(--fx-font);letter-spacing:0;text-transform:none}
+
+/* botões: cor do clube no principal */
+html[data-fx-tema] .btn{border-radius:var(--fx-r-md);min-height:38px;padding:0 16px;font:600 13.5px var(--fx-font);letter-spacing:0;text-transform:none;display:inline-flex;align-items:center;gap:6px;touch-action:manipulation}
+html[data-fx-tema] .btn:active{transform:scale(.97)}
+html[data-fx-tema] .btn-sm{min-height:32px;padding:0 12px;font-size:12.5px}
+html[data-fx-tema] .btn-p{background:var(--fx-club);color:var(--fx-on-club)}
+html[data-fx-tema] .btn-p:hover{background:var(--fx-club);opacity:.9}
+html[data-fx-tema] .btn-o{border-color:var(--fx-line-2);color:var(--fx-text)}
+html[data-fx-tema] .btn-o:hover{border-color:var(--fx-club)}
+html[data-fx-tema] .btn-danger{border-radius:var(--fx-r-md);font:600 12.5px var(--fx-font);letter-spacing:0;text-transform:none;min-height:32px;padding:0 12px;border-color:color-mix(in srgb,var(--fx-risk) 45%,transparent)}
+html[data-fx-tema] .bdg{border-radius:6px}
+
+/* campos */
+html[data-fx-tema] .fi{background:var(--fx-surface-2);border-color:var(--fx-line-2);border-radius:var(--fx-r-md);color:var(--fx-text)}
+html[data-fx-tema] .fi:focus{border-color:var(--fx-club)}
+html[data-fx-tema] select.fi option{background:var(--fx-surface)}
+
+/* cores fixas escritas no código (textos, fundos e desenhos), só no tema escuro */
+html[data-fx-tema="escuro"] [style*="color:#0a0a0a"],html[data-fx-tema="escuro"] [style*="color:#0A0A0A"],html[data-fx-tema="escuro"] [style*="color:#111"],html[data-fx-tema="escuro"] [style*="color:#222"],html[data-fx-tema="escuro"] [style*="color:#333"],html[data-fx-tema="escuro"] [style*="color:#404040"],html[data-fx-tema="escuro"] [style*="color:var(--ink)"]{color:var(--fx-text)!important}
+html[data-fx-tema="escuro"] [style*="color:#555"],html[data-fx-tema="escuro"] [style*="color:#666"],html[data-fx-tema="escuro"] [style*="color:#737373"],html[data-fx-tema="escuro"] [style*="color:#888"],html[data-fx-tema="escuro"] [style*="color:#999"],html[data-fx-tema="escuro"] [style*="color:#a3a3a3"],html[data-fx-tema="escuro"] [style*="color:#A3A3A3"]{color:var(--fx-text-2)!important}
+html[data-fx-tema="escuro"] [style*="background:#fff;"],html[data-fx-tema="escuro"] [style*="background:#fff\""],html[data-fx-tema="escuro"] [style*="background:#FFF"],html[data-fx-tema="escuro"] [style*="background:#ffffff"],html[data-fx-tema="escuro"] [style*="background:#FAFAF7"],html[data-fx-tema="escuro"] [style*="background:#fafaf7"],html[data-fx-tema="escuro"] [style*="background:white"]{background:var(--fx-surface)!important}
+html[data-fx-tema="escuro"] [style*="background:#f4f4f1"],html[data-fx-tema="escuro"] [style*="background:#F4F4F1"],html[data-fx-tema="escuro"] [style*="background:#f5f5f5"],html[data-fx-tema="escuro"] [style*="background:#f0f0f0"],html[data-fx-tema="escuro"] [style*="background:#eee"],html[data-fx-tema="escuro"] [style*="background:#f1f1ee"],html[data-fx-tema="escuro"] [style*="background:#F5F5F3"],html[data-fx-tema="escuro"] [style*="background:#f5f5f3"]{background:var(--fx-surface-2)!important}
+html[data-fx-tema="escuro"] [style*="solid #e5e5e5"],html[data-fx-tema="escuro"] [style*="solid #E5E5E5"],html[data-fx-tema="escuro"] [style*="solid #d4d4d4"],html[data-fx-tema="escuro"] [style*="solid #eee"],html[data-fx-tema="escuro"] [style*="solid #ddd"]{border-color:var(--fx-line)!important}
+html[data-fx-tema="escuro"] [style*="color:#b91c1c"],html[data-fx-tema="escuro"] [style*="color:#B91C1C"],html[data-fx-tema="escuro"] [style*="color:#dc2626"],html[data-fx-tema="escuro"] [style*="color:#DC2626"],html[data-fx-tema="escuro"] [style*="color:#991b1b"]{color:var(--fx-risk)!important}
+html[data-fx-tema="escuro"] [style*="color:#15803d"],html[data-fx-tema="escuro"] [style*="color:#15803D"],html[data-fx-tema="escuro"] [style*="color:#16a34a"],html[data-fx-tema="escuro"] [style*="color:#16A34A"],html[data-fx-tema="escuro"] [style*="color:#166534"]{color:var(--fx-ok)!important}
+html[data-fx-tema="escuro"] [style*="color:#b45309"],html[data-fx-tema="escuro"] [style*="color:#B45309"],html[data-fx-tema="escuro"] [style*="color:#c2410c"],html[data-fx-tema="escuro"] [style*="color:#d97706"],html[data-fx-tema="escuro"] [style*="color:#D97706"],html[data-fx-tema="escuro"] [style*="color:#92400e"]{color:var(--fx-warn)!important}
+html[data-fx-tema="escuro"] [style*="color:#1d4ed8"],html[data-fx-tema="escuro"] [style*="color:#2563eb"],html[data-fx-tema="escuro"] [style*="color:#2563EB"]{color:#60a5fa!important}
+html[data-fx-tema="escuro"] svg [fill="#ffffff"],html[data-fx-tema="escuro"] svg [fill="#fff"],html[data-fx-tema="escuro"] svg [fill="#fafaf7"],html[data-fx-tema="escuro"] svg [fill="#FAFAF7"]{fill:var(--fx-surface)}
+html[data-fx-tema="escuro"] svg [fill="#0a0a0a"],html[data-fx-tema="escuro"] svg [fill="#0A0A0A"],html[data-fx-tema="escuro"] svg [fill="#111"]{fill:var(--fx-text)}
+html[data-fx-tema="escuro"] svg [stroke="#e5e5e5"],html[data-fx-tema="escuro"] svg [stroke="#d4d4d4"],html[data-fx-tema="escuro"] svg [stroke="#E5E5E5"]{stroke:var(--fx-line-2,#2e3440)}
 </style>
 <script src="fluxgk-i18n.js"></script>
 </head>
@@ -227,15 +316,15 @@ select.fi option{background:var(--paper)}
             <button data-i18n="plan.removeX" onclick="event.stopPropagation();clearExImg()" style="position:absolute;top:8px;right:8px;background:rgba(0,0,0,.55);border:none;border-radius:4px;color:white;font-size:12px;padding:3px 8px;cursor:pointer">✕ Remove</button>
           </div>
           <div id="imgPlaceholder">
-            <div style="font-size:28px;opacity:.35">🖼</div>
+            <div style="opacity:.45;display:flex;justify-content:center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></div>
             <div data-i18n="plan.dropImg" style="font-size:13px;color:var(--mute)">Click or drag &amp; drop image</div>
             <div data-i18n="plan.dropHint" style="font-size:11px;color:var(--mute);margin-top:2px">PNG, JPG, GIF — from TacticalPad or any source</div>
           </div>
         </div>
         <input type="file" id="exImgInput" accept="image/*" style="display:none" onchange="handleImgFile(this)">
         <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
-          <button id="btnTactica" class="btn btn-o btn-sm" onclick="openTactica()">⚽ Create on Tactical Court</button>
-          <button data-i18n="plan.fromLib" class="btn btn-o btn-sm" id="fromLibBtn" onclick="openExPicker()">📚 From Exercise Library</button>
+          <button id="btnTactica" class="btn btn-o btn-sm" onclick="openTactica()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 4.5h-5L8 10z"/></svg> Create on Tactical Court</button>
+          <button data-i18n="plan.fromLib" class="btn btn-o btn-sm" id="fromLibBtn" onclick="openExPicker()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5"/></svg> From Exercise Library</button>
         </div>
       </div>
 
@@ -331,7 +420,7 @@ const PAGES = {
     <svg class="sh-flow" viewBox="0 0 500 70" fill="none"><path d="M0 35C50 10,80 60,140 35C200 10,230 60,290 35C350 10,380 60,440 35C470 22,490 42,500 35" stroke="#FAFAF7" stroke-width="1.8" fill="none"/></svg>
     <div class="btwn mb14">
       <div>
-        <div style="font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.18em;color:rgba(250,250,247,.35);text-transform:uppercase;margin-bottom:5px" id="hdrClub"></div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.18em;color:rgba(250,250,247,.35);text-transform:uppercase;margin-bottom:5px" id="hdrClub"></div>
         <div class="disp" style="color:#FAFAF7" id="hdrTitle" data-i18n="plan.trainingSession">Training Session</div>
       </div>
       <div class="row">
@@ -370,12 +459,12 @@ const PAGES = {
   </div>`,
   post: `<!-- Header with session link -->
   <div id="postHeader" class="card" style="margin-bottom:16px;position:relative;overflow:hidden">
-    <div data-i18n="plan.tab.post" style="font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.18em;color:var(--mute);text-transform:uppercase" id="postHeaderDate">${TX("plan.tab.post")}</div>
+    <div data-i18n="plan.tab.post" style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.18em;color:var(--mute);text-transform:uppercase" id="postHeaderDate">${TX("plan.tab.post")}</div>
     <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:20px;letter-spacing:-.01em;color:var(--ink);margin-top:2px" id="postHeaderTitle">${TX("plan.sessionReview")}</div>
     <div style="font-size:13px;color:var(--mute);margin-top:2px" id="postHeaderSub">Open a session from the Session tab, or a saved one from the Library, to review it here.</div>
     <div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-      <span id="postStatusBadge" style="display:none;padding:3px 10px;border-radius:2px;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;background:var(--ink);color:var(--paper)"></span>
-      <button id="closeSessionBtn" onclick="closeSession()" class="btn" style="display:none;background:var(--ink);color:var(--paper);font-size:10px;padding:7px 16px">✓ Update session</button>
+      <span id="postStatusBadge" style="display:none;padding:3px 10px;border-radius:2px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;background:var(--ink);color:var(--paper)"></span>
+      <button id="closeSessionBtn" onclick="closeSession()" class="btn" style="display:none;background:var(--ink);color:var(--paper);font-size:11px;padding:7px 16px">✓ Update session</button>
     </div>
   </div>
 
@@ -454,7 +543,7 @@ const PAGES = {
   <!-- Firebase config banner -->
   <div id="libraryGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px">
     <div class="empty" style="grid-column:1/-1">
-      <div style="font-size:36px;opacity:.22;margin-bottom:12px">📋</div>
+      <div style="opacity:.35;margin-bottom:12px;display:flex;justify-content:center"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg></div>
       <div style="font-weight:600;margin-bottom:5px">${TX("plan.noSessions")}</div>
       <div style="font-size:13px;color:var(--mute)">${TX("plan.noSessionsHint")}</div>
     </div>
@@ -468,7 +557,7 @@ const PAGES = {
   </div>
   <div id="exLibGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px">
     <div class="empty" style="grid-column:1/-1">
-      <div style="font-size:36px;opacity:.22;margin-bottom:12px">⚽</div>
+      <div style="opacity:.35;margin-bottom:12px;display:flex;justify-content:center"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 4.5h-5L8 10z"/></svg></div>
       <div style="font-weight:600;margin-bottom:5px">${TX("plan.noExLib")}</div>
       <div style="font-size:13px;color:var(--mute)">${TX("plan.newExHint")}</div>
     </div>
@@ -939,7 +1028,7 @@ function renderExLib(){
   if(!grid) return;
   if(!savedExercises.length){
     grid.innerHTML=`<div class="empty" style="grid-column:1/-1">
-      <div style="font-size:36px;opacity:.22;margin-bottom:12px">⚽</div>
+      <div style="opacity:.35;margin-bottom:12px;display:flex;justify-content:center"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 4.5h-5L8 10z"/></svg></div>
       <div style="font-weight:600;margin-bottom:5px">${TX("plan.noExLib")}</div>
       <div style="font-size:13px;color:var(--mute)">${TX("plan.newExHint")}</div>
     </div>`;
@@ -950,7 +1039,7 @@ function renderExLib(){
     return `<div class="exc">
       <div class="exc-hdr">
         <span class="bdg ${bc}">${phaseLabel(ex.phase)}</span>
-        <span class="mono" style="font-size:10px;color:var(--mute);margin-left:6px">${ex.duration}min · ${ex.players}p</span>
+        <span class="mono" style="font-size:11px;color:var(--mute);margin-left:6px">${ex.duration}min · ${ex.players}p</span>
       </div>
       <div class="exc-body">
         ${ex.img?`<div style="margin-bottom:12px;border-radius:4px;overflow:hidden;border:1px solid var(--faint)"><img src="${ex.img}" style="width:100%;display:block;max-height:170px;object-fit:cover"/></div>`:''}
@@ -1032,10 +1121,10 @@ function openExPicker(){
   grid.innerHTML = savedExercises.length
     ? savedExercises.map((ex,i)=>`
       <div onclick="pickLibEx(${i})" style="border:1px solid var(--faint);border-radius:6px;overflow:hidden;cursor:pointer;background:var(--paper);transition:border-color .15s" onmouseover="this.style.borderColor='var(--ink)'" onmouseout="this.style.borderColor='var(--faint)'">
-        ${ex.img?`<img src="${ex.img}" style="width:100%;height:96px;object-fit:cover;display:block"/>`:`<div style="height:96px;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:22px">⚽</div>`}
+        ${ex.img?`<img src="${ex.img}" style="width:100%;height:96px;object-fit:cover;display:block"/>`:`<div style="height:96px;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:22px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 4.5h-5L8 10z"/></svg></div>`}
         <div style="padding:9px 11px">
           <div style="font-weight:600;font-size:12.5px;margin-bottom:3px">${ex.name}</div>
-          <div class="mono" style="font-size:9.5px;color:var(--mute)">${phaseLabel(ex.phase)} · ${ex.duration}min</div>
+          <div class="mono" style="font-size:11px;color:var(--mute)">${phaseLabel(ex.phase)} · ${ex.duration}min</div>
         </div>
       </div>`).join('')
     : `<div style="grid-column:1/-1;text-align:center;color:var(--mute);font-size:13px;padding:26px">No exercises in the library yet — create them in the Exercise Library tab</div>`;
@@ -1155,7 +1244,7 @@ function renderExercises(){
     return `<div class="exc">
       <div class="exc-hdr">
         <span class="bdg ${bc}">${phaseLabel(ex.phase)}</span>
-        <span class="mono" style="font-size:10px;color:var(--mute);margin-left:6px">${ex.duration}min · ${ex.players}p</span>
+        <span class="mono" style="font-size:11px;color:var(--mute);margin-left:6px">${ex.duration}min · ${ex.players}p</span>
         <span class="exc-num">#${String(i+1).padStart(2,'0')}</span>
       </div>
       <div class="exc-body">
@@ -1163,7 +1252,7 @@ function renderExercises(){
         <div class="exc-title">${ex.name}</div>
         ${ex.desc?`<div class="exc-desc">${ex.desc}</div>`:''}
         ${ex.variations?`<div style="font-size:12px;color:var(--mute);margin-bottom:8px;font-style:italic">↗ ${ex.variations}</div>`:''}
-        ${ex.materials?`<div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--ink);margin-bottom:8px">MAT: ${ex.materials}</div>`:''}
+        ${ex.materials?`<div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink);margin-bottom:8px">MAT: ${ex.materials}</div>`:''}
         ${ex.goal?`<div class="exc-goal">→ ${ex.goal}</div>`:''}
         <div class="row" style="margin-top:11px;gap:6px;flex-wrap:wrap">
           <button class="btn btn-o btn-sm" onclick="moveEx(${i},-1)" ${i===0?'disabled style="opacity:.35;cursor:default"':''} title="${TX('plan.moveUp')}">↑</button>
@@ -1210,10 +1299,10 @@ function renderSessCopy(list){
   if(cnt) cnt.textContent=exs.length+' '+TX('plan.exercises');
   grid.innerHTML=exs.map((ex,i)=>`
     <div onclick="copyExFromSession(${+sel.value},${i})" style="border:1px solid var(--faint);border-radius:6px;overflow:hidden;cursor:pointer;background:var(--paper);transition:border-color .15s" onmouseover="this.style.borderColor='var(--ink)'" onmouseout="this.style.borderColor='var(--faint)'">
-      ${ex.img?`<img src="${ex.img}" style="width:100%;height:96px;object-fit:cover;display:block"/>`:`<div style="height:96px;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:22px">⚽</div>`}
+      ${ex.img?`<img src="${ex.img}" style="width:100%;height:96px;object-fit:cover;display:block"/>`:`<div style="height:96px;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:22px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 4.5h-5L8 10z"/></svg></div>`}
       <div style="padding:9px 11px">
         <div style="font-weight:600;font-size:12.5px;margin-bottom:3px">${ex.name||'—'}</div>
-        <div class="mono" style="font-size:9.5px;color:var(--mute)">${phaseLabel(ex.phase)} · ${ex.duration||0}min</div>
+        <div class="mono" style="font-size:11px;color:var(--mute)">${phaseLabel(ex.phase)} · ${ex.duration||0}min</div>
       </div>
     </div>`).join('');
 }
@@ -1278,7 +1367,7 @@ function refreshPost(){
   document.getElementById('kpiGk').textContent   = gks.length;
 
   document.getElementById('postPN').innerHTML = gks.length
-    ? gks.map(g2=>`<div style="margin-bottom:9px;padding:12px;background:var(--paper);border-radius:4px;border:1px solid var(--faint)"><div style="font-weight:600;font-size:13px;margin-bottom:7px">🧤 ${g2}</div><textarea class="fi fta" style="min-height:56px" placeholder="Performance notes for ${g2}..."></textarea></div>`).join('')
+    ? gks.map(g2=>`<div style="margin-bottom:9px;padding:12px;background:var(--paper);border-radius:4px;border:1px solid var(--faint)"><div style="font-weight:600;font-size:13px;margin-bottom:7px;display:flex;align-items:center;gap:6px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg> ${g2}</div><textarea class="fi fta" style="min-height:56px" placeholder="Performance notes for ${g2}..."></textarea></div>`).join('')
     : '<div style="font-size:13px;color:var(--mute)">'+TX('plan.addGkFirst')+'</div>';
 
   document.getElementById('postExC').innerHTML = exercises.length
@@ -1290,7 +1379,7 @@ function refreshPost(){
             <span class="bdg b-n" style="margin-left:auto">${phaseLabel(ex.phase)} · ${ex.duration}min</span>
           </div>
           ${ex.img?`<img src="${ex.img}" style="width:100%;max-height:160px;object-fit:cover;border-radius:4px;margin-bottom:8px;border:1px solid var(--faint)"/>`:''}
-          ${ex.goal?`<div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--ink);margin-bottom:8px;padding:7px 10px;background:rgba(0,0,0,.03);border-radius:3px">→ ${ex.goal}</div>`:''}
+          ${ex.goal?`<div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink);margin-bottom:8px;padding:7px 10px;background:rgba(0,0,0,.03);border-radius:3px">→ ${ex.goal}</div>`:''}
           <textarea class="fi fta" style="min-height:56px" placeholder="${TX('plan.ph.postObs')}"></textarea>
         </div>`).join('')
     : '<div style="font-size:13px;color:var(--mute)">'+TX('plan.noExercises')+'</div>';
@@ -1574,14 +1663,14 @@ function renderLibrary(){
        lido evita o "sumiu tudo" sem pista nenhuma. */
     const carregando = !_libErro && (!_cloudReady() || !_sessLidas);
     grid.innerHTML=`<div class="empty" style="grid-column:1/-1">
-      <div style="font-size:36px;opacity:.22;margin-bottom:12px">📋</div>
+      <div style="opacity:.35;margin-bottom:12px;display:flex;justify-content:center"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg></div>
       <div style="font-weight:600;margin-bottom:5px">${carregando?TX('plan.libLoading','Carregando…'):TX("plan.noSessions")}</div>
       <div style="font-size:13px;color:var(--mute)">${carregando?TX(_cloudReady()?'plan.libReading':'plan.libLoadingHint','Aguardando a conexão com o banco de dados.'):TX("plan.noSessionsHint")}</div>
       ${carregando?'<div class="libspin" aria-hidden="true"></div>':''}
       ${carregando?'':`
         ${_libErro?`<div style="margin-top:12px;color:var(--risk);font-size:13px">
           ${TX('plan.libScanErr','Não consegui ler o banco')}: ${_libErro}</div>`:''}
-        <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--mute);margin-top:14px;word-break:break-all">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--mute);margin-top:14px;word-break:break-all">
           ${TX('plan.libPath','Lendo de')}: ${_PATH.sessions||'—'}
         </div>
         ${(function(){
@@ -1620,7 +1709,7 @@ function renderLibrary(){
     return `<div class="card" style="cursor:default">
       <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:12px">
         <div>
-          <div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--mute);letter-spacing:.1em;text-transform:uppercase;margin-bottom:3px">${d} · ${s.time||''}</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--mute);letter-spacing:.1em;text-transform:uppercase;margin-bottom:3px">${d} · ${s.time||''}</div>
           <div style="font-weight:600;font-size:15px;letter-spacing:-.02em">${s.objective||typeLabel(s.type)||TX('plan.tab.session')}</div>
           <div style="font-size:12px;color:var(--mute);margin-top:2px">${typeLabel(s.type)} · ${s.duration}min · ${s.players||'—'}</div>
         </div>
@@ -1628,8 +1717,8 @@ function renderLibrary(){
           onchange="toggleSelect(${s.id},this.checked)">
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
-        <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--ink)">${stars}</span>
-        ${s.objMet?`<span style="font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:${objColor}">${objLabel}</span>`:''}
+        <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink)">${stars}</span>
+        ${s.objMet?`<span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:${objColor}">${objLabel}</span>`:''}
         <span class="bdg b-n">${_ex.length} exercises</span>
       </div>
       ${_libMiniaturas(s,_ex)}
@@ -1917,7 +2006,7 @@ function buildReportHTML(sessions){
   </style>
 </head><body>
   <div class="no-print" style="position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e0ddd8;padding:12px 32px;display:flex;gap:10px;align-items:center;z-index:99">
-    <button onclick="window.print()" style="padding:9px 22px;background:${P};color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:13px;font-weight:600">🖨 Print / Save as PDF</button>
+    <button onclick="window.print()" style="padding:9px 22px;background:${P};color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Print / Save as PDF</button>
     <button onclick="window.close()" style="padding:9px 16px;background:#fff;border:1px solid #e0ddd8;border-radius:4px;cursor:pointer;font-size:13px;color:#737373">${TX("common.close")}</button>
     <span style="margin-left:auto;font-size:9px;color:#aaa;font-family:monospace">FluxGK · ${cn} · ${today}</span>
   </div>
@@ -1988,7 +2077,7 @@ function _initFirebase(cfg){
          silencio e ela nunca voltava — a biblioteca ficava vazia para sempre. */
       _ligarListeners();
     });
-    if(status){ status.textContent='☁️ '+TX('plan.connected'); status.style.color='var(--ok)'; }
+    if(status){ status.textContent=TX('plan.connected'); status.style.color='var(--ok)'; }
     _updateFirebaseBanner(true);
 
     /* listener de 'settings' REMOVIDO — identidade vem do hub */
@@ -2053,7 +2142,7 @@ function _updateFirebaseBanner(connected){
   const banner=document.getElementById('firebaseBanner');
   if(!banner) return;
   if(connected){
-    banner.innerHTML=`<div style="font-size:18px">☁️</div>
+    banner.innerHTML=`<div style="display:flex"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H7a5 5 0 1 1 1.2-9.9A6 6 0 0 1 19.5 11 4 4 0 0 1 17.5 19z"/></svg></div>
       <div>
         <div style="font-weight:600;font-size:14px;margin-bottom:3px">${TX("plan.msg.fbConnected")} <span style="color:var(--ok)">${TX("plan.msg.fbSyncing")}</span></div>
         <div style="font-size:12px;color:var(--mute)">${TX("plan.msg.fbSyncSub")}</div>

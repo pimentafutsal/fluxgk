@@ -113,12 +113,12 @@ Para acrescentar um ícone, ele entra em `fluxgk-icones.js`, no mesmo traço (gr
 
 | Módulo | Situação |
 |---|---|
-| Feedback | ✔ aplicado (22/11/2026) |
-| Video Lab | ✔ aplicado (22/11/2026), em 2 entregas. Ficam para a revisão final: o relatório HTML para imprimir e as telas de título dos vídeos exportados |
-| Planner | a fazer |
+| Feedback | ✔ ícones (22/11/2026) · ✔ base comum + modo escuro (07/12/2026) |
+| Video Lab | ✔ base comum + modo escuro (07/12/2026). Ícones aplicados em 22/11/2026, em 2 entregas. Ficam para a revisão final: o relatório HTML para imprimir e as telas de título dos vídeos exportados |
+| Planner | ✔ base comum + modo escuro (07/12/2026) |
 | Sistema xG (antigo) | aposentado em 07/12/2026: saiu do hub, não será alinhado |
-| Periodização | a fazer |
+| Periodização | ✔ base comum + modo escuro (07/12/2026) |
 | Estatísticas GK + xG | ✔ base comum + modo escuro (07/12/2026). Primeiro módulo com `data-fx-escuro` |
 | Estatísticas GK (antigo) | fica como está até ser aposentado |
 | Hub | página inicial em órbita (07/12/2026), já com os tons da cor do clube. Barra dos módulos no padrão da base; escura só para módulos em `MOD_ESCURO` |
-| Minutos · Perfil · Scouting · Load Control | a fazer |
+| Minutos · Perfil · Scouting · Load Control | ✔ base comum + modo escuro (07/12/2026). O Load Control trocou a fonte Tabler pelos ícones daqui (`FXI.tabler()`) |

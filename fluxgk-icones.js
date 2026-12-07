@@ -82,8 +82,43 @@
     wide: '<path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/>',
     grip: '<path d="M20 9L9 20M20 15l-5 5"/>',
     measure: '<path d="M3 12h18M3 9v6M21 9v6M8 12v-2M12 12v-3M16 12v-2"/>',
-    angle: '<path d="M4 20h16M4 20L15 5M10 20a6 6 0 0 0-1.6-4.1"/>'
+    angle: '<path d="M4 20h16M4 20L15 5M10 20a6 6 0 0 0-1.6-4.1"/>',
+    /* 07/12/2026: usados no Controle de Carga (antes vinham da fonte Tabler, de fora do site) */
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+    database: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+    dbOff: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M3 3l18 18"/>',
+    cloud: '<path d="M17.5 19H7a5 5 0 1 1 1.2-9.9A6 6 0 0 1 19.5 11 4 4 0 0 1 17.5 19z"/>',
+    cloudOff: '<path d="M17.5 19H7a5 5 0 1 1 1.2-9.9A6 6 0 0 1 19.5 11 4 4 0 0 1 17.5 19zM3 3l18 18"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+    camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+    activity: '<path d="M3 12h4l3 8 4-16 3 8h4"/>',
+    wifi: '<path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01"/>',
+    shield: '<path d="M12 3l7 3v5c0 4.4-3 8.3-7 10-4-1.7-7-5.6-7-10V6l7-3z"/>',
+    flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+    aid: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M12 11v5M9.5 13.5h5"/>',
+    gauge: '<path d="M4.5 18a9 9 0 1 1 15 0M12 13l4-4"/><circle cx="12" cy="13" r="1"/>',
+    userPlus: '<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M19 8v6M16 11h6"/>',
+    userAlert: '<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M19 7v5M19 15h.01"/>',
+    logout: '<path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/>',
+    table: '<rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M3 10h18M3 15h18M9 4v16"/>',
+    school: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/>',
+    message: '<path d="M4 5h16v11H9l-5 4z"/>',
+    pie: '<path d="M12 3v9h9a9 9 0 1 1-9-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>',
+    trend: '<path d="M3 17l5-6 4 4 5-8 4 5"/>',
+    arrowBar: '<path d="M4 12h12M12 8l4 4-4 4M20 5v14"/>',
+    clipboard: '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',
+    grid: '<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>'
   };
+  /* nomes da fonte Tabler -> icones daqui (para modulos antigos que usavam <i class="ti ti-...">) */
+  var TI = { trash:'trash', x:'x', users:'users', pencil:'pencil', 'database-off':'dbOff', check:'check', 'user-exclamation':'userAlert',
+    user:'user', sun:'sun', plus:'plus', moon:'moon', 'device-floppy':'save', clock:'clock', 'user-plus':'userPlus', 'trending-up':'trend',
+    timeline:'trend', settings:'settings', rotate:'refresh', 'info-circle':'info', history:'history', database:'database', 'cloud-off':'cloudOff',
+    'chart-pie':'pie', 'chart-line':'trend', 'chart-bar':'chart', camera:'camera', activity:'activity', wifi:'wifi', upload:'upload', table:'table',
+    shield:'shield', school:'school', player:'user', 'message-2':'message', logout:'logout', link:'link', 'layout-list':'list', gauge:'gauge',
+    flag:'flag', 'first-aid-kit':'aid', 'file-type-pdf':'printer', 'file-analytics':'chart', download:'download', cloud:'cloud',
+    'clipboard-text':'clipboard', category:'grid', 'calendar-stats':'calendar', calendar:'calendar', 'arrow-right-bar':'arrowBar',
+    'alert-triangle':'alert', adjustments:'settings' };
   /* os de forma cheia (play/pause/stop) ficam melhores preenchidos */
   var CHEIO = { play: 1, pause: 1, stop: 1, next: 1, prev: 1 };
 
@@ -94,7 +129,8 @@
     + '.fx-dot.crit{background:#B91C1C}.fx-dot.warn{background:#B45309}.fx-dot.good{background:#15803D}.fx-dot.mut{background:#a8a59d}'
     + '.fx-st{display:inline-flex;align-items:center;gap:5px;font:600 12px "JetBrains Mono",ui-monospace,monospace;padding:2px 8px;border-radius:10px;background:#f1f0ec;color:#444;white-space:nowrap}'
     + '.fx-ib{display:inline-flex;align-items:center;justify-content:center;gap:6px}'
-    + '.fx-quiet{color:#8a877f}.fx-quiet:hover{color:inherit}';
+    + '.fx-quiet{color:#8a877f}.fx-quiet:hover{color:inherit}'
+    + 'i.ti[data-fxi]{display:inline-flex;align-items:center;justify-content:center;font-style:normal;line-height:1}i.ti[data-fxi]::before{content:none!important}i.ti[data-fxi] .fx-i{width:1em;height:1em}';
   try {
     var st = document.createElement('style'); st.id = 'fx-icones-css'; st.textContent = css;
     (document.head || document.documentElement).appendChild(st);
@@ -105,5 +141,22 @@
     return '<svg class="fx-i' + (CHEIO[nome] ? ' cheio' : '') + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + d + '</svg>';
   }
   function dot(tipo) { return '<span class="fx-dot ' + (tipo || 'mut') + '" aria-hidden="true"></span>'; }
-  window.FXI = { ico: ico, dot: dot, nomes: Object.keys(P) };
+  /* troca <i class="ti ti-nome"> pelo desenho daqui, mantendo o <i> (o tamanho continua vindo do CSS do modulo).
+     Fica de olho em mudancas: quando o codigo troca a classe do icone, o desenho acompanha. */
+  function tabler(raiz) {
+    function um(el) {
+      var m = (el.className && String(el.className).match(/\bti-([a-z0-9-]+)/)) || null; if (!m) return;
+      var n = TI[m[1]]; if (!n || !P[n]) return;
+      if (el.getAttribute('data-fxi') === n) return;
+      el.setAttribute('data-fxi', n); el.innerHTML = ico(n);
+    }
+    function varre(r) { if (!r || !r.querySelectorAll) return; if (r.matches && r.matches('i.ti')) um(r); r.querySelectorAll('i.ti').forEach(um); }
+    varre(raiz || document);
+    try {
+      new MutationObserver(function (ms) { ms.forEach(function (m) {
+        if (m.type === 'attributes') um(m.target); else m.addedNodes.forEach(function (n) { if (n.nodeType === 1) varre(n); });
+      }); }).observe(raiz || document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    } catch (e) {}
+  }
+  window.FXI = { ico: ico, dot: dot, tabler: tabler, nomes: Object.keys(P) };
 })();
