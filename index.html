@@ -258,6 +258,24 @@ html,body{height:100%;background:#0a0a0a;font-family:'Space Grotesk',sans-serif;
 .hpal .it{display:flex;gap:10px;align-items:center;padding:10px 16px;cursor:pointer;font-size:14px;color:var(--ht)}
 .hpal .it.sel,.hpal .it:hover{background:var(--hsel)}
 .hpal .it span{margin-left:auto;font:11px 'JetBrains Mono',monospace;color:var(--hm)}
+
+/* ---------- BARRA DO MÓDULO no padrão da base (07/12/2026) ----------
+   Voltar · ícone no tom do grupo · nome do módulo · clube/temporada · tela cheia.
+   Escura só para módulos que já têm modo escuro (MOD_ESCURO) e com o hub no escuro. */
+#scr-module{--mb:#ffffff;--ml:#e3e5e8;--mt:#0f1115;--mm:#5f6570;--mclub:#0a0a0a}
+#scr-module.escuro{--mb:#12161c;--ml:#232832;--mt:#f2f2ef;--mm:#8a8f98;background:#07090c}
+#scr-module .mtbar{height:50px;background:var(--mb)!important;border-bottom:1px solid var(--ml);gap:12px}
+#scr-module .mbck{height:34px;padding:0 11px;background:transparent;border:1px solid var(--ml);border-radius:10px;color:var(--mt)}
+#scr-module .mbck:hover{border-color:var(--mclub)}
+.mtic{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex:none}
+.mtic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#scr-module .mtnm{font:600 15px 'Space Grotesk',sans-serif;letter-spacing:-.01em;color:var(--mt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.mtctx{margin-left:auto;font:500 11px 'JetBrains Mono',monospace;letter-spacing:.06em;color:var(--mm);white-space:nowrap;text-transform:uppercase}
+#scr-module .mfs{margin-left:0;width:34px;height:34px;background:transparent;border:1px solid var(--ml);border-radius:10px;color:var(--mt)}
+#scr-module .mfs:hover{border-color:var(--mclub);background:transparent}
+#scr-module .mfs svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#scr-module.escuro .mfrm{background:#07090c}
+@media(max-width:600px){.mtctx{display:none}#scr-module .mfs{margin-left:auto}}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
@@ -325,8 +343,10 @@ html,body{height:100%;background:#0a0a0a;font-family:'Space Grotesk',sans-serif;
 <div class="screen" id="scr-module">
   <div class="mtbar" id="mtbar">
     <button class="mbck" onclick="closeModule()" data-i18n="hub.backHub">‹ HUB</button>
+    <span class="mtic" id="mtic" aria-hidden="true"></span>
     <span class="mtnm" id="mtnm"></span>
-    <button class="mfs" id="mfsBtn" onclick="toggleModuleFs()" title="Fullscreen" data-i18n-title="hub.fullscreen" aria-label="Fullscreen">⛶</button>
+    <span class="mtctx" id="mtctx"></span>
+    <button class="mfs" id="mfsBtn" onclick="toggleModuleFs()" title="Fullscreen" data-i18n-title="hub.fullscreen" aria-label="Fullscreen"></button>
   </div>
   <iframe class="mfrm" id="mfrm" src="about:blank" allowfullscreen allow="fullscreen; microphone" sandbox="allow-same-origin allow-scripts allow-forms allow-modals allow-popups allow-downloads"></iframe>
 </div>
@@ -463,7 +483,9 @@ function toggleModuleFs(){
     if(exit){ try{ exit.call(document); }catch(e){} }
   }
 }
-function _syncFsBtn(){ var b=document.getElementById('mfsBtn'); if(b) b.textContent=_fsEl()?'⤡':'⛶'; }
+var _ICO_FS='<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+var _ICO_FS_SAIR='<svg viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+function _syncFsBtn(){ var b=document.getElementById('mfsBtn'); if(b) b.innerHTML=_fsEl()?_ICO_FS_SAIR:_ICO_FS; }
 document.addEventListener('fullscreenchange',_syncFsBtn);
 document.addEventListener('webkitfullscreenchange',_syncFsBtn);
 var _toastT=null;
@@ -551,7 +573,6 @@ async function loadAll(){
 function applyIdentity(){
   var c=club(),s=season();
   var color=(c&&c.meta&&c.meta.color)||'#0a0a0a';
-  document.getElementById('mtbar').style.background=color;
   _hubCor();
   var oe=document.querySelector('#orb .orb-esc'); if(oe) oe.innerHTML=_orbEscudo();
   var ph=document.getElementById('hbph'),img=document.getElementById('hbimg');
@@ -940,7 +961,7 @@ function setLang(l){
   var fr=document.getElementById('mfrm');
   if(fr&&fr.src&&fr.src.indexOf('about:blank')===-1) pushContext(fr.contentWindow);
   var mt=document.getElementById('mtnm');
-  if(mt&&mt.dataset&&mt.dataset.modkey) mt.textContent=modTag(mt.dataset.modkey);
+  if(mt&&mt.dataset&&mt.dataset.modkey) mt.textContent=modName(mt.dataset.modkey);
 }
 
 /* ---------- SWITCH (clube + temporada) ---------- */
@@ -1213,12 +1234,27 @@ window.addEventListener('message',function(e){
   /* modulo pede para preencher a janela (tela cheia sem a API — evita a tela fantasma no macOS) */
   if(e.data.type==='FLUXGK_VIDEO_MAXIMIZE'){var fr=document.getElementById('mfrm');if(fr)fr.classList.toggle('vidmax',!!e.data.on);}
 });
+/* modulos que ja tem modo escuro (base comum). Os demais abrem claros. */
+var MOD_ESCURO={statsxg:1};
+function _barraModulo(key){
+  var sm=document.getElementById('scr-module'); if(!sm) return;
+  var esc=!!MOD_ESCURO[key]&&HUBV.tema!=='claro';
+  sm.classList.toggle('escuro',esc);
+  var c=club(), m=(c&&c.meta)||{}, s=season()||{};
+  var t=window.FXT?FXT.tons(m.color||'',esc?'escuro':'claro'):null, g=ORB_GRP[key]||'jogo';
+  var ic=document.getElementById('mtic');
+  if(ic){ ic.innerHTML='<svg viewBox="0 0 24 24">'+_modIco(key)+'</svg>';
+    ic.style.color=t?t[g]:''; ic.style.background=t?t[g]+'29':''; }
+  if(t) sm.style.setProperty('--mclub',t.club);
+  var cx=document.getElementById('mtctx'); if(cx) cx.textContent=[m.name||'',s.label||''].filter(Boolean).join(' · ');
+  _syncFsBtn();
+}
 function openModule(key){
   if(!dataPath()){showToast(TX('hub.msg.clubSeasonFirst'));openSwitch();return;}
   var m=MODS.filter(function(x){return x.k===key;})[0];
   var mtEl=document.getElementById('mtnm');
-  mtEl.textContent=modTag(key); mtEl.dataset.modkey=key;
-  document.getElementById('mtbar').style.background=(club()&&club().meta&&club().meta.color)||'#0a0a0a';
+  mtEl.textContent=modName(key); mtEl.dataset.modkey=key;
+  _barraModulo(key);
   var fr=document.getElementById('mfrm');
   fr.onload=function(){
     if(fr.src==='about:blank')return;

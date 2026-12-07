@@ -17,7 +17,9 @@ Todos os módulos passam a usar a mesma base, em dois arquivos:
 <script src="fluxgk-tema.js"></script>
 ```
 
-O atributo `data-fx-escuro` no `<html>` só entra quando o módulo tiver o modo escuro pronto. Sem ele, o módulo fica claro mesmo com o hub no escuro.
+O atributo `data-fx-escuro` no `<html>` só entra quando o módulo tiver o modo escuro pronto. Sem ele, o módulo fica claro mesmo com o hub no escuro. Ao ligar o modo escuro num módulo, acrescente também a chave dele em `MOD_ESCURO` no `index.html`, para a barra do hub acompanhar.
+
+**Como foi feito no Estatísticas GK + xG (modelo para os próximos):** um bloco "BASE COMUM" no fim do CSS do módulo liga as variáveis antigas (`--ink`, `--paper`, `--surface`…) às `--fx-*`, alinha barra, abas, cartões, botões e campos, e no escuro troca as cores fixas que vêm do código (texto, fundos, desenhos). Os gráficos pegam as cores do tema em `_chTema()`. O relatório PDF não muda.
 
 **Regras da base:**
 
@@ -116,7 +118,7 @@ Para acrescentar um ícone, ele entra em `fluxgk-icones.js`, no mesmo traço (gr
 | Planner | a fazer |
 | Sistema xG (antigo) | aposentado em 07/12/2026: saiu do hub, não será alinhado |
 | Periodização | a fazer |
-| Estatísticas GK + xG | próximo: primeiro módulo a entrar na base comum |
+| Estatísticas GK + xG | ✔ base comum + modo escuro (07/12/2026). Primeiro módulo com `data-fx-escuro` |
 | Estatísticas GK (antigo) | fica como está até ser aposentado |
-| Hub | página inicial em órbita (07/12/2026), já com os tons da cor do clube |
+| Hub | página inicial em órbita (07/12/2026), já com os tons da cor do clube. Barra dos módulos no padrão da base; escura só para módulos em `MOD_ESCURO` |
 | Minutos · Perfil · Scouting · Load Control | a fazer |

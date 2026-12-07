@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-fx-grupo="jogo" data-fx-escuro>
 <head>
 <meta charset="UTF-8">
 <script src="fluxgk-audit.js"></script>  <!-- historico de alteracoes + logs (so observa) -->
@@ -9,6 +9,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="stylesheet" href="fluxgk-tema.css">   <!-- base comum (07/12/2026) -->
+<script src="fluxgk-tema.js"></script>
+<script src="fluxgk-icones.js"></script>
 <script>
 (function(){
   console.log('%c[FluxGK] stats v2.2 — consumidor do hub (aba Setup)','color:#E8901A;font-weight:bold');
@@ -528,6 +531,146 @@ input[type=color]{padding:3px;height:38px;cursor:pointer;width:50px;border-radiu
 .hm-tab tbody tr{cursor:pointer;}
 .hm-tab tr.on td{background:var(--surface2);font-weight:600;}
 @media(max-width:820px){.hm-wrap{grid-template-columns:1fr;}}
+
+/* ══════════════════════════════════════════════════════════════
+   BASE COMUM NO ESTATÍSTICAS GK + xG (etapa 2 + modo escuro)
+   Liga as variáveis do módulo às da base (fluxgk-tema.css) e alinha
+   barra, abas, cartões, botões, campos e tamanhos (mínimo 11 px).
+   ══════════════════════════════════════════════════════════════ */
+html[data-fx-tema]{
+  --ink:var(--fx-text);--paper:var(--fx-bg);--carbon:var(--fx-surface);--surface:var(--fx-surface);
+  --surface2:var(--fx-surface-2);--border:var(--fx-line);--border2:var(--fx-line-2);--mute:var(--fx-text-2);--text:var(--fx-text);
+  --green:var(--fx-ok);--red:var(--fx-risk);--amber:var(--fx-warn);--font:var(--fx-font);--mono:var(--fx-mono);
+  --fx-line-2:#2e3440;--fx-link:#60a5fa;--fx-auto:#60a5fa;
+}
+html[data-fx-tema="claro"]{--fx-line-2:#c9cdd3;--fx-link:#1d4ed8;--fx-auto:#2563eb}
+html[data-fx-tema] body{background:var(--fx-bg);color:var(--fx-text);font-family:var(--fx-font)}
+html[data-fx-tema] ::-webkit-scrollbar-track{background:var(--fx-bg)}
+html[data-fx-tema] ::-webkit-scrollbar-thumb{background:var(--fx-line-2)}
+
+/* carregando */
+html[data-fx-tema] #fb-loading{background:var(--fx-bg)!important}
+html[data-fx-tema] #fb-loading rect{fill:var(--fx-grp)}
+html[data-fx-tema] #fb-loading [data-i18n]{color:var(--fx-text)!important}
+html[data-fx-tema] #fb-bar{background:var(--fx-grp)!important}
+
+/* barra de topo: abas do módulo (o nome e o voltar ficam na barra do hub) */
+html[data-fx-tema] #header{background:var(--fx-surface);border-bottom:1px solid var(--fx-line);padding:0 16px}
+html[data-fx-tema] #header-inner{height:52px}
+html[data-fx-tema] .logo{display:none}
+html[data-fx-tema] .nav{min-width:0;gap:2px;overflow-x:auto;scrollbar-width:none;align-self:stretch}
+html[data-fx-tema] .nav::-webkit-scrollbar{display:none}
+html[data-fx-tema] .nav-btn{height:52px;padding:0 13px;color:var(--fx-text-2);font:500 13.5px var(--fx-font);letter-spacing:0;text-transform:none;white-space:nowrap;border-bottom:2px solid transparent;transition:color var(--fx-t-fast)}
+html[data-fx-tema] .nav-btn:hover{color:var(--fx-text)}
+html[data-fx-tema] .nav-btn.active{color:var(--fx-text);border-bottom-color:var(--fx-grp);font-weight:600}
+html[data-fx-tema] .nav-btn:focus-visible{outline:2px solid var(--fx-club);outline-offset:-4px}
+html[data-fx-tema] .nav-club{flex:none;padding-left:12px;font-size:var(--fx-fs-label);color:var(--fx-text-2)}
+html[data-fx-tema] #ctxStrip{background:var(--fx-bg)!important;border-bottom:1px solid var(--fx-line)!important;color:var(--fx-text-2)!important;padding:6px 16px!important}
+html[data-fx-tema] #main{padding:24px 20px 40px}
+
+/* títulos e rótulos */
+html[data-fx-tema] .page-title{font-size:var(--fx-fs-h1);letter-spacing:-.025em;color:var(--fx-text)}
+html[data-fx-tema] .page-sub{font-size:var(--fx-fs-small);color:var(--fx-text-2)}
+html[data-fx-tema] .card-title,html[data-fx-tema] .rsec,html[data-fx-tema] .ln-l,html[data-fx-tema] .lbl-sm,html[data-fx-tema] .label{font:500 var(--fx-fs-label) var(--fx-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--fx-text-2)}
+html[data-fx-tema] .kpi-l,html[data-fx-tema] .dlbl,html[data-fx-tema] .drsub,html[data-fx-tema] .drchip .drk,html[data-fx-tema] .drtab th,
+html[data-fx-tema] .xgc-hl,html[data-fx-tema] .hm-ctl .lbl,html[data-fx-tema] .xgc-tag,html[data-fx-tema] .shot-tag,html[data-fx-tema] .badge,
+html[data-fx-tema] .drcount,html[data-fx-tema] .unif-src,html[data-fx-tema] .xgc-pos,html[data-fx-tema] .xgc-note,html[data-fx-tema] .dc-tag,
+html[data-fx-tema] .drtab .mono,html[data-fx-tema] .rline,html[data-fx-tema] .rsub{font-size:var(--fx-fs-label)}
+html[data-fx-tema] .rcaret,html[data-fx-tema] .ms-arrow{font-size:11px}
+
+/* cartões e superfícies */
+html[data-fx-tema] .card,html[data-fx-tema] .kpi,html[data-fx-tema] .ln-c,html[data-fx-tema] .dstrip,html[data-fx-tema] .psx{background:var(--fx-surface);border:1px solid var(--fx-line);border-radius:var(--fx-r-lg)}
+html[data-fx-tema] .rblk,html[data-fx-tema] .game-row,html[data-fx-tema] .fl-st,html[data-fx-tema] .fl-row,html[data-fx-tema] .shot-item{background:var(--fx-surface);border-color:var(--fx-line);border-radius:var(--fx-r-md)}
+html[data-fx-tema] .game-row:hover,html[data-fx-tema] .rtype-btn:hover{border-color:var(--fx-line-2)}
+html[data-fx-tema] .kpi-n,html[data-fx-tema] .dnum,html[data-fx-tema] .ln-n{font-family:var(--fx-mono);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+html[data-fx-tema] .kpi-n{font-size:30px}
+html[data-fx-tema] .ln-s{color:var(--fx-text-2)}
+html[data-fx-tema] .xgc-ctx,html[data-fx-tema] .fl-det,html[data-fx-tema] .op-det,html[data-fx-tema] .psx-out,html[data-fx-tema] .list-item{background:var(--fx-surface-2);border-color:var(--fx-line)}
+
+/* gols e defesas: cor de situação discreta + faixa lateral */
+html[data-fx-tema] .shot-item.goal{background:color-mix(in srgb,var(--fx-risk) 9%,var(--fx-surface));border-color:color-mix(in srgb,var(--fx-risk) 35%,var(--fx-line));border-left:4px solid var(--fx-risk)}
+html[data-fx-tema] .shot-item.save{background:color-mix(in srgb,var(--fx-ok) 9%,var(--fx-surface));border-color:color-mix(in srgb,var(--fx-ok) 35%,var(--fx-line));border-left:4px solid var(--fx-ok)}
+html[data-fx-tema] .shot-item.goal .shot-tag,html[data-fx-tema] .shot-item.save .shot-tag{background:var(--fx-surface-2)}
+html[data-fx-tema] .badge-green{background:color-mix(in srgb,var(--fx-ok) 16%,transparent);color:var(--fx-ok)}
+html[data-fx-tema] .badge-red{background:color-mix(in srgb,var(--fx-risk) 16%,transparent);color:var(--fx-risk)}
+html[data-fx-tema] .badge-amber{background:color-mix(in srgb,var(--fx-warn) 16%,transparent);color:var(--fx-warn)}
+html[data-fx-tema] .badge-mute{background:var(--fx-surface-2);color:var(--fx-text-2)}
+html[data-fx-tema] .unifBox,html[data-fx-tema] .fl-warn{background:color-mix(in srgb,var(--fx-warn) 10%,var(--fx-surface));border-color:color-mix(in srgb,var(--fx-warn) 40%,var(--fx-line))}
+html[data-fx-tema] .unif-r{border-top-color:var(--fx-line)}
+
+/* botões: cor do clube só no principal */
+html[data-fx-tema] .btn{border-radius:var(--fx-r-md);min-height:40px;padding:0 16px;font:600 13.5px var(--fx-font);touch-action:manipulation}
+html[data-fx-tema] .btn:active{transform:scale(.97)}
+html[data-fx-tema] .btn-sm{min-height:32px;padding:0 12px;font-size:12.5px}
+html[data-fx-tema] .btn-accent{background:var(--fx-club);color:var(--fx-on-club)}
+html[data-fx-tema] .btn-accent:hover{opacity:.9}
+html[data-fx-tema] .btn-ghost{color:var(--fx-text);border:1px solid var(--fx-line-2);background:transparent}
+html[data-fx-tema] .btn-ghost:hover{border-color:var(--fx-club);color:var(--fx-text)}
+html[data-fx-tema] .btn-danger{background:transparent;color:var(--fx-risk);border:1px solid color-mix(in srgb,var(--fx-risk) 45%,transparent)}
+html[data-fx-tema] .btn-danger:hover{background:color-mix(in srgb,var(--fx-risk) 10%,transparent)}
+html[data-fx-tema] .btn:focus-visible,html[data-fx-tema] .mc-btn:focus-visible,html[data-fx-tema] .tab:focus-visible,html[data-fx-tema] .subtab:focus-visible{outline:2px solid var(--fx-club);outline-offset:2px}
+
+/* escolhas (chips), corredores e zonas do gol */
+html[data-fx-tema] .mc-btn,html[data-fx-tema] .court-zone{border-radius:8px;background:var(--fx-surface-2);border-color:var(--fx-line-2);color:var(--fx-text-2);font-size:13px}
+html[data-fx-tema] .mc-btn:hover,html[data-fx-tema] .court-zone:hover{border-color:var(--fx-text-2);color:var(--fx-text)}
+html[data-fx-tema] .mc-btn.active,html[data-fx-tema] .court-zone.active{background:var(--fx-text);color:var(--fx-bg);border-color:var(--fx-text)}
+html[data-fx-tema] .mc-btn.active.auto,html[data-fx-tema] .court-zone.active.auto,html[data-fx-tema] .xgc-half .mc-btn.auto.active{background:var(--fx-auto);border-color:var(--fx-auto);color:#fff}
+html[data-fx-tema] .goal-zone{background:var(--fx-surface);border-color:var(--fx-line-2);color:var(--fx-text-2)}
+html[data-fx-tema] .goal-zone.active{border-color:var(--fx-text);background:var(--fx-surface-2);color:var(--fx-text)}
+html[data-fx-tema] .goal-bar{background:var(--fx-text)}
+html[data-fx-tema] .xgc-hl i,html[data-fx-tema] .xgc-tag{color:var(--fx-auto)}
+html[data-fx-tema] .xgc-tag.man{color:var(--fx-text)}
+html[data-fx-tema] .xgc-bar>div{background:var(--fx-auto)}
+
+/* abas internas */
+html[data-fx-tema] .tabs,html[data-fx-tema] .subtabs{border-bottom-color:var(--fx-line)}
+html[data-fx-tema] .tab,html[data-fx-tema] .subtab{font:500 13.5px var(--fx-font);letter-spacing:0;color:var(--fx-text-2)}
+html[data-fx-tema] .tab.active,html[data-fx-tema] .subtab.active{color:var(--fx-text);border-bottom-color:var(--fx-grp);font-weight:600}
+
+/* campos */
+html[data-fx-tema] select,html[data-fx-tema] input[type=text],html[data-fx-tema] input[type=date],html[data-fx-tema] input[type=number],html[data-fx-tema] input[type=url],html[data-fx-tema] input[type=search],html[data-fx-tema] input[type=time],html[data-fx-tema] input[type=email],html[data-fx-tema] textarea{padding:0 12px;background:var(--fx-surface-2);border:1px solid var(--fx-line-2);color:var(--fx-text);border-radius:var(--fx-r-md);min-height:40px;font-size:14px!important}
+html[data-fx-tema] select:focus,html[data-fx-tema] input:focus,html[data-fx-tema] textarea:focus{border-color:var(--fx-club);outline:none}
+html[data-fx-tema] .ms-trigger,html[data-fx-tema] .ms-dropdown,html[data-fx-tema] .drclear{background:var(--fx-surface-2);border-color:var(--fx-line-2);color:var(--fx-text);border-radius:var(--fx-r-md)}
+html[data-fx-tema] .ms-dropdown{background:var(--fx-surface);box-shadow:0 12px 30px -8px rgba(0,0,0,.45)}
+html[data-fx-tema] .ms-opt:hover,html[data-fx-tema] .rhead:hover,html[data-fx-tema] .dc-it:hover,html[data-fx-tema] .dc-it.on,html[data-fx-tema] .drtab tbody tr:hover{background:var(--fx-surface-2)}
+html[data-fx-tema] .dms .ms-trigger.ativo{border-color:var(--fx-club)}
+html[data-fx-tema] .toggle-sw .slider{background:var(--fx-line-2)}
+html[data-fx-tema] .rtype-btn{background:var(--fx-surface);border-color:var(--fx-line);border-radius:var(--fx-r-md)}
+html[data-fx-tema] .rtype-btn.active{border-color:var(--fx-text);background:var(--fx-surface-2)}
+
+/* barras, links e detalhes */
+html[data-fx-tema] .dc-bar,html[data-fx-tema] .xgc-bar{background:var(--fx-line)}
+html[data-fx-tema] .dc-bar s{background:var(--fx-text)}
+html[data-fx-tema] .ln-ctx a,html[data-fx-tema] .dc-vid{color:var(--fx-link)}
+html[data-fx-tema] .op-pt:focus circle,html[data-fx-tema] .op-pt.on circle{stroke:var(--fx-text)}
+html[data-fx-tema] .hm-empty{border-color:var(--fx-line-2);color:var(--fx-text-2)}
+html[data-fx-tema] .xgc-flip{border-color:var(--fx-line-2);color:var(--fx-text)}
+html[data-fx-tema] .psx-goal svg{background:var(--fx-surface-2)}
+
+/* cores fixas que vêm do código (texto e fundo) — só no escuro */
+html[data-fx-tema="escuro"] [style*="color:#0a0a0a"],html[data-fx-tema="escuro"] [style*="color:#111"],html[data-fx-tema="escuro"] [style*="color:#404040"],html[data-fx-tema="escuro"] [style*="color:#374151"],html[data-fx-tema="escuro"] [style*="color:#1a1a1a"]{color:var(--fx-text)!important}
+html[data-fx-tema="escuro"] [style*="color:#737373"],html[data-fx-tema="escuro"] [style*="color:#525252"],html[data-fx-tema="escuro"] [style*="color:#888"],html[data-fx-tema="escuro"] [style*="color:#a3a3a3"],html[data-fx-tema="escuro"] [style*="color:#9ca3af"]{color:var(--fx-text-2)!important}
+html[data-fx-tema="escuro"] [style*="background:#fff;"],html[data-fx-tema="escuro"] [style*="background:#ffffff"],html[data-fx-tema="escuro"] [style*="background:#fafaf7"],html[data-fx-tema="escuro"] [style*="background:#fff\""],html[data-fx-tema="escuro"] [style*="background:white"]{background:var(--fx-surface)!important}
+html[data-fx-tema="escuro"] [style*="background:#f4f4f1"],html[data-fx-tema="escuro"] [style*="background:#f5f5f5"],html[data-fx-tema="escuro"] [style*="background:#f0f0f0"],html[data-fx-tema="escuro"] [style*="background:#eee"],html[data-fx-tema="escuro"] [style*="background:#f1f1ee"]{background:var(--fx-surface-2)!important}
+html[data-fx-tema="escuro"] [style*="border:1px solid #e5e5e5"],html[data-fx-tema="escuro"] [style*="border-color:#e5e5e5"],html[data-fx-tema="escuro"] [style*="solid #d4d4d4"],html[data-fx-tema="escuro"] [style*="solid #eee"]{border-color:var(--fx-line)!important}
+/* desenhos (quadra, gol, mapas) feitos com cores fixas */
+html[data-fx-tema="escuro"] svg [fill="#ffffff"],html[data-fx-tema="escuro"] svg [fill="#fff"],html[data-fx-tema="escuro"] svg [fill="#fafaf7"]{fill:var(--fx-surface)}
+html[data-fx-tema="escuro"] svg [fill="#f4f4f1"],html[data-fx-tema="escuro"] svg [fill="#f5f5f5"],html[data-fx-tema="escuro"] svg [fill="#eeeeee"],html[data-fx-tema="escuro"] svg [fill="#f0f0f0"]{fill:var(--fx-surface-2)}
+html[data-fx-tema="escuro"] svg [fill="#0a0a0a"],html[data-fx-tema="escuro"] svg [fill="#111"],html[data-fx-tema="escuro"] svg [fill="#404040"]{fill:var(--fx-text)}
+html[data-fx-tema="escuro"] svg [fill="#737373"],html[data-fx-tema="escuro"] svg [fill="#a3a3a3"]{fill:var(--fx-text-2)}
+html[data-fx-tema="escuro"] svg [stroke="#0a0a0a"],html[data-fx-tema="escuro"] svg [stroke="#111"]{stroke:var(--fx-text)}
+html[data-fx-tema="escuro"] svg [stroke="#d4d4d4"],html[data-fx-tema="escuro"] svg [stroke="#e5e5e5"],html[data-fx-tema="escuro"] svg [stroke="#a3a3a3"]{stroke:var(--fx-line-2)}
+/* cores de situação/ligação escritas no código: versão clara para o fundo escuro */
+html[data-fx-tema="escuro"] [style*="color:#b91c1c"],html[data-fx-tema="escuro"] [style*="color:#dc2626"],html[data-fx-tema="escuro"] [style*="color:#991b1b"],html[data-fx-tema="escuro"] [style*="color:var(--red)"]{color:var(--fx-risk)!important}
+html[data-fx-tema="escuro"] [style*="color:#15803d"],html[data-fx-tema="escuro"] [style*="color:#16a34a"],html[data-fx-tema="escuro"] [style*="color:#166534"]{color:var(--fx-ok)!important}
+html[data-fx-tema="escuro"] [style*="color:#b45309"],html[data-fx-tema="escuro"] [style*="color:#c2410c"],html[data-fx-tema="escuro"] [style*="color:#92400e"],html[data-fx-tema="escuro"] [style*="color:#854d0e"],html[data-fx-tema="escuro"] [style*="color:#d97706"]{color:var(--fx-warn)!important}
+html[data-fx-tema="escuro"] [style*="color:#1d4ed8"],html[data-fx-tema="escuro"] [style*="color:#2563eb"]{color:var(--fx-link)!important}
+html[data-fx-tema="escuro"] svg [fill="#b91c1c"],html[data-fx-tema="escuro"] svg [fill="#dc2626"]{fill:var(--fx-risk)}
+html[data-fx-tema="escuro"] svg [fill="#1d4ed8"],html[data-fx-tema="escuro"] svg circle[fill="#2563eb"],html[data-fx-tema="escuro"] svg text[fill="#2563eb"],html[data-fx-tema="escuro"] svg path[fill="#2563eb"]{fill:var(--fx-link)}
+/* a quadra azul (#2563eb) continua azul nos dois temas */
+html[data-fx-tema="escuro"] svg [fill="#15803d"],html[data-fx-tema="escuro"] svg [fill="#16a34a"]{fill:var(--fx-ok)}
+html[data-fx-tema="escuro"] svg [stroke="#1d4ed8"],html[data-fx-tema="escuro"] svg [stroke="#2563eb"]{stroke:var(--fx-link)}
+html[data-fx-tema] textarea{padding:10px 12px}
 </style>
 <script src="fluxgk-i18n.js"></script>
 </head>
@@ -560,7 +703,7 @@ input[type=color]{padding:3px;height:38px;cursor:pointer;width:50px;border-radiu
       
     </nav>
     <div style="display:flex;align-items:center;gap:10px;margin-left:auto;">
-  <div id="fb-status" title="Firebase connection" data-i18n-title="st.fbConn" style="display:flex;align-items:center;gap:5px;font-size:10px;color:#555;font-family:var(--mono);">
+  <div id="fb-status" title="Firebase connection" data-i18n-title="st.fbConn" style="display:flex;align-items:center;gap:5px;font-size:11px;color:#555;font-family:var(--mono);">
     <div id="fb-dot" style="width:6px;height:6px;border-radius:50%;background:#555;transition:background .3s;"></div>
     <span data-i18n="st.connectingShort" id="fb-status-text">connecting</span>
   </div>
@@ -658,7 +801,7 @@ input[type=color]{padding:3px;height:38px;cursor:pointer;width:50px;border-radiu
   <!-- Edit mode banner -->
   <div id="rec-edit-banner" style="display:none;background:#1a1500;border:1px solid #3a3000;border-radius:8px;padding:10px 16px;margin-bottom:16px;justify-content:space-between;align-items:center;">
     <div style="display:flex;align-items:center;gap:10px;">
-      <span style="font-size:16px;">✏️</span>
+      <span style="display:flex;color:var(--amber)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/></svg></span>
       <div>
         <div data-i18n="st.editingGame" style="font-weight:600;font-size:13px;color:var(--amber);">Editing existing game</div>
         <div data-i18n="st.editingHint" style="font-size:11px;color:var(--mute);margin-top:1px;">Changes will overwrite the saved game when you save.</div>
@@ -1191,11 +1334,11 @@ function renderList(key){
       const badge=ST.clubBadges[item]||'';
       const imgHtml=badge
         ?`<img src="${badge}" style="width:26px;height:26px;object-fit:contain;border-radius:4px;margin-right:6px;border:1px solid var(--border);">`
-        :`<div style="width:26px;height:26px;border-radius:4px;background:var(--surface2);border:1px solid var(--border);display:inline-flex;align-items:center;justify-content:center;margin-right:6px;font-size:9px;color:var(--mute);flex-shrink:0;">IMG</div>`;
+        :`<div style="width:26px;height:26px;border-radius:4px;background:var(--surface2);border:1px solid var(--border);display:inline-flex;align-items:center;justify-content:center;margin-right:6px;font-size:11px;color:var(--mute);flex-shrink:0;">IMG</div>`;
       d.innerHTML=`<div style="display:flex;align-items:center;flex:1;gap:0;">
         ${imgHtml}
         <span style="font-size:13px;flex:1;">${item}</span>
-        <label style="cursor:pointer;font-size:10px;color:var(--accent);font-weight:600;margin-right:8px;white-space:nowrap;" title="Upload badge" data-i18n-title="st.uploadBadge">
+        <label style="cursor:pointer;font-size:11px;color:var(--accent);font-weight:600;margin-right:8px;white-space:nowrap;" title="Upload badge" data-i18n-title="st.uploadBadge">
           ${badge?TX('st.change'):'+ Badge'}
           <input type="file" accept="image/*" style="display:none;" onchange="uploadClubBadge('${item.replace(/'/g,"\'")}',this)">
         </label>
@@ -1210,14 +1353,14 @@ function renderList(key){
         return '<option value="'+o[0]+'"'+(kind===o[0]?' selected':'')+'>'+rot+'</option>';
       }).join('');
       d.innerHTML=`<span style="font-size:13px;flex:1;">${stLbl(item)}</span>
-        <span style="font-size:10px;color:var(--mute);margin-right:6px;white-space:nowrap;">${_txf('st.countsAs','counts as')}</span>
+        <span style="font-size:11px;color:var(--mute);margin-right:6px;white-space:nowrap;">${_txf('st.countsAs','counts as')}</span>
         <select style="font-size:12px;padding:3px 6px;margin-right:8px;" onchange="setResultKind(${i},this.value)">${sel}</select>
-        <button class="list-del" style="margin-right:4px;" title="${_txf('st.rename','Rename')}" onclick="renameResult(${i})">✎</button>
+        <button class="list-del" style="margin-right:4px;" title="${_txf('st.rename','Rename')}" onclick="renameResult(${i})" aria-label="${_txf('st.rename','Rename')}">${_fxI('pencil')}</button>
         <button class="list-del" onclick="removeItem('${key}',${i})">✕</button>`;
       d.style.display='flex'; d.style.alignItems='center';
     } else if(key==='hdists'){
       d.innerHTML=`<span style="font-size:13px;flex:1;">${stLbl(item)}</span>
-        <button class="list-del" style="margin-right:4px;" title="${_txf('st.rename','Rename')}" onclick="renameList('hdists',${i})">✎</button>
+        <button class="list-del" style="margin-right:4px;" title="${_txf('st.rename','Rename')}" onclick="renameList('hdists',${i})" aria-label="${_txf('st.rename','Rename')}">${_fxI('pencil')}</button>
         <button class="list-del" onclick="removeItem('${key}',${i})">✕</button>`;
       d.style.display='flex'; d.style.alignItems='center';
     } else {
@@ -2172,7 +2315,7 @@ function renderHistory(){
         </div>
       </div>
       <div style="display:flex;gap:8px;">
-        <button class="btn btn-ghost btn-sm" onclick="openGameInRecord('${g.id}')">✏️ Edit</button>
+        <button class="btn btn-ghost btn-sm" onclick="openGameInRecord('${g.id}')">${_fxI('pencil')} Edit</button>
         <button class="btn btn-danger btn-sm" onclick="deleteGame('${g.id}')">${TX("common.delete")}</button>
       </div>
     </div>`;
@@ -2195,13 +2338,13 @@ function renderHistoryShotsList(gameId){
     d.style.padding='10px 12px';
     d.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
       <div>
-        <span style="font-family:var(--mono);font-size:10px;color:var(--mute);">#${i+1}</span>
+        <span style="font-family:var(--mono);font-size:11px;color:var(--mute);">#${i+1}</span>
         <span style="margin-left:8px;font-weight:600;font-size:13px;">${s.minute?s.minute+"'":"—"}</span>${(s.half===1||s.half===2)?`<span style="margin-left:6px;font-family:var(--mono);font-size:11px;color:var(--mute);">${esc(_txf(s.half===1?'st.xg.hs1':'st.xg.hs2',s.half===1?'1H':'2H'))}</span>`:''}
         <span style="margin-left:8px;font-size:12px;color:${isGoal?'var(--red)':isSave?'var(--green)':'var(--mute)'};">${stLbl(s.result)||'—'}</span>
       </div>
       <div style="display:flex;gap:6px;">
-        <button class="btn btn-ghost btn-sm" style="font-size:10px;" onclick="histEditShot('${gameId}',${i})">${TX("common.edit")}</button>
-        <button class="btn btn-danger btn-sm" style="font-size:10px;" onclick="histDeleteShot('${gameId}',${i})">✕</button>
+        <button class="btn btn-ghost btn-sm" style="font-size:11px;" onclick="histEditShot('${gameId}',${i})">${TX("common.edit")}</button>
+        <button class="btn btn-danger btn-sm" style="font-size:11px;" onclick="histDeleteShot('${gameId}',${i})">✕</button>
       </div>
     </div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;">${tags}</div>`;
@@ -3341,7 +3484,7 @@ function renderShotMapCard(shots,shotsSemMomento){
     return {l:stLbl(m),i:i,lista:shotsSemMomento.filter(function(s){ return s.moment===m; })};
   })).filter(function(r){ return r.i<0||r.lista.length; }).map(function(r){
     const st=xgStats(r.lista), on=(r.i<0&&ativo==null)||(r.i>=0&&String(_hmMomList[r.i])===String(ativo));
-    return '<tr class="hm-tr'+(on?' on':'')+'" onclick="hmMom('+r.i+')"><td style="font-weight:600">'+esc(r.l)+'</td><td>'+r.lista.length+'</td><td>'+st.n+'</td><td>'+xgFmt(st.xg,1)+'</td><td>'+(st.nPs?xgFmt(st.ps,1)+' <span style="color:var(--mute);font-size:10px">('+st.nPs+')</span>':'—')+'</td><td>'+st.goals+'</td><td>'+(st.avg==null?'—':xgFmt(st.avg,2))+'</td>'
+    return '<tr class="hm-tr'+(on?' on':'')+'" onclick="hmMom('+r.i+')"><td style="font-weight:600">'+esc(r.l)+'</td><td>'+r.lista.length+'</td><td>'+st.n+'</td><td>'+xgFmt(st.xg,1)+'</td><td>'+(st.nPs?xgFmt(st.ps,1)+' <span style="color:var(--mute);font-size:11px">('+st.nPs+')</span>':'—')+'</td><td>'+st.goals+'</td><td>'+(st.avg==null?'—':xgFmt(st.avg,2))+'</td>'
       + '<td style="color:'+(st.nPs?(st.prev>=0?'#1d4ed8':'#b91c1c'):'var(--mute)')+'">'+(st.nPs?xgSigned(st.prev):'—')+'</td></tr>';
   }).join('');
   box.innerHTML='<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:10px">'
@@ -3393,8 +3536,19 @@ const HDIST_ORDER=['Before the halfway line','Before 10m','After 10m','Area','10
 const MOMENT_ORDER=['Leaving pressure','Organized attack','Transition','Ball stop','Special game'];
 const SKILL_ORDER=['Goal protection','1vs1','2nd post'];
 
+/* icone de traco (fluxgk-icones.js); sem o arquivo, nao mostra nada */
+function _fxI(n){ return window.FXI ? FXI.ico(n,'sm') : ''; }
+/* cores dos graficos conforme o tema (base comum) */
+function _chTema(){
+  var esc=document.documentElement.getAttribute('data-fx-tema')==='escuro';
+  if(!esc) return {tx:'#555',leg:'#737373',grid:'#e5e5e5',surf:'#f5f5f5',pal:['#d4d4d4','#a3a3a3','#737373','#e5e5e5','#525252'],tipBg:'#1a1a1a',tipTx:'#fafaf7',tipBody:'#737373',tipBd:'#333'};
+  var cs=getComputedStyle(document.documentElement), v=function(n,f){return (cs.getPropertyValue(n)||'').trim()||f;};
+  return {tx:v('--fx-text-2','#8a8f98'),leg:v('--fx-text-2','#8a8f98'),grid:v('--fx-line','#232832'),surf:v('--fx-surface','#12161c'),
+          pal:['#4b5563','#6b7280','#9ca3af','#374151','#d1d5db'],tipBg:v('--fx-surface-2','#181d25'),tipTx:v('--fx-text','#f2f2ef'),tipBody:v('--fx-text-2','#8a8f98'),tipBd:v('--fx-line','#232832')};
+}
 function baseChartOpts(){
-  return {responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:'#1a1a1a',titleColor:'#fafaf7',bodyColor:'#737373',borderColor:'#333',borderWidth:1}}};
+  const T=_chTema();
+  return {responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:T.tipBg,titleColor:T.tipTx,bodyColor:T.tipBody,borderColor:T.tipBd,borderWidth:1}}};
 }
 /* Com maintainAspectRatio:true o grafico crescia junto com a largura da coluna:
    num bloco de 2 colunas o canvas de 170px virava ~450px de altura. Agora a
@@ -3414,16 +3568,17 @@ function mkChart(id,type,labels,data,colors,horiz,aoClicar,crus){
   if(CHARTS[id]) CHARTS[id].destroy();
   ensureChartBox(ctx);
   const a=acc();
-  const bg=colors||labels.map((_,i)=>[a,'#d4d4d4','#a3a3a3','#737373','#e5e5e5','#525252'][i%6]);
+  const T=_chTema();
+  const bg=colors||labels.map((_,i)=>[a].concat(T.pal)[i%6]);
   const opts={...baseChartOpts(),indexAxis:horiz?'y':'x'};
   /* clicar numa barra/fatia recorta a dashboard naquele valor */
   if(typeof aoClicar==='function'){
     opts.onClick=function(evt,els){ if(els&&els.length) aoClicar((crus||labels)[els[0].index]); };
     opts.onHover=function(evt,els){ try{ evt.native.target.style.cursor = (els&&els.length)?'pointer':'default'; }catch(e){} };
   }
-  if(type!=='doughnut') opts.scales={x:{ticks:{color:'#555',font:{size:10}},grid:{color:'#e5e5e5'},border:{color:'transparent'}},y:{ticks:{color:'#555',font:{size:10}},grid:{color:'#e5e5e5'},border:{color:'transparent'}}};
-  else opts.plugins.legend={display:true,labels:{color:'#737373',font:{size:11},boxWidth:12}};
-  CHARTS[id]=new Chart(ctx,{type,data:{labels,datasets:[{data,backgroundColor:bg,borderColor:type==='doughnut'?'#f5f5f5':'transparent',borderWidth:type==='doughnut'?3:0,borderRadius:horiz?0:4}]},options:opts});
+  if(type!=='doughnut') opts.scales={x:{ticks:{color:T.tx,font:{size:11}},grid:{color:T.grid},border:{color:'transparent'}},y:{ticks:{color:T.tx,font:{size:11}},grid:{color:T.grid},border:{color:'transparent'}}};
+  else opts.plugins.legend={display:true,labels:{color:T.leg,font:{size:11},boxWidth:12}};
+  CHARTS[id]=new Chart(ctx,{type,data:{labels,datasets:[{data,backgroundColor:bg,borderColor:type==='doughnut'?T.surf:'transparent',borderWidth:type==='doughnut'?3:0,borderRadius:horiz?0:4}]},options:opts});
 }
 /* Ordena pelos rotulos conhecidos, MAS nunca descarta o que existe nos dados.
    Antes filtrava so pela lista fixa em ingles: como as coletas guardam o
@@ -3452,7 +3607,7 @@ function goalHeatmapHtml(shots,total,cellH){
     ${zones.map((z,i)=>{const c=counts[i];const p=pctOf(c,total);const ins=c/max;const bright=ins>0.45;
       return `<div class="hm-cell" onclick="drillSet('goalZone',${z.id},false)" title="${esc(TX('st.dr.hint'))}" style="cursor:pointer;height:${cellH}px;background:rgba(10,10,10,${(ins*.6+.06).toFixed(2)});border-radius:5px;">
         <div style="font-weight:700;font-size:14px;color:${bright?'#fafaf7':'#0a0a0a'}">${c}</div>
-        <div style="font-size:9px;color:${bright?'#333':'#555'};font-family:var(--mono);">${z.l}·${p}%</div>
+        <div style="font-size:11px;color:${bright?'#333':'#555'};font-family:var(--mono);">${z.l}·${p}%</div>
       </div>`;}).join('')}
     </div>`;
 }
@@ -3585,7 +3740,7 @@ function renderDrillChips(totShots, nShots, totOffs, nOffs){
   if (Object.keys(_drillS).length) partes.push(nShots + ' ' + TX('st.dr.of') + ' ' + totShots + ' ' + TX('st.dr.shots'));
   if (Object.keys(_drillO).length) partes.push(nOffs + ' ' + TX('st.dr.of') + ' ' + totOffs + ' ' + TX('st.dr.actions'));
   h += '<span class="drcount">' + TX('st.dr.showing') + ' ' + partes.join(' · ') + '</span>';
-  h += '<button class="drclear" onclick="drillClear()">↺ ' + esc(TX('st.dr.clear')) + '</button>';
+  h += '<button class="drclear" onclick="drillClear()">' + _fxI('undo') + ' ' + esc(TX('st.dr.clear')) + '</button>';
   box.innerHTML = h;
 }
 
@@ -4597,7 +4752,7 @@ function exportReport(){
     ${splitEnabled && games.length>1 ? splitSectionsHtml : ''}
 
     <div class="no-print">
-      <button onclick="window.print()" style="padding:11px 28px;background:${a};border:none;border-radius:8px;font-weight:700;font-size:14px;cursor:pointer;">🖨 Print / Save as PDF</button>
+      <button onclick="window.print()" style="padding:11px 28px;background:${a};border:none;border-radius:8px;font-weight:700;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Print / Save as PDF</button>
       <button onclick="window.close()" style="padding:11px 24px;background:#eee;border:none;border-radius:8px;font-weight:600;font-size:14px;cursor:pointer;margin-left:10px;">✕ Close</button>
     </div>
   </div>
