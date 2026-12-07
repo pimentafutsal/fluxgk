@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-fx-grupo="jogo" data-fx-escuro>
+<html lang="en" data-fx-grupo="jogo" data-fx-escuro data-fx-esqueleto>
 <head>
 <meta charset="UTF-8">
 <script src="fluxgk-audit.js"></script>  <!-- historico de alteracoes + logs (so observa) -->
@@ -169,6 +169,7 @@
   }
   function _statsLoadAll(db){
     db.ref(_SPATH.games).on('value',function(snap){
+      setTimeout(function(){try{FXT.pronto();}catch(e){}},60);   /* etapa 4: tira a tela-esqueleto */
       var g=snap.val();
       /* o Firebase nao guarda lista vazia: um jogo salvo sem finalizacoes (ou sem
          acoes ofensivas) chega SEM o campo, e isso derrubava o painel inteiro.
@@ -2296,7 +2297,7 @@ function renderHistory(){
     return true;
   }).sort((a,b)=>new Date(b.date)-new Date(a.date));
   const el=document.getElementById('history-list');
-  if(filtered.length===0){el.innerHTML='<div style="color:var(--mute);padding:24px;">'+TX("st.noGames")+'</div>';return;}
+  if(filtered.length===0){el.innerHTML=window.FXT&&FXT.vazio?FXT.vazio({icone:'calendar',titulo:TX("st.noGames"),texto:_txf('fx.vz.statsT','Record the first game to see the dashboard, the maps and the goals prevented.'),acao:{rotulo:_txf('fx.vz.regGame','Record game'),js:'navToRecord()'}}):'<div style="color:var(--mute);padding:24px;">'+TX("st.noGames")+'</div>';return;}
   el.innerHTML='';
   filtered.forEach(g=>{
     const s=calcStats(g.shots);
@@ -4819,6 +4820,11 @@ window.addEventListener('message',function(e){
 /* avisa o hub que ja esta pronto - nao depende do timing de 600ms */
 try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:'FLUXGK_MODULE_READY',module:'stats'},'*');}catch(e){}
 
+</script>
+<script>/* etapa 4 (07/12/2026) */
+try{ FXT.abasCelular({cont:'#header .nav',btn:'.nav-btn',ativo:'active',fixas:[0,1,4,5],
+  icones:{0:'chart',1:'target',2:'trend',3:'table',4:'plus',5:'history',6:'printer',7:'settings'},
+  curtos:{1:['fx.ab.lances','Shots'],2:['fx.ab.fluxo','Shot to goal'],4:['fx.ab.registrar','Record']}}); }catch(e){}
 </script>
 </body>
 </html>

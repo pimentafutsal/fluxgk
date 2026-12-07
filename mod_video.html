@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-fx-grupo="jogo" data-fx-escuro>
+<html lang="pt-BR" data-fx-grupo="jogo" data-fx-escuro data-fx-esqueleto>
 <head>
 <meta charset="UTF-8">
 <script src="fluxgk-audit.js"></script>  <!-- historico de alteracoes + logs (so observa) -->
@@ -12325,6 +12325,10 @@ syncPanels();
 initFirebase();
 showVlHome();   /* abre no lançador, estilo LongoMatch */
 log(TX('vid.msg.ready'));
+</script>
+<script>/* etapa 4 (07/12/2026) */
+try{ FXT.abasCelular({cont:'nav#tabs',btn:'.tabbtn',ativo:'active',fixas:[1,4,5,6],
+  icones:{0:'grid',1:'film',2:'chart',3:'download',4:'folder',5:'list',6:'screen'},curtos:{0:['fx.ab.inicio','Home']}}); }catch(e){}
 </script>
 </body>
 </html>

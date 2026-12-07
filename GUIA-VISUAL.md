@@ -36,6 +36,8 @@ O atributo `data-fx-escuro` no `<html>` só entra quando o módulo tiver o modo 
 | Tema | escuro é o padrão; o claro é escolhido no hub e vale para os módulos que já têm `data-fx-escuro` |
 | PDF e impressão | sempre claros |
 
+**Toques da etapa 4 (07/12/2026), em `fluxgk-tema.js`:** `data-fx-esqueleto` no `<html>` mostra a tela-esqueleto ao abrir (o módulo chama `FXT.pronto()` quando os dados chegam); `FXT.esqueleto(n)` para listas carregando; `FXT.vazio({icone,titulo,texto,acao:{rotulo,js}})` para telas vazias com o próximo passo; `FXT.abasCelular({...})` para módulos com mais de 5 abas (4 fixas embaixo + "Mais", até 600 px).
+
 **Grupos:** Treino = Planejador, Periodização, Controle de Carga, Feedback · Jogo = Estatísticas GK + xG, Estatísticas GK, Minutagem, Vídeo · Goleiro = Perfil, Scouting.
 
 ## Regras

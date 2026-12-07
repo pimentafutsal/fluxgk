@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-fx-grupo="treino" data-fx-escuro>
+<html lang="pt-BR" data-fx-grupo="treino" data-fx-escuro data-fx-esqueleto>
 <head>
 <meta charset="UTF-8">
 <script src="fluxgk-audit.js"></script>  <!-- historico de alteracoes + logs (so observa) -->
@@ -933,6 +933,10 @@ if (window.FluxGKI18n) FluxGKI18n.onChange(() => render());
 render();
 try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'FLUXGK_MODULE_READY', module: 'feedback' }, '*'); } catch (e) {}
 })();
+</script>
+<script>/* etapa 4 (07/12/2026) */
+try{ FXT.abasCelular({cont:'#tabs',btn:'button',ativo:'on',fixas:[0,1,2,3],
+  icones:{0:'mic',1:'users',2:'review',3:'history',4:'book',5:'chart',6:'settings'}}); }catch(e){}
 </script>
 </body>
 </html>

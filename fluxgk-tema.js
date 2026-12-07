@@ -85,5 +85,96 @@
     aplicar({ tema: d.tema, cor: d.club && d.club.color });
   });
 
-  window.FXT = { tons: tons, acento: acento, aplicar: aplicar, estado: function () { return { tema: estado.tema, cor: estado.cor }; } };
+  /* ══════════ ETAPA 4 (07/12/2026): toques modernos, comuns a todos os módulos ══════════ */
+  function reduz() { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
+  function tx(k, f) { try { var t = window.TX ? TX(k) : null; return (t && t !== k) ? t : f; } catch (e) { return f; } }
+  function esc(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  /* 1. Carregando: linhas-esqueleto para listas (no lugar de "Carregando…") */
+  function esqueleto(n) {
+    var s = '<div class="fx-esq" aria-busy="true" role="status" aria-label="' + esc(tx('common.loading', 'Loading…')) + '">';
+    for (var i = 0; i < (n || 3); i++) s += '<div class="fx-esq-l"><div class="fx-skel" style="width:46px"></div><div class="fx-skel" style="flex:1;max-width:' + (70 - i * 12) + '%"></div><div class="fx-skel" style="width:38px;margin-left:auto"></div></div>';
+    return s + '</div>';
+  }
+  /* tela-esqueleto ao abrir o módulo: some quando o módulo avisa (FXT.pronto) ou logo depois de chegar o contexto do hub */
+  var _esqT = null;
+  function _esqTela() {
+    var r = document.documentElement;
+    if (!r.hasAttribute('data-fx-esqueleto') || document.getElementById('fxEsqTela') || _esqPronto) return;
+    var d = document.createElement('div'); d.id = 'fxEsqTela'; d.className = 'fx-esq-tela'; d.setAttribute('aria-hidden', 'true');
+    var cards = ''; for (var i = 0; i < 3; i++) cards += '<div class="fx-esq-c"><div class="fx-skel" style="height:22px;width:45%"></div><div class="fx-skel" style="height:10px;width:70%;margin-top:12px"></div></div>';
+    d.innerHTML = '<div class="fx-esq-tit"><div class="fx-skel" style="height:24px;width:180px"></div><div class="fx-skel" style="height:11px;width:260px;margin-top:10px"></div></div><div class="fx-esq-cs">' + cards + '</div>' + esqueleto(4);
+    document.body.appendChild(d);
+    _esqT = setTimeout(pronto, 6000);
+  }
+  var _esqPronto = false;
+  function pronto() {
+    _esqPronto = true; clearTimeout(_esqT);
+    var d = document.getElementById('fxEsqTela'); if (!d || d._sai) return; d._sai = 1;
+    if (reduz()) { d.remove(); return; }
+    d.classList.add('sai'); setTimeout(function () { if (d.parentNode) d.remove(); }, 260);
+  }
+  if (document.body) _esqTela(); else document.addEventListener('DOMContentLoaded', _esqTela);
+  window.addEventListener('message', function (e) { var d = e.data; if (d && d.type === 'FLUXGK_CONTEXT') setTimeout(pronto, 900); });
+
+  /* 2. Tela vazia com ação: FXT.vazio({icone, titulo, texto, acao:{rotulo, js}, acao2:{...}}) */
+  function vazio(o) {
+    o = o || {};
+    var ic = window.FXI ? FXI.ico(o.icone || 'info') : '';
+    var bt = function (a, pri) { return a ? '<button type="button" class="fx-btn' + (pri ? ' pri' : '') + '" onclick="' + esc(a.js) + '">' + (pri && window.FXI ? FXI.ico(a.icone || 'plus', 'sm') : '') + esc(a.rotulo) + '</button>' : ''; };
+    return '<div class="fx-vz">' + (ic ? '<div class="fx-vz-ic">' + ic + '</div>' : '') + '<b>' + esc(o.titulo) + '</b>' + (o.texto ? '<p>' + esc(o.texto) + '</p>' : '')
+      + ((o.acao || o.acao2) ? '<div class="fx-vz-ac">' + bt(o.acao, true) + bt(o.acao2, false) + '</div>' : '') + '</div>';
+  }
+
+  /* 4. Celular: abas principais fixas embaixo + "Mais".
+     FXT.abasCelular({cont:'.nav', btn:'.nav-btn', ativo:'active', fixas:[0,1,4,5], icones:{0:'chart',...}, curtos:{1:['fx.ab.lances','Shots']}}) */
+  function abasCelular(o) {
+    var LARG = 600, nav, folha, scrim, cont = null;
+    function orig() { cont = cont && cont.isConnected ? cont : document.querySelector(o.cont); return cont ? Array.prototype.slice.call(cont.querySelectorAll(o.btn)) : []; }
+    function rot(i, b) { var c = o.curtos && o.curtos[i]; return c ? tx(c[0], c[1]) : (b.textContent || '').trim(); }
+    function ico(i) { return window.FXI ? FXI.ico((o.icones && o.icones[i]) || 'list') : ''; }
+    function monta() {
+      var bs = orig(); if (!bs.length || !nav) return;
+      var mais = []; bs.forEach(function (b, i) { if (o.fixas.indexOf(i) < 0) mais.push(i); });
+      nav.innerHTML = o.fixas.map(function (i) { return bs[i] ? '<button type="button" data-i="' + i + '">' + ico(i) + '<span>' + esc(rot(i, bs[i])) + '</span></button>' : ''; }).join('')
+        + (mais.length ? '<button type="button" data-mais="1">' + (window.FXI ? FXI.ico('list') : '') + '<span>' + esc(tx('fx.ab.mais', 'More')) + '</span></button>' : '');
+      folha.innerHTML = '<div class="fx-folha-alca"></div>' + mais.map(function (i) { return '<button type="button" data-i="' + i + '">' + ico(i) + '<span>' + esc(rot(i, bs[i])) + '</span></button>'; }).join('');
+      marca();
+    }
+    function marca() {
+      var bs = orig(), at = -1; bs.forEach(function (b, i) { if (b.classList.contains(o.ativo)) at = i; });
+      Array.prototype.forEach.call(nav.querySelectorAll('button[data-i]'), function (x) { x.classList.toggle('on', +x.getAttribute('data-i') === at); });
+      var m = nav.querySelector('[data-mais]'); if (m) m.classList.toggle('on', at >= 0 && o.fixas.indexOf(at) < 0);
+    }
+    function abre(v) { folha.classList.toggle('ab', v); scrim.classList.toggle('ab', v); }
+    function clica(e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.hasAttribute('data-mais')) { abre(!folha.classList.contains('ab')); return; }
+      var i = +b.getAttribute('data-i'), x = orig()[i]; abre(false); if (x) x.click(); setTimeout(marca, 30);
+    }
+    function liga() {
+      if (nav) return;
+      nav = document.createElement('nav'); nav.className = 'fx-bnav'; nav.setAttribute('aria-label', 'Tabs');
+      folha = document.createElement('div'); folha.className = 'fx-folha';
+      scrim = document.createElement('div'); scrim.className = 'fx-folha-scrim';
+      document.body.appendChild(scrim); document.body.appendChild(folha); document.body.appendChild(nav);
+      nav.addEventListener('click', clica); folha.addEventListener('click', clica); scrim.addEventListener('click', function () { abre(false); });
+      monta();
+      var obs = new MutationObserver(function (ms) { var refaz = ms.some(function (m) { return m.type === 'childList'; }); if (refaz) monta(); else marca(); });
+      var c = document.querySelector(o.cont); if (c) obs.observe(c, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+      document.addEventListener('fluxgk:lang', monta);
+    }
+    function ajusta() {
+      var cel = window.innerWidth <= LARG;
+      document.documentElement.classList.toggle('fx-cel', cel);
+      if (cel) liga();
+      if (o.cont) { var c = document.querySelector(o.cont); if (c) c.setAttribute('data-fx-abas-orig', ''); }
+    }
+    if (document.body) ajusta(); else document.addEventListener('DOMContentLoaded', ajusta);
+    window.addEventListener('resize', ajusta);
+    return { refaz: function () { if (nav) monta(); } };
+  }
+
+  window.FXT = { tons: tons, acento: acento, aplicar: aplicar, estado: function () { return { tema: estado.tema, cor: estado.cor }; },
+    esqueleto: esqueleto, pronto: pronto, vazio: vazio, abasCelular: abasCelular, reduz: reduz };
 })();

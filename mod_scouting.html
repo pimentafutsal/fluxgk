@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-fx-grupo="gk" data-fx-escuro>
+<html lang="pt-BR" data-fx-grupo="gk" data-fx-escuro data-fx-esqueleto>
 <head>
 <meta charset="UTF-8">
 <script src="fluxgk-audit.js"></script>  <!-- historico de alteracoes + logs (so observa) -->
@@ -11,6 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="fluxgk-tema.css">   <!-- base comum (07/12/2026) -->
 <script src="fluxgk-tema.js"></script>
+<script src="fluxgk-icones.js"></script>
 <style>
 :root{
   --ink:#0a0a0a; --paper:#fafaf7; --surface:#fff; --surface2:#f4f4f1;
@@ -589,7 +590,7 @@ function telaLista(){
 
   ${_erroNuvem ? `<div class="aviso mb14">Não consegui ler a nuvem: ${esc(_erroNuvem)}. Os dados abaixo vêm da cópia deste navegador.</div>` : ''}
   ${lista.length ? `<div class="grid">${lista.map(cartao).join('')}</div>`
-    : `<div class="card"><div class="empty">${DB.gks.length ? 'Nenhum goleiro com esses filtros.' : 'Ainda não há goleiros. Anote o primeiro acima, enquanto assiste ao jogo.'}</div></div>`}`;
+    : `<div class="card">${DB.gks.length ? '<div class="empty">Nenhum goleiro com esses filtros.</div>' : (window.FXT&&FXT.vazio ? FXT.vazio({icone:'search',titulo:'Ainda não há goleiros observados',texto:'Anote o primeiro acima, enquanto assiste ao jogo.'}) : '<div class="empty">Ainda não há goleiros. Anote o primeiro acima, enquanto assiste ao jogo.</div>')}</div>`}`;
 }
 
 function cartao(g){

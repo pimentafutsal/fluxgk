@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-fx-grupo="treino" data-fx-escuro>
+<html lang="en" data-fx-grupo="treino" data-fx-escuro data-fx-esqueleto>
 <head>
 <meta charset="UTF-8">
 <script src="fluxgk-audit.js"></script>  <!-- historico de alteracoes + logs (so observa) -->
@@ -2289,7 +2289,7 @@ function renderCharts(post,pre){
 function renderHistory(){
   const el=document.getElementById("sessionList");
   const allS=getPS();
-  if(!allS.length){el.innerHTML='<div class="empty-state"><i class="ti ti-database-off"></i><p data-i18n="data.hist.empty">No sessions yet.</p></div>';return;}
+  if(!allS.length){el.innerHTML=(window.FXT&&FXT.vazio?FXT.vazio({icone:'activity',titulo:TX('data.hist.empty'),texto:TX('fx.vz.dataT','Record a pre-training to start the history.'),acao:{rotulo:TX('fx.vz.regPre','Record pre-training'),js:"showSection('pre')"}}):'<div class="empty-state"><i class="ti ti-database-off"></i><p data-i18n="data.hist.empty">No sessions yet.</p></div>');return;}
   const posts=allS.filter(function(s){return s.type==="post";}).slice().reverse();
   const pres=allS.filter(function(s){return s.type==="pre";});
   const absences=allS.filter(function(s){return s.type==="absence";}).slice().reverse();
@@ -2351,7 +2351,7 @@ function renderHistory(){
                  ...rests.map((s,i)=>({d:s.date,ts:s.ts,html:restRows[i]})),
                  ...openPres.map((s,i)=>({d:s.date,ts:s.ts,html:openPreRows[i]}))];
   allRows.sort(function(a,b){return b.d.localeCompare(a.d)||b.ts-a.ts;});
-  el.innerHTML=allRows.map(r=>r.html).join("")||'<div class="empty-state"><i class="ti ti-database-off"></i><p data-i18n="data.hist.empty">No sessions yet.</p></div>';
+  el.innerHTML=allRows.map(r=>r.html).join("")||(window.FXT&&FXT.vazio?FXT.vazio({icone:'activity',titulo:TX('data.hist.empty'),texto:TX('fx.vz.dataT','Record a pre-training to start the history.'),acao:{rotulo:TX('fx.vz.regPre','Record pre-training'),js:"showSection('pre')"}}):'<div class="empty-state"><i class="ti ti-database-off"></i><p data-i18n="data.hist.empty">No sessions yet.</p></div>');
 }
 
 // ── NAV ──
