@@ -2,13 +2,13 @@
 <html lang="en" data-fx-grupo="treino" data-fx-escuro data-fx-esqueleto>
 <head>
 <meta charset="UTF-8">
-<script src="fluxgk-audit.js"></script>  <!-- historico de alteracoes + logs (so observa) -->
+<script src="fluxgk-audit.js?v=2026-12-07.10"></script>  <!-- historico de alteracoes + logs (so observa) -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FluxGK — Periodization</title>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<script src="fluxgk-i18n.js"></script>
+<script src="fluxgk-i18n.js?v=2026-12-07.10"></script>
 <script>
 (function(){
   console.log('%c[FluxGK] periodization v1.0 — consumidor do hub','color:#E8901A;font-weight:bold');
@@ -84,9 +84,9 @@
   }
 })();
 </script>
-<link rel="stylesheet" href="fluxgk-tema.css">   <!-- base comum (07/12/2026) -->
-<script src="fluxgk-tema.js"></script>
-<script src="fluxgk-icones.js"></script>
+<link rel="stylesheet" href="fluxgk-tema.css?v=2026-12-07.10">   <!-- base comum (07/12/2026) -->
+<script src="fluxgk-tema.js?v=2026-12-07.10"></script>
+<script src="fluxgk-icones.js?v=2026-12-07.10"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--ink:#0a0a0a;--paper:#fafaf7;--surface:#fff;--surface2:#f4f4f1;--border:#e5e5e5;--mute:#737373;--accent:#1E4FFF;
@@ -176,6 +176,8 @@ html[data-fx-tema] .btn{background:var(--fx-club);border-color:var(--fx-club);co
 html[data-fx-tema] .btn.ghost{background:transparent;color:var(--fx-text);border-color:var(--fx-line-2)}
 html[data-fx-tema] .btn.danger{background:transparent;color:var(--fx-risk);border-color:color-mix(in srgb,var(--fx-risk) 45%,transparent)}
 html[data-fx-tema] .item{background:var(--fx-surface);border-color:var(--fx-line)}
+html[data-fx-tema] .pform{background:var(--fx-surface-2)}
+html[data-fx-tema] .perstrip{font-size:11px}
 html[data-fx-tema] .item .top .nm{color:var(--fx-text)}
 html[data-fx-tema] .empty{border-color:var(--fx-line-2)}
 html[data-fx-tema] .tbl th,html[data-fx-tema] .tbl td{border-bottom-color:var(--fx-line)}
@@ -458,7 +460,7 @@ function timelineHTML(){
       if(!it.start) return;
       const s=Date.parse(it.start), e=it.end?Date.parse(it.end):s+7*864e5;
       const left=(s-sp.a)/total*100, w=Math.max(1.5,(e-s)/total*100);
-      bars+='<div class="bar" style="left:'+left.toFixed(2)+'%;width:'+w.toFixed(2)+'%;background:'+(it.color||col)+'" title="'+esc(it.name)+'">'+esc(it.name||'—')+'</div>';
+      bars+='<div class="bar" style="left:'+left.toFixed(2)+'%;width:'+w.toFixed(2)+'%;background:'+(it.color||col)+';color:'+tintaLegivel(it.color||col)+'" title="'+esc(it.name)+'">'+esc(it.name||'—')+'</div>';
     });
     rows+='<div class="tlrow"><span class="lvl" style="color:'+col+'">'+esc(lvlName(lv))+'</span>'+bars+'</div>';
   });
@@ -516,6 +518,15 @@ function evPillColor(e){ return (e&&e.type==='target')?evColor('target'):gameCol
    A pagina de exportacao tem folha propria e nao a conhecia: a etiqueta saia
    com fundo colorido e texto preto. Agora a tinta vai escrita na propria
    etiqueta — e calculada, para o amarelo de amistoso nao virar branco no branco. */
+/* tela (base comum): escolhe a tinta com MAIS contraste sobre a cor da faixa (branco ou quase preto) */
+function tintaLegivel(cor){
+  var h=String(cor||'').trim().replace('#','');
+  if(h.length===3) h=h.split('').map(function(x){return x+x;}).join('');
+  if(!/^[0-9a-f]{6}$/i.test(h)) return '#fff';
+  function canal(i){var c=parseInt(h.substr(i,2),16)/255;return c<=0.03928?c/12.92:Math.pow((c+0.055)/1.055,2.4);}
+  var L=0.2126*canal(0)+0.7152*canal(2)+0.0722*canal(4);
+  return (1.05/(L+0.05)) >= ((L+0.05)/(0.0056+0.05)) ? '#fff' : '#111';
+}
 function tintaSobre(cor){
   var h = String(cor||'').trim().replace('#','');
   if(h.length === 3) h = h.split('').map(function(x){ return x+x; }).join('');
@@ -658,7 +669,7 @@ function dayCellHTML(iso, other, opt){
       return '<div style="font-size:'+fP+';font-weight:700;color:'+tintaSobre(cor)+';background:'+cor+';border-radius:2px;padding:0 3px;margin-top:2px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis" title="'+titulo+'">'+corpo+'</div>';
     }
     var editavel = (level && lv === level);
-    return '<div class="perstrip" style="background:'+cor+(editavel?'':';opacity:.45;pointer-events:none')+'"'
+    return '<div class="perstrip" style="background:'+cor+';color:'+tintaLegivel(cor)+(editavel?'':';opacity:.45;pointer-events:none')+'"'
       + (editavel ? ' data-pid="'+it.id+'"' : '') + ' title="'+titulo+'">'+corpo+'</div>';
   }
   function temaHTML(t, cor){
