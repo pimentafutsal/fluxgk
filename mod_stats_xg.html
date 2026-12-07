@@ -565,6 +565,9 @@ html[data-fx-tema] .nav-btn{height:52px;padding:0 13px;color:var(--fx-text-2);fo
 html[data-fx-tema] .nav-btn:hover{color:var(--fx-text)}
 html[data-fx-tema] .nav-btn.active{color:var(--fx-text);border-bottom-color:var(--fx-grp);font-weight:600}
 html[data-fx-tema] .nav-btn:focus-visible{outline:2px solid var(--fx-club);outline-offset:-4px}
+html[data-fx-tema] #nav-club-name{display:none}
+/* so o ponto de conexao; o texto (live/offline) fica na dica ao passar o mouse */
+html[data-fx-tema] #fb-status-text{display:none}
 html[data-fx-tema] .nav-club{flex:none;padding-left:12px;font-size:var(--fx-fs-label);color:var(--fx-text-2)}
 html[data-fx-tema] #ctxStrip{background:var(--fx-bg)!important;border-bottom:1px solid var(--fx-line)!important;color:var(--fx-text-2)!important;padding:6px 16px!important}
 html[data-fx-tema] #main{padding:24px 20px 40px}
@@ -2307,16 +2310,16 @@ function renderHistory(){
           ${(g.gf!=null&&g.ga!=null)?('<span style="font-family:var(--mono);font-size:13px">'+g.gf+' × '+g.ga+'</span>'):''}
           <span style="color:var(--mute);font-weight:400;font-size:12px;">— ${g.date||'—'}</span>
         </div>
-        <div style="font-size:11px;color:var(--mute);margin-top:3px;">${g.competition||'—'} · ${TX(g.homeAway==='away'?'st.away':g.homeAway==='neutral'?'st.neutral':'st.home')}${g.venue?' · '+g.venue:''} · GKs: ${gkList} · Season ${g.season} · ${g.shots.length} shots</div>
+        <div style="font-size:11px;color:var(--mute);margin-top:3px;">${g.competition||'—'} · ${TX(g.homeAway==='away'?'st.away':g.homeAway==='neutral'?'st.neutral':'st.home')}${g.venue?' · '+g.venue:''} · ${_txf('st.hi.gks','GKs')}: ${gkList} · ${_txf('st.hi.season','Season')} ${g.season} · ${_txf('st.hi.shots','{n} shots').replace('{n}',g.shots.length)}</div>
         <div style="margin-top:8px;display:flex;gap:14px;">
-          <span style="font-size:12px;color:var(--green);">${s.saves} saves</span>
-          <span style="font-size:12px;color:var(--red);">${s.goals} goals</span>
-          <span style="font-size:12px;color:var(--mute);">${s.out} out · ${s.blocked} blocked</span>
-          <span class="badge ${s.savePct>=70?'badge-green':s.savePct>=50?'badge-amber':'badge-red'}">${s.savePct}% save rate</span>
+          <span style="font-size:12px;color:var(--green);">${_txf('st.hi.saves','{n} saves').replace('{n}',s.saves)}</span>
+          <span style="font-size:12px;color:var(--red);">${_txf('st.hi.goals','{n} goals').replace('{n}',s.goals)}</span>
+          <span style="font-size:12px;color:var(--mute);">${_txf('st.hi.out','{n} out').replace('{n}',s.out)} · ${_txf('st.hi.blocked','{n} blocked').replace('{n}',s.blocked)}</span>
+          <span class="badge ${s.savePct>=70?'badge-green':s.savePct>=50?'badge-amber':'badge-red'}">${s.savePct}% ${_txf('st.hi.saveRate','save rate')}</span>
         </div>
       </div>
       <div style="display:flex;gap:8px;">
-        <button class="btn btn-ghost btn-sm" onclick="openGameInRecord('${g.id}')">${_fxI('pencil')} Edit</button>
+        <button class="btn btn-ghost btn-sm" onclick="openGameInRecord('${g.id}')">${_fxI('pencil')} ${TX('common.edit')}</button>
         <button class="btn btn-danger btn-sm" onclick="deleteGame('${g.id}')">${TX("common.delete")}</button>
       </div>
     </div>`;

@@ -1004,6 +1004,11 @@ html[data-fx-tema="escuro"] .expnote{background:var(--fx-surface-2)!important;bo
 /* voltar ao jogo: cor do clube (antes azul fixo) */
 html[data-fx-tema] #clipBack{background:var(--fx-club);color:var(--fx-on-club)}
 html[data-fx-tema] #clipBack:hover{background:var(--fx-club);opacity:.9}
+/* lista de clipes: nome e tempos nao passam mais por baixo dos botoes (painel estreito) */
+html[data-fx-tema] .erow .einfo{overflow:hidden}
+html[data-fx-tema] .erow .emeta{flex-wrap:wrap;row-gap:1px}
+html[data-fx-tema] .erow .er{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+html[data-fx-tema] .erow .ename{min-width:0;flex:1 1 auto;max-width:none}
 /* o que fica sobre o vídeo continua escuro nos dois temas */
 html[data-fx-tema] #drawbar button,html[data-fx-tema] .zoomctl button,html[data-fx-tema] #drawRail .dtool{border:none;color:#fff}
 html[data-fx-tema] #drawbar button:hover,html[data-fx-tema] .zoomctl button:hover{background:rgba(255,255,255,.28)}
