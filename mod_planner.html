@@ -3,14 +3,14 @@
 <html lang="en" data-fx-grupo="treino" data-fx-escuro data-fx-esqueleto>
 <head>
 <meta charset="UTF-8"/>
-<script src="fluxgk-audit.js?v=2026-12-07.10"></script>  <!-- historico de alteracoes + logs (so observa) -->
+<script src="fluxgk-audit.js?v=2026-12-08.1"></script>  <!-- historico de alteracoes + logs (so observa) -->
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <title>FluxGK · Training Planner</title>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="fluxgk-tema.css?v=2026-12-07.10">   <!-- base comum (07/12/2026) -->
-<script src="fluxgk-tema.js?v=2026-12-07.10"></script>
-<script src="fluxgk-icones.js?v=2026-12-07.10"></script>
+<link rel="stylesheet" href="fluxgk-tema.css?v=2026-12-08.1">   <!-- base comum (07/12/2026) -->
+<script src="fluxgk-tema.js?v=2026-12-08.1"></script>
+<script src="fluxgk-icones.js?v=2026-12-08.1"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--ink:#0A0A0A;--paper:#FAFAF7;--mute:#737373;--faint:#E5E5E5;--sur:#fff;--bdr:#E5E5E5;--ok:#16A34A;--cau:#D97706;--risk:#DC2626;--club-color:#0A0A0A}
@@ -212,7 +212,8 @@ html[data-fx-tema] .exc-hdr{background:var(--fx-surface-2)}
 html[data-fx-tema] .kpi-n{font-family:var(--fx-mono);font-variant-numeric:tabular-nums}
 html[data-fx-tema] .empty{border-color:var(--fx-line-2);border-radius:var(--fx-r-lg)}
 /* cabeçalho da sessão: antes um bloco preto; agora superfície com a faixa do grupo */
-html[data-fx-tema] .sh{background:var(--fx-surface);color:var(--fx-text);border:1px solid var(--fx-line);border-left:3px solid var(--fx-grp);border-radius:var(--fx-r-lg)}
+/* o codigo antigo pinta o cabecalho e os botoes principais com a cor do clube direto no elemento; a base manda */
+html[data-fx-tema] .sh{background:var(--fx-surface)!important;color:var(--fx-text);border:1px solid var(--fx-line);border-left:3px solid var(--fx-grp);border-radius:var(--fx-r-lg)}
 html[data-fx-tema] .sh .fi{background:var(--fx-surface-2);border-color:var(--fx-line-2);color:var(--fx-text)}
 html[data-fx-tema] .sh .fi:focus{border-color:var(--fx-club)}
 html[data-fx-tema] .sh select.fi option,html[data-fx-tema] .sh-meta select.fi option{background:var(--fx-surface)}
@@ -237,7 +238,7 @@ html[data-fx-tema] .toast{background:var(--fx-text);color:var(--fx-bg);border-ra
 html[data-fx-tema] .btn{border-radius:var(--fx-r-md);min-height:38px;padding:0 16px;font:600 13.5px var(--fx-font);letter-spacing:0;text-transform:none;display:inline-flex;align-items:center;gap:6px;touch-action:manipulation}
 html[data-fx-tema] .btn:active{transform:scale(.97)}
 html[data-fx-tema] .btn-sm{min-height:32px;padding:0 12px;font-size:12.5px}
-html[data-fx-tema] .btn-p{background:var(--fx-club);color:var(--fx-on-club)}
+html[data-fx-tema] .btn-p{background:var(--fx-club)!important;color:var(--fx-on-club)!important}
 html[data-fx-tema] .btn-p:hover{background:var(--fx-club);opacity:.9}
 html[data-fx-tema] .btn-o{border-color:var(--fx-line-2);color:var(--fx-text)}
 html[data-fx-tema] .btn-o:hover{border-color:var(--fx-club)}
@@ -263,7 +264,7 @@ html[data-fx-tema="escuro"] svg [fill="#ffffff"],html[data-fx-tema="escuro"] svg
 html[data-fx-tema="escuro"] svg [fill="#0a0a0a"],html[data-fx-tema="escuro"] svg [fill="#0A0A0A"],html[data-fx-tema="escuro"] svg [fill="#111"]{fill:var(--fx-text)}
 html[data-fx-tema="escuro"] svg [stroke="#e5e5e5"],html[data-fx-tema="escuro"] svg [stroke="#d4d4d4"],html[data-fx-tema="escuro"] svg [stroke="#E5E5E5"]{stroke:var(--fx-line-2,#2e3440)}
 </style>
-<script src="fluxgk-i18n.js?v=2026-12-07.10"></script>
+<script src="fluxgk-i18n.js?v=2026-12-08.1"></script>
 </head>
 <body>
 <!-- NAV -->
@@ -417,23 +418,23 @@ html[data-fx-tema="escuro"] svg [stroke="#e5e5e5"],html[data-fx-tema="escuro"] s
 // ── PAGES ────────────────────────────────────────────────────
 const PAGES = {
   session: `<div class="sh">
-    <svg class="sh-flow" viewBox="0 0 500 70" fill="none"><path d="M0 35C50 10,80 60,140 35C200 10,230 60,290 35C350 10,380 60,440 35C470 22,490 42,500 35" stroke="#FAFAF7" stroke-width="1.8" fill="none"/></svg>
+    <svg class="sh-flow" viewBox="0 0 500 70" fill="none"><path d="M0 35C50 10,80 60,140 35C200 10,230 60,290 35C350 10,380 60,440 35C470 22,490 42,500 35" stroke="currentColor" stroke-width="1.8" fill="none"/></svg>
     <div class="btwn mb14">
       <div>
-        <div style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.18em;color:rgba(250,250,247,.35);text-transform:uppercase;margin-bottom:5px" id="hdrClub"></div>
-        <div class="disp" style="color:#FAFAF7" id="hdrTitle" data-i18n="plan.trainingSession">Training Session</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.18em;color:var(--fx-text-2,rgba(250,250,247,.35));text-transform:uppercase;margin-bottom:5px" id="hdrClub"></div>
+        <div class="disp" style="color:var(--fx-text,#FAFAF7)" id="hdrTitle" data-i18n="plan.trainingSession">Training Session</div>
       </div>
       <div class="row">
         <span class="bdg b-dk">${TX("plan.planning")}</span>
-        <button class="btn btn-o" onclick="exportCurrentSession()" style="background:rgba(250,250,247,.1);border-color:rgba(250,250,247,.3);color:#FAFAF7" data-i18n="plan.exportSession">↗ Export Session</button>
-        <button class="btn btn-p" style="background:#FAFAF7;color:#0A0A0A" onclick="saveCurrentSession()">${TX("plan.saveToLib")}</button>
+        <button class="btn btn-o" onclick="exportCurrentSession()" style="background:transparent;border-color:var(--fx-line-2,rgba(250,250,247,.3));color:var(--fx-text,#FAFAF7)" data-i18n="plan.exportSession">↗ Export Session</button>
+        <button class="btn btn-p" style="background:var(--fx-club,#FAFAF7);color:var(--fx-on-club,#0A0A0A)" onclick="saveCurrentSession()">${TX("plan.saveToLib")}</button>
       </div>
     </div>
     <div class="sh-meta">
-      <div><div class="fl" style="color:rgba(250,250,247,.35)">${TX("plan.date")}</div><input class="fi" type="date" id="sDate"></div>
-      <div><div class="fl" style="color:rgba(250,250,247,.35)">${TX("plan.time")}</div><input class="fi" type="time" id="sTime"></div>
-      <div><div data-i18n="plan.durationMin" class="fl" style="color:rgba(250,250,247,.35)" data-i18n="plan.durationMin">Duration (min)</div><input class="fi" type="number" id="sDur" value="60"></div>
-      <div><div class="fl" style="color:rgba(250,250,247,.35)">${TX("plan.type")}</div>
+      <div><div class="fl" style="color:var(--fx-text-2,rgba(250,250,247,.35))">${TX("plan.date")}</div><input class="fi" type="date" id="sDate"></div>
+      <div><div class="fl" style="color:var(--fx-text-2,rgba(250,250,247,.35))">${TX("plan.time")}</div><input class="fi" type="time" id="sTime"></div>
+      <div><div data-i18n="plan.durationMin" class="fl" style="color:var(--fx-text-2,rgba(250,250,247,.35))" data-i18n="plan.durationMin">Duration (min)</div><input class="fi" type="number" id="sDur" value="60"></div>
+      <div><div class="fl" style="color:var(--fx-text-2,rgba(250,250,247,.35))">${TX("plan.type")}</div>
         <select class="fi" id="sType"><option value="indiv">${TX("plan.t.indiv")}</option><option value="group">${TX("plan.t.group")}</option><option value="integrated">${TX("plan.t.integrated")}</option><option value="prematch">${TX("plan.t.prematch")}</option><option value="recovery">${TX("plan.t.recovery")}</option></select>
       </div>
     </div>
