@@ -264,6 +264,10 @@ html,body{height:100%;background:#0a0a0a;font-family:'Space Grotesk',sans-serif;
    Escura só para módulos que já têm modo escuro (MOD_ESCURO) e com o hub no escuro. */
 #scr-module{--mb:#ffffff;--ml:#e3e5e8;--mt:#0f1115;--mm:#5f6570;--mclub:#0a0a0a}
 #scr-module.escuro{--mb:#12161c;--ml:#232832;--mt:#f2f2ef;--mm:#8a8f98;background:#07090c}
+/* a barra alinha com o conteudo de cada modulo (largura maxima + margem interna dele) */
+#scr-module{--mbw:1280px;--mbp:20px}
+#scr-module .mtbar>*:first-child{margin-left:max(var(--mbp),calc((100% - var(--mbw))/2 + var(--mbp)))}
+#scr-module .mtbar>*:last-child{margin-right:max(var(--mbp),calc((100% - var(--mbw))/2 + var(--mbp)))}
 #scr-module .mtbar{height:50px;background:var(--mb)!important;border-bottom:1px solid var(--ml);gap:12px}
 #scr-module .mbck{height:34px;padding:0 11px;background:transparent;border:1px solid var(--ml);border-radius:10px;color:var(--mt)}
 #scr-module .mbck:hover{border-color:var(--mclub)}
@@ -1258,10 +1262,16 @@ window.addEventListener('message',function(e){
   if(e.data.type==='FLUXGK_VIDEO_MAXIMIZE'){var fr=document.getElementById('mfrm');if(fr)fr.classList.toggle('vidmax',!!e.data.on);}
 });
 /* modulos que ja tem modo escuro (base comum). Os demais abrem claros. */
+/* largura maxima e margem interna do conteudo de cada modulo, para a barra do hub
+   ficar na mesma linha vertical do conteudo (100% = modulo de tela cheia) */
+var MOD_ALINHA={statsxg:['1280px','20px'],stats:['1280px','20px'],minutes:['1280px','20px'],period:['1280px','22px'],
+  planner:['1200px','32px'],profile:['1200px','20px'],scouting:['1180px','24px'],feedback:['920px','16px'],
+  data:['650px','14px'],video:['100%','16px'],xg:['100%','16px']};
 var MOD_ESCURO={statsxg:1,data:1,planner:1,minutes:1,profile:1,period:1,scouting:1,feedback:1,video:1};
 function _barraModulo(key){
   var sm=document.getElementById('scr-module'); if(!sm) return;
   var esc=!!MOD_ESCURO[key]&&HUBV.tema!=='claro';
+  var al=MOD_ALINHA[key]||['1280px','20px']; sm.style.setProperty('--mbw',al[0]); sm.style.setProperty('--mbp',al[1]);
   sm.classList.toggle('escuro',esc);
   var c=club(), m=(c&&c.meta)||{}, s=season()||{};
   var t=window.FXT?FXT.tons(m.color||'',esc?'escuro':'claro'):null, g=ORB_GRP[key]||'jogo';
