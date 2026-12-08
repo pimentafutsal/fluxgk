@@ -2,13 +2,13 @@
 <html lang="en" data-fx-grupo="treino" data-fx-escuro data-fx-esqueleto>
 <head>
 <meta charset="UTF-8">
-<script src="fluxgk-audit.js?v=2026-12-08.1"></script>  <!-- historico de alteracoes + logs (so observa) -->
+<script src="fluxgk-audit.js?v=2026-12-08.2"></script>  <!-- historico de alteracoes + logs (so observa) -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FluxGK — Periodization</title>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<script src="fluxgk-i18n.js?v=2026-12-08.1"></script>
+<script src="fluxgk-i18n.js?v=2026-12-08.2"></script>
 <script>
 (function(){
   console.log('%c[FluxGK] periodization v1.0 — consumidor do hub','color:#E8901A;font-weight:bold');
@@ -84,9 +84,9 @@
   }
 })();
 </script>
-<link rel="stylesheet" href="fluxgk-tema.css?v=2026-12-08.1">   <!-- base comum (07/12/2026) -->
-<script src="fluxgk-tema.js?v=2026-12-08.1"></script>
-<script src="fluxgk-icones.js?v=2026-12-08.1"></script>
+<link rel="stylesheet" href="fluxgk-tema.css?v=2026-12-08.2">   <!-- base comum (07/12/2026) -->
+<script src="fluxgk-tema.js?v=2026-12-08.2"></script>
+<script src="fluxgk-icones.js?v=2026-12-08.2"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--ink:#0a0a0a;--paper:#fafaf7;--surface:#fff;--surface2:#f4f4f1;--border:#e5e5e5;--mute:#737373;--accent:#1E4FFF;
@@ -177,6 +177,10 @@ html[data-fx-tema] .btn.ghost{background:transparent;color:var(--fx-text);border
 html[data-fx-tema] .btn.danger{background:transparent;color:var(--fx-risk);border-color:color-mix(in srgb,var(--fx-risk) 45%,transparent)}
 html[data-fx-tema] .item{background:var(--fx-surface);border-color:var(--fx-line)}
 html[data-fx-tema] .pform{background:var(--fx-surface-2)}
+.evdate{font:600 14px inherit;font-family:inherit;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;background:none;border:1px solid transparent;border-radius:8px;padding:4px 8px;margin:-4px 0;color:inherit;cursor:pointer}
+.evdate .fx-i{opacity:.45}
+.evdate:hover{border-color:var(--fx-line-2,#ccc)}.evdate:hover .fx-i{opacity:1}
+.evdate-inp{max-width:170px;min-height:34px}
 html[data-fx-tema] .perstrip{font-size:11px}
 html[data-fx-tema] .item .top .nm{color:var(--fx-text)}
 html[data-fx-tema] .empty{border-color:var(--fx-line-2)}
@@ -508,6 +512,20 @@ function evAdd(date, type, label, compId, badge){
   evList().push(ev);
   save(); renderCalendar(); renderOverview();
 }
+/* mudar a data de um jogo / data-alvo ja lancado (08/12/2026): toca na data, escolhe a nova */
+function evEditDate(bt){
+  var ev=evList().filter(function(x){return x.id===bt.dataset.edit;})[0]; if(!ev) return;
+  var inp=document.createElement('input'); inp.type='date'; inp.className='fi evdate-inp'; inp.value=ev.date||'';
+  bt.replaceWith(inp); inp.focus(); try{ if(inp.showPicker) inp.showPicker(); }catch(e){}
+  var feito=false, t=null;
+  function grava(){ if(feito) return; feito=true; clearTimeout(t);
+    var v=inp.value; if(v && /^\d{4}-\d{2}-\d{2}$/.test(v) && +v.slice(0,4)>=2000 && v!==ev.date){ ev.date=v; save(); }
+    renderCalendar(); renderOverview(); }
+  /* digitando o ano o navegador avisa a cada digito: espera um instante antes de gravar */
+  inp.addEventListener('change', function(){ clearTimeout(t); if(inp.value && +inp.value.slice(0,4)>=2000) t=setTimeout(grava,1200); });
+  inp.addEventListener('blur', grava);
+  inp.addEventListener('keydown', function(k){ if(k.key==='Enter'){ k.preventDefault(); grava(); } if(k.key==='Escape'){ feito=true; clearTimeout(t); renderCalendar(); } });
+}
 function evDelete(id){ PZ.events=evList().filter(function(x){return x.id!==id;}); save(); renderCalendar(); renderOverview(); }
 /* ── Competições + cor por competição + escudo ── */
 function compList(){ if(!Array.isArray(PZ.comps)) PZ.comps=[]; return PZ.comps; }
@@ -789,11 +807,12 @@ function renderCalendar(){
         return '<div class="evrow" style="border-left-color:'+evPillColor(e)+'">'
           + '<span class="pill" style="background:'+evPillColor(e)+'">'+esc(e.type==='game'?TXf('period.evGame','Game'):TXf('period.evTarget','Target'))+'</span>'
           + evBadge(e,20)
-          + '<span style="font-weight:600;white-space:nowrap">'+fmtDate(e.date)+'</span>'
+          + '<button type="button" class="evdate" data-edit="'+e.id+'" title="'+esc(TXf('period.editDate','Change date'))+'" aria-label="'+esc(TXf('period.editDate','Change date'))+'">'+fmtDate(e.date)+(window.FXI?FXI.ico('pencil','sm'):'')+'</button>'
           + '<span style="flex:1">'+esc(e.label||'')+(cmp?' <span style="color:var(--mute);font-size:12px">· '+esc(cmp.name)+'</span>':'')+'</span>'
           + '<button class="btn ghost sm danger" data-del="'+e.id+'">✕</button></div>';
       }).join('');
       box.querySelectorAll('[data-del]').forEach(function(b){ b.addEventListener('click', function(){ evDelete(b.dataset.del); }); });
+      box.querySelectorAll('[data-edit]').forEach(function(b){ b.addEventListener('click', function(){ evEditDate(b); }); });
     }
   }
   renderComps(); _toggleGameOpts();
