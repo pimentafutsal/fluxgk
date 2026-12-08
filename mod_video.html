@@ -986,6 +986,8 @@ html[data-fx-tema] .card{border-color:var(--fx-line);border-radius:var(--fx-r-lg
 html[data-fx-tema] button{border-color:var(--fx-line-2);border-radius:8px;color:var(--fx-text)}
 html[data-fx-tema] button:hover{background:var(--fx-surface-2)}
 html[data-fx-tema] .tagbtn{border:none;border-radius:10px}
+.erow,.tem-menu{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+html[data-fx-tema] .erow{padding:9px 10px}
 /* botoes com fundo colorido proprio continuam com a tinta branca (a regra geral de botoes da base usava a cor do texto do tema) */
 html[data-fx-tema] .oc-btn.on,html[data-fx-tema] .pabt.dup:hover{color:#fff}
 html[data-fx-tema] .tagbtn:hover{filter:brightness(1.08);background:inherit}
@@ -1030,7 +1032,7 @@ html[data-fx-tema="escuro"] svg [fill="#ffffff"],html[data-fx-tema="escuro"] svg
 html[data-fx-tema="escuro"] svg [fill="#0a0a0a"],html[data-fx-tema="escuro"] svg [fill="#0A0A0A"],html[data-fx-tema="escuro"] svg [fill="#111"]{fill:var(--fx-text)}
 html[data-fx-tema="escuro"] svg [stroke="#e5e5e5"],html[data-fx-tema="escuro"] svg [stroke="#d4d4d4"],html[data-fx-tema="escuro"] svg [stroke="#E5E5E5"]{stroke:var(--fx-line-2,#2e3440)}
 </style>
-<script src="fluxgk-i18n.js?v=91daeeb8"></script>
+<script src="fluxgk-i18n.js?v=18ad84e6"></script>
 <script src="fluxgk-icones.js?v=334cb7aa"></script>  <!-- icones de linha (visual) -->
 </head>
 <body>
@@ -4878,7 +4880,8 @@ function specHead(bloco, tag){
     switchTab('export');
     log(TX('vid.f.exportOpenedSp') + bloco.evs.length + TX('vid.f.adjustExportSp'));
   });
-  h.appendChild(bVer); h.appendChild(bSel); h.appendChild(bExp);
+  /* 08/12/2026: Ver todos / Selecionar / Exportar no botao direito do cabecalho */
+  _menuDeGrupo(h, rotulo, bloco.evs.length, [bVer, bSel, bExp]);
   return h;
 }
 
@@ -4989,9 +4992,8 @@ function renderPlaylists(){
       log(TX('vid.f.exportOpenedSp') + g.evs.length + TX('vid.f.adjustExportSp'));
     });
 
-    head.appendChild(playAll);
-    head.appendChild(selAll);
-    head.appendChild(expAll);
+    /* 08/12/2026: Ver todos / Selecionar / Exportar no botao direito do cabecalho */
+    _menuDeGrupo(head, g.tag.name, g.evs.length, [playAll, selAll, expAll]);
     wrap.appendChild(head);
 
     /* os lances ficam num container que so aparece com o grupo expandido */
@@ -5019,12 +5021,7 @@ function renderPlaylists(){
         if (e.target.closest('button') || e.target.classList.contains('ename')) return;
         openClip(ev, g.tag);
       });
-      row.title = TX('vid.tt.dblOpen');
-      row.addEventListener('contextmenu', (e) => {
-        e.preventDefault();
-        if (!selectedIds.has(ev.id)){ selectedIds = new Set([ev.id]); lastClickedId = ev.id; updateRowSelection(); }
-        openCtxMenu(e.clientX, e.clientY);
-      });
+      row.title = TX('vid.tt.dblOpen') + ' · ' + TX('vid.tt.rowMenu', 'right-click or press and hold: actions');
 
       const tEl = document.createElement('span');
       tEl.className = 'et';
@@ -5113,8 +5110,13 @@ function renderPlaylists(){
         info.appendChild(noteEl);
       }
       info.appendChild(meta);
-      row.appendChild(info); row.appendChild(sp);
-      row.appendChild(bDraw); row.appendChild(bEdit); row.appendChild(bMenu);
+      row.appendChild(info);
+      /* 08/12/2026: sem botoes na linha (lapis, desenho e ⋯). Tudo no menu do
+         botao direito — no iPad, pressionar e segurar o lance. */
+      _segurar(row, (x, y) => {
+        if (!selectedIds.has(ev.id)){ selectedIds = new Set([ev.id]); lastClickedId = ev.id; updateRowSelection(); }
+        openCtxMenu(x, y);
+      });
       clipsBox.appendChild(row);
     });
     });
@@ -7811,6 +7813,34 @@ function plMove(pl, evId, dir){
    Ações sobre o(s) lance(s) selecionado(s): excluir, mover de etiqueta,
    adicionar a playlist, criar playlist, exportar vídeo/PNG, desenhos.
    ===================================================================== */
+/* botao direito no computador; pressionar e segurar (~0,5 s) no iPad/iPhone */
+function _segurar(el, fn){
+  el.addEventListener('contextmenu', (e) => { e.preventDefault(); e.stopPropagation(); fn(e.clientX, e.clientY); });
+  let t = null, x0 = 0, y0 = 0, disparou = false;
+  el.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1) return;
+    disparou = false; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
+    clearTimeout(t); t = setTimeout(() => { disparou = true; fn(x0, y0); }, 500);
+  }, { passive: true });
+  el.addEventListener('touchmove', (e) => { const p = e.touches[0]; if (Math.abs(p.clientX - x0) > 8 || Math.abs(p.clientY - y0) > 8) clearTimeout(t); }, { passive: true });
+  el.addEventListener('touchend', (e) => { clearTimeout(t); if (disparou){ e.preventDefault(); disparou = false; } });
+  el.addEventListener('touchcancel', () => clearTimeout(t));
+}
+/* menu de um grupo de lances: os botoes continuam existindo (mesma acao), mas
+   aparecem como itens do menu do botao direito do cabecalho */
+function _menuDeGrupo(head, titulo, n, botoes){
+  head.classList.add('tem-menu');
+  head.title = TX('vid.tt.grpMenu', 'Botão direito (ou pressionar e segurar): ver todos, selecionar, exportar');
+  _segurar(head, (x, y) => {
+    const menu = $('ctxMenu'); menu.innerHTML = '';
+    const hd = document.createElement('div'); hd.className = 'ctxhead'; hd.textContent = titulo + ' · ' + n; menu.appendChild(hd);
+    botoes.forEach(b => { menu.appendChild(ctxItem((b.textContent || '').trim(), () => b.click())); });
+    menu.classList.add('on');
+    const mw = menu.offsetWidth, mh = menu.offsetHeight;
+    menu.style.left = Math.min(x, window.innerWidth - mw - 8) + 'px';
+    menu.style.top = Math.min(y, window.innerHeight - mh - 8) + 'px';
+  });
+}
 function closeCtxMenu(){ $('ctxMenu').classList.remove('on'); }
 document.addEventListener('click', (e) => { if (!e.target.closest('#ctxMenu')) closeCtxMenu(); });
 document.addEventListener('scroll', closeCtxMenu, true);
