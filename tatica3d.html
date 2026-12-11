@@ -760,28 +760,99 @@ function buildVara(){
 }
 
 /* ============================================================
-   MODELOS GLB PROFISSIONAIS (opcional, com reserva interna)
-   Coloque na pasta do site: assets/goleiro.glb, assets/jogador.glb,
-   assets/adversario.glb — o app usa automaticamente.
+   BONECOS REALISTAS (GLB gerados por IA a partir de imagem)
+   assets/goleiro.glb e assets/jogador.glb — uniforme branco liso,
+   pintado aqui por regiao (camisa, calcao, meiao, protecoes) com a
+   cor de cada tipo. O adversario reaproveita o modelo do jogador.
+   Se o arquivo nao carregar, o boneco interno continua valendo.
    ============================================================ */
 const MODEL_FILES = {
   goleiro:   'assets/goleiro.glb',
   jogador:   'assets/jogador.glb',
-  adversario:'assets/adversario.glb'
+  adversario:'assets/jogador.glb'
+};
+/* cores do uniforme por tipo (as mesmas da legenda e dos discos 2D) */
+const KIT = {
+  goleiro:   {camisa:0x11224f, calcao:0x11224f, meiao:0x6fa8ff, protecao:0x1a1a1a, gk:1},
+  jogador:   {camisa:0x1E4FFF, calcao:0xffffff, meiao:0x1E4FFF, protecao:0x1a1a1a, gk:0},
+  adversario:{camisa:0xE03131, calcao:0x0a0a0a, meiao:0xE03131, protecao:0x1a1a1a, gk:0}
 };
 const MODELS = {};            // kind -> {scene, clips}
 const mixers = [];
 const clock = new THREE.Clock();
+const KIT_MATS = {};
 
+/* Material com pintura do uniforme: so troca os pixels brancos/cinza
+   claros (o tecido); pele, cabelo e chuteira ficam como vieram. A
+   regiao vem da altura no proprio modelo (altura total = 1, de -0,5 a 0,5). */
+function kitMaterial(kind, base){
+  if(KIT_MATS[kind]) return KIT_MATS[kind];
+  const k = KIT[kind];
+  const m = new THREE.MeshStandardMaterial({
+    map: base.map, roughness:0.85, metalness:0
+  });
+  const U = {
+    uCamisa:{value:new THREE.Color(k.camisa)}, uCalcao:{value:new THREE.Color(k.calcao)},
+    uMeiao:{value:new THREE.Color(k.meiao)},   uProt:{value:new THREE.Color(k.protecao)},
+    uGk:{value:k.gk}
+  };
+  m.onBeforeCompile = sh=>{
+    Object.assign(sh.uniforms, U);
+    sh.vertexShader = 'varying vec3 vKitPos;\n' + sh.vertexShader.replace(
+      '#include <begin_vertex>', '#include <begin_vertex>\n vKitPos = position;');
+    sh.fragmentShader = 'varying vec3 vKitPos;\nuniform vec3 uCamisa,uCalcao,uMeiao,uProt;\nuniform float uGk;\n' +
+      sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      {
+        vec3 cs = pow(max(diffuseColor.rgb, vec3(0.0)), vec3(1.0/2.2));
+        float mx = max(cs.r, max(cs.g, cs.b)), mn = min(cs.r, min(cs.g, cs.b));
+        float sat = (mx - mn) / (mx + 1e-4);
+        float lum = dot(cs, vec3(0.299, 0.587, 0.114));
+        float msk = clamp((lum - 0.30) / 0.15, 0.0, 1.0) * clamp((0.22 - sat) / 0.08, 0.0, 1.0);
+        float y = vKitPos.y, ax = abs(vKitPos.x);
+        vec3 t = uCamisa;
+        if(y < -0.035) t = uCalcao;
+        if(y < (uGk > 0.5 ? -0.175 : -0.215)) t = uMeiao;
+        if(uGk > 0.5){
+          if(y < -0.17 && y > -0.30) t = uProt;                 /* joelheiras */
+          if(y > 0.06 && y < 0.195 && ax > 0.135) t = uProt;    /* cotoveleiras */
+        }
+        if(y > 0.37) msk = 0.0;                                 /* cabeca intocada */
+        vec3 o = clamp(t * clamp(lum / 0.86, 0.0, 1.15), 0.0, 1.0);
+        diffuseColor.rgb = mix(diffuseColor.rgb, pow(o, vec3(2.2)), msk);
+      }`);
+  };
+  m.customProgramCacheKey = ()=> 'kit-' + kind;
+  KIT_MATS[kind] = m;
+  return m;
+}
+
+/* Quando os modelos chegam depois de a cena ja ter bonecos internos
+   (abertura rapida, desenho vindo do Planner), remonta a cena igual. */
+let _modelosPendentes = 0;
+function _modelosProntos(){
+  const temInterno = placeables.some(o=>o.userData.bonecoInterno);
+  if(temInterno && !dragging) carregarCena(cenaAtual());
+}
+function _guardaModelo(kind, g){
+  MODELS[kind] = {scene:g.scene, clips:g.animations||[]};
+}
 (function loadModels(){
   if(typeof THREE.GLTFLoader === 'undefined') return;
-  if(location.protocol === 'file:') return;   // GLB só carrega hospedado (GitHub Pages)
+  if(location.protocol === 'file:' && !window.FLUXGK_GLB) return;   // GLB so carrega hospedado
   const loader = new THREE.GLTFLoader();
+  const porArquivo = {};
   Object.keys(MODEL_FILES).forEach(kind=>{
-    loader.load(MODEL_FILES[kind],
-      g => { MODELS[kind] = {scene:g.scene, clips:g.animations||[]}; },
-      undefined,
-      () => { /* arquivo ausente: segue com o boneco interno */ });
+    (porArquivo[MODEL_FILES[kind]] = porArquivo[MODEL_FILES[kind]] || []).push(kind);
+  });
+  Object.keys(porArquivo).forEach(url=>{
+    _modelosPendentes++;
+    const ok = g => { porArquivo[url].forEach(k=>_guardaModelo(k, g)); if(--_modelosPendentes===0) _modelosProntos(); };
+    const falhou = () => { if(--_modelosPendentes===0) _modelosProntos(); };
+    if(window.FLUXGK_GLB && window.FLUXGK_GLB[url]){       // prototipo: GLB embutido
+      const b = atob(window.FLUXGK_GLB[url]), u = new Uint8Array(b.length);
+      for(let i=0;i<b.length;i++) u[i] = b.charCodeAt(i);
+      loader.parse(u.buffer, '', ok, falhou);
+    } else loader.load(url, ok, undefined, falhou);
   });
 })();
 
@@ -790,8 +861,13 @@ function instantiateModel(kind){
   if(!m) return null;
   const obj = (THREE.SkeletonUtils && THREE.SkeletonUtils.clone)
             ? THREE.SkeletonUtils.clone(m.scene) : m.scene.clone();
-  obj.traverse(o=>{ if(o.isMesh){ o.castShadow = true; o.frustumCulled = false; } });
-  /* normaliza altura para ~1,78 m e apoia os pés no chão */
+  obj.traverse(o=>{
+    if(o.isMesh){
+      o.castShadow = true; o.frustumCulled = false;
+      if(o.material && o.material.map) o.material = kitMaterial(kind, o.material);
+    }
+  });
+  /* normaliza altura para ~1,78 m e apoia os pes no chao */
   const box = new THREE.Box3().setFromObject(obj);
   const h = box.max.y - box.min.y;
   if(h > 0.001) obj.scale.setScalar(1.78/h);
@@ -807,12 +883,13 @@ function instantiateModel(kind){
   }
   return wrap;
 }
+function _interno(g){ g.userData.bonecoInterno = true; return g; }
 
 /* ---------- Registro de tipos ---------- */
 const BUILDERS = {
-  goleiro:   ()=> instantiateModel('goleiro')    || buildHuman({shirt:0x11224f, shorts:0x11224f, socks:0x6fa8ff, gk:true, hair:0x8a5a2b}),
-  jogador:   ()=> instantiateModel('jogador')    || buildHuman({shirt:0x1E4FFF, shorts:0xffffff, socks:0x1E4FFF}),
-  adversario:()=> instantiateModel('adversario') || buildHuman({shirt:0xE03131, shorts:0x0a0a0a, socks:0xE03131, hair:0x2b1c10}),
+  goleiro:   ()=> instantiateModel('goleiro')    || _interno(buildHuman({shirt:0x11224f, shorts:0x11224f, socks:0x6fa8ff, gk:true, hair:0x8a5a2b})),
+  jogador:   ()=> instantiateModel('jogador')    || _interno(buildHuman({shirt:0x1E4FFF, shorts:0xffffff, socks:0x1E4FFF})),
+  adversario:()=> instantiateModel('adversario') || _interno(buildHuman({shirt:0xE03131, shorts:0x0a0a0a, socks:0xE03131, hair:0x2b1c10})),
   bola:      buildBall,
   cone:      buildCone,
   chapeu:    buildChapeu,
