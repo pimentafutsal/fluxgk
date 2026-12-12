@@ -679,6 +679,7 @@ html[data-fx-tema="escuro"] svg [stroke="#1d4ed8"],html[data-fx-tema="escuro"] s
 html[data-fx-tema] textarea{padding:10px 12px}
 </style>
 <script src="fluxgk-i18n.js?v=18ad84e6"></script>
+<script src="fluxgk-dialogo.js?v=70abe648"></script>   <!-- janelas no visual do sistema (12/12/2026) -->
 <script src="fluxgk-coleta.js?v=42966a90"></script>   <!-- rascunho da coleta (12/12/2026) -->
 </head>
 <body>
@@ -1383,11 +1384,11 @@ function renderList(key){
 /* Renomear um resultado reescreve tambem as finalizacoes ja gravadas, senao os
    jogos antigos continuariam com o rotulo antigo e apareceriam como uma categoria
    solta nos graficos e relatorios. */
-function renameResult(i){
+async function renameResult(i){
   const antigo=(ST.results||[])[i]; if(antigo==null) return;
-  const novo=(prompt(_txf('st.renameResultAsk','New name for')+' "'+stLbl(antigo)+'":', stLbl(antigo))||'').trim();
+  const novo=((await FXD.perguntar(_txf('st.renameResultAsk','New name for')+' "'+stLbl(antigo)+'":', stLbl(antigo),{ok:FXD._tl('fxd.rename','Rename','Renomear')}))||'').trim();
   if(!novo||novo===antigo) return;
-  if(ST.results.includes(novo)){ alert(_txf('st.renameDup','That name already exists.')); return; }
+  if(ST.results.includes(novo)){ FXD.aviso(_txf('st.renameDup','That name already exists.'),'erro'); return; }
   const kind=(ST.resultKinds&&ST.resultKinds[antigo])||RESULT_KIND_DEFAULT[antigo]||'';
   ST.results[i]=novo;
   ST.resultKinds=ST.resultKinds||{};
@@ -1402,18 +1403,18 @@ function renameResult(i){
   _asArr(CUR&&CUR.shots).forEach(function(sh){ if(sh.result===antigo) sh.result=novo; });
   persist();
   try{ renderList('results'); renderSkillMomentGroups(); renderDashboard(); }catch(e){}
-  alert(_txf('st.renameDone','Renamed. Shots updated:')+' '+tocados);
+  FXD.aviso(_txf('st.renameDone','Renamed. Shots updated:')+' '+tocados,'ok');
 }
 /* Renomear um item de lista reescrevendo tambem as finalizacoes ja gravadas,
    igual ao que ja acontece nos resultados. */
 const _CAMPO_DA_LISTA={hdists:'hDistance',moments:'moment',skills:'skill'};
-function renameList(key,i){
+async function renameList(key,i){
   const campo=_CAMPO_DA_LISTA[key]; if(!campo) return;
   if(!Array.isArray(ST[key])) ST[key]=_asArr(ST[key]);
   const antigo=ST[key][i]; if(antigo==null) return;
-  const novo=(prompt(_txf('st.renameResultAsk','New name for')+' "'+stLbl(antigo)+'":', stLbl(antigo))||'').trim();
+  const novo=((await FXD.perguntar(_txf('st.renameResultAsk','New name for')+' "'+stLbl(antigo)+'":', stLbl(antigo),{ok:FXD._tl('fxd.rename','Rename','Renomear')}))||'').trim();
   if(!novo||novo===antigo) return;
-  if(ST[key].includes(novo)){ alert(_txf('st.renameDup','That name already exists.')); return; }
+  if(ST[key].includes(novo)){ FXD.aviso(_txf('st.renameDup','That name already exists.'),'erro'); return; }
   ST[key][i]=novo;
   let tocados=0;
   (ST.games||[]).forEach(function(g){
@@ -1424,7 +1425,7 @@ function renameList(key,i){
   _asArr(CUR&&CUR.shots).forEach(function(sh){ if(sh[campo]===antigo) sh[campo]=novo; });
   persist();
   try{ renderList(key); renderSkillMomentGroups(); renderDashboard(); }catch(e){}
-  alert(_txf('st.renameDone','Renamed. Shots updated:')+' '+tocados);
+  FXD.aviso(_txf('st.renameDone','Renamed. Shots updated:')+' '+tocados,'ok');
 }
 function setResultKind(i,kind){
   const v=(ST.results||[])[i]; if(v==null) return;
@@ -1713,9 +1714,9 @@ function _juntaMin(a, b){
 async function unificarGoleiro(antigo, novo, botao){
   const msg = TX('unif.confirm', 'Unificar "{a}" em "{n}"?\n\nTodos os jogos das Estatísticas e dos Minutos registrados com "{a}" passam a "{n}", e "{a}" sai das listas.')
     .split('{a}').join(antigo).split('{n}').join(novo);
-  if (!confirm(msg)) return;
+  if (!(await FXD.confirmar(msg,{}))) return;
   const base = window._HUB && _HUB.dataPath;
-  if (!base || !window.fbGet){ alert(TX('unif.noCtx', 'Sem conexão com o banco — tente de novo em instantes.')); return; }
+  if (!base || !window.fbGet){ FXD.aviso(TX('unif.noCtx', 'Sem conexão com o banco — tente de novo em instantes.'),'erro'); return; }
   if (botao){ botao.disabled = true; botao.textContent = '…'; }
   const P = { sg: base + '/stats/games', sk: base + '/stats/gks', mg: base + '/minutes/games', mk: base + '/minutes/gks' };
   const grava = [];
@@ -1746,11 +1747,11 @@ async function unificarGoleiro(antigo, novo, botao){
       grava.push(fbSet(caminho, lista));
     }
     await Promise.all(grava);
-    alert(TX('unif.done', '"{a}" unificado em "{n}": {s} jogo(s) nas Estatísticas e {m} nos Minutos atualizados.')
-      .split('{a}').join(antigo).split('{n}').join(novo).split('{s}').join(nS).split('{m}').join(nM));
+    FXD.aviso(TX('unif.done', '"{a}" unificado em "{n}": {s} jogo(s) nas Estatísticas e {m} nos Minutos atualizados.')
+      .split('{a}').join(antigo).split('{n}').join(novo).split('{s}').join(nS).split('{m}').join(nM),'ok');
   } catch (e) {
     console.error('[FluxGK] unificar', e);
-    alert(TX('unif.fail', 'Não foi possível unificar agora: ') + (e && e.message || e));
+    FXD.aviso(TX('unif.fail', 'Não foi possível unificar agora: ') + (e && e.message || e),'erro');
     if (botao){ botao.disabled = false; botao.textContent = TX('unif.do', 'Unificar'); }
   }
 }
@@ -1939,17 +1940,17 @@ function recTab(t){
   const banner=document.getElementById('rec-edit-banner');
   if(banner) banner.style.display=editingGameId?'':'none';
 }
-function cancelEditGame(){
-  if(!confirm(TX('st.msg.discard'))) return;
+async function cancelEditGame(){
+  if(!(await FXD.confirmar(TX('st.msg.discard'),{perigo:true,ok:FXD._tl('fxd.discard','Discard','Descartar')}))) return;
   CUR=newGame(); editingGameId=null; lastShotGk=null;
   clearShotForm(); clearOffForm(); recTab('meta');
   populateRecordSelects();
   showPage('history');
 }
-function navToRecord(){
+async function navToRecord(){
   // If currently editing, warn before discarding
   if(editingGameId!==null&&CUR.shots.length>0){
-    if(!confirm(TX('st.discardEditing'))) return;
+    if(!(await FXD.confirmar(TX('st.discardEditing'),{perigo:true,ok:FXD._tl('fxd.discard','Discard','Descartar')}))) return;
     CUR=newGame(); editingGameId=null; lastShotGk=null;
     clearShotForm(); clearOffForm(); recTab('meta');
   }
@@ -1994,7 +1995,7 @@ function recPintaResultado(){
 }
 function recNextToShots(){
   recSyncMeta();
-  if(!CUR.date||!CUR.opponent){alert(TX('st.msg.dateOpp'));return;}
+  if(!CUR.date||!CUR.opponent){FXD.aviso(TX('st.msg.dateOpp'),'erro',{campo:(!CUR.date?'rec-date':'rec-opp')});return;}
   recTab('shots'); renderShotsList(); updateShotNum(); populateShotGkSelect();
 }
 function updateShotNum(){
@@ -2022,7 +2023,7 @@ function clearShotForm(){
   try{ xgcRefresh('sf'); }catch(e){}
 }
 function saveShot(){
-  if(!SF.result){alert(TX('st.msg.pickResult'));return;}
+  if(!SF.result){FXD.aviso(TX('st.msg.pickResult'),'erro');return;}
   const gkVal=document.getElementById('sf-gk').value||SF.gk||null;
   if(gkVal) lastShotGk=gkVal;
   /* xgClean: tira os campos internos, garante os campos do xG e calcula o xG */
@@ -2142,8 +2143,8 @@ function clearOffForm(){
 }
 function saveOffAction(){
   if(!Array.isArray(CUR.offActions)) CUR.offActions=_asArr(CUR.offActions);
-  if(!OA.type){alert(_txf('st.msg.pickOffType','Please pick an action type.'));return;}
-  if(!OA.result){alert(TX('st.msg.pickResult'));return;}
+  if(!OA.type){FXD.aviso(_txf('st.msg.pickOffType','Please pick an action type.'),'erro',{campo:'off-type-group'});return;}
+  if(!OA.result){FXD.aviso(TX('st.msg.pickResult'),'erro');return;}
   const gkVal=document.getElementById('off-gk').value||OA.gk||null;
   if(gkVal) lastShotGk=gkVal;
   const act={...OA, minute:document.getElementById('off-minute').value, gk:gkVal};
@@ -2266,7 +2267,7 @@ function buildReview(){
 }
 function saveGame(){
   recSyncMeta();
-  if(!CUR.date||!CUR.opponent){alert(TX('st.msg.dateOppBack'));return;}
+  if(!CUR.date||!CUR.opponent){FXD.aviso(TX('st.msg.dateOppBack'),'erro',{campo:(!CUR.date?'rec-date':'rec-opp')});return;}
   autoListas();
   if(editingGameId!==null){
     const gameToSave={...CUR,id:editingGameId};
@@ -2277,7 +2278,7 @@ function saveGame(){
     const shotCount=CUR.shots.length;
     CUR=newGame(); editingGameId=null; lastShotGk=null; lastShotHalf=1; clearShotForm(); clearOffForm(); recTab('meta');
     populateRecordSelects(); populateAllSelects();
-    alert(TX('st.gameUpdatedN')+shotCount+TX('st.shotsSaved'));
+    FXD.aviso(TX('st.gameUpdatedN')+shotCount+TX('st.shotsSaved'),'ok');
   } else {
     const gameToSave={...CUR,id:Date.now()};
     ST.games.push(gameToSave);
@@ -2286,7 +2287,7 @@ function saveGame(){
     const shotCount=gameToSave.shots.length;
     CUR=newGame(); lastShotGk=null; lastShotHalf=1; clearShotForm(); clearOffForm(); recTab('meta');
     populateRecordSelects(); populateAllSelects();
-    alert(TX('st.gameSavedN')+shotCount+TX('st.shotsRecorded'));
+    FXD.aviso(TX('st.gameSavedN')+shotCount+TX('st.shotsRecorded'),'ok');
   }
 }
 
@@ -2361,8 +2362,8 @@ function renderHistoryShotsList(gameId){
   });
 }
 
-function histDeleteShot(gameId,idx){
-  if(!confirm(TX('st.msg.deleteShot'))) return;
+async function histDeleteShot(gameId,idx){
+  if(!(await FXD.confirmar(TX('st.msg.deleteShot'),{perigo:true,ok:FXD._tl('fxd.delete','Delete','Apagar')}))) return;
   const g=ST.games.find(g=>g.id==gameId); if(!g) return;
   g.shots.splice(idx,1);
   persistGame(g);
@@ -2490,7 +2491,7 @@ function histSaveShot(gameId,idx){
   const g=ST.games.find(g=>g.id==gameId); if(!g) return;
   const hf=window['_hf_'+gameId]||{};
   const result=hf.result;
-  if(!result){alert(TX('st.msg.pickResult'));return;}
+  if(!result){FXD.aviso(TX('st.msg.pickResult'),'erro');return;}
   const shot=xgClean({
     minute:document.getElementById('hf-min-'+gameId).value,
     gk:document.getElementById('hf-gk-'+gameId).value||null,
@@ -2617,7 +2618,9 @@ function _stxgRascIniciar(){
 /* salvar, descartar ou trocar de jogo: o rascunho sai na hora (nao espera o ciclo de 2 s) */
 ['saveGame','cancelEditGame','navToRecord'].forEach(function(n){
   var f=window[n]; if(typeof f!=='function') return;
-  window[n]=function(){ var r=f.apply(this,arguments); try{ if(window.RASC && !_stxgTemColeta()) RASC.limpar(); }catch(e){} return r; };
+  window[n]=function(){ var r=f.apply(this,arguments), chk=function(){ try{ if(window.RASC && !_stxgTemColeta()) RASC.limpar(); }catch(e){} };
+    if(r&&typeof r.then==='function') r.then(chk); else chk();   /* funcoes que pedem confirmacao agora sao assincronas */
+    return r; };
 });
 function saveEditGame(id){
   const g=ST.games.find(g=>g.id==id); if(!g) return;
@@ -2627,8 +2630,8 @@ function saveEditGame(id){
   g.competition=document.getElementById('eg-comp-'+id).value;
   persist(); renderHistory(); populateAllSelects();
 }
-function deleteGame(id){
-  if(!confirm(TX('st.msg.deleteGame'))) return;
+async function deleteGame(id){
+  if(!(await FXD.confirmar(TX('st.msg.deleteGame'),{perigo:true,ok:FXD._tl('fxd.delete','Delete','Apagar')}))) return;
   ST.games=ST.games.filter(g=>g.id!=id);
   deleteGameFB(id);
   renderHistory(); populateAllSelects();
@@ -4448,7 +4451,7 @@ function makeReportBlock(title,subtitle,shots,games,shotsLink,offLink,offs){
 // ═══ EXPORT PDF ═══════════════════════════════════════════════════
 function exportReport(){
   const games=getReportGames();
-  if(games.length===0){alert(TX('st.msg.noExport'));return;}
+  if(games.length===0){FXD.aviso(TX('st.msg.noExport'),'erro');return;}
   const shots=games.flatMap(g=>g.shots);
   const s=calcStats(shots);
   const a=ST.accent;

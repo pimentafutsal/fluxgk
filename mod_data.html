@@ -520,6 +520,7 @@ html[data-fx-tema="escuro"] [style*="color:#15803D"],html[data-fx-tema="escuro"]
 }
 </style>
 <script src="fluxgk-i18n.js?v=18ad84e6"></script>
+<script src="fluxgk-dialogo.js?v=70abe648"></script>   <!-- janelas no visual do sistema (12/12/2026) -->
 </head>
 <body>
 <div class="shell">
@@ -1051,14 +1052,14 @@ window.fldMove=function(i,d){
   var list=_fldList(),j=i+d; if(j<0||j>=list.length)return;
   var t=list[i];list[i]=list[j];list[j]=t; saveFields();
 };
-window.fldDel=function(i){
+window.fldDel=async function(i){
   var list=_fldList(); if(!list[i])return;
-  if(!confirm(TX("data.set.fDelConfirm","Remove this parameter? Data already collected is kept, it just stops being shown.")+"\n\n"+list[i].label))return;
+  if(!(await FXD.confirmar(TX("data.set.fDelConfirm","Remove this parameter? Data already collected is kept, it just stops being shown.")+"\n\n"+list[i].label,{perigo:true,ok:FXD._tl('fxd.remove','Remove','Remover')})))return;
   list.splice(i,1); saveFields();
 };
-window.addField=function(){
+window.addField=async function(){
   var list=_fldList();
-  var label=prompt(TX("data.set.fNewName","Parameter name:"),"");
+  var label=(await FXD.perguntar(TX("data.set.fNewName","Parameter name:"),"",{ok:FXD._tl('fxd.add','Add','Adicionar')}));
   if(!label||!label.trim())return;
   var taken=wbFields().map(f=>f.key).concat(postFields().map(f=>f.key),
     ["id","date","type","time","trainingType","present","postId","ts","pse","duration","ua","preId","wbScale"]);
@@ -1066,8 +1067,8 @@ window.addField=function(){
     lowLabel:"1",highLabel:"5",dir:"up",color:"#185FA5",active:true});
   saveFields();
 };
-window.resetFields=function(){
-  if(!confirm(TX("data.set.fResetConfirm","Restore the default parameters? Your custom ones will be removed from the form (collected data is kept).")))return;
+window.resetFields=async function(){
+  if(!(await FXD.confirmar(TX("data.set.fResetConfirm","Restore the default parameters? Your custom ones will be removed from the form (collected data is kept)."),{ok:FXD._tl('fxd.restore','Restore','Restaurar')})))return;
   if(_fldTab==="post") ST.postFields=[]; else ST.wbFields=defaultWbFields();
   saveFields();
 };
@@ -1587,9 +1588,9 @@ window.selGo=function(id,tab){
   showSection(tab);
 };
 
-window.delPl=function(id){
+window.delPl=async function(id){
   const p=ST.players[id];if(!p)return;
-  if(!confirm(TX("data.act.remove")+" "+p.name+TX("data.msg.removeConfirm")))return;
+  if(!(await FXD.confirmar(TX("data.act.remove")+" "+p.name+TX("data.msg.removeConfirm"),{perigo:true,ok:FXD._tl('fxd.remove','Remove','Remover')})))return;
   delete ST.players[id];
   ST.sessions=ST.sessions.filter(s=>s._pk!==id);
   if(ST.currentPlayer===id)ST.currentPlayer="";
@@ -2105,9 +2106,9 @@ window.editSession=function(id){
   }
   window.scrollTo({top:0,behavior:"smooth"});
 };
-window.deleteSession=function(id){
+window.deleteSession=async function(id){
   const s=ST.sessions.find(x=>x.id===id);if(!s)return;
-  if(!confirm(TX("data.msg.deleteConfirm")))return;
+  if(!(await FXD.confirmar(TX("data.msg.deleteConfirm"),{perigo:true,ok:FXD._tl('fxd.delete','Delete','Apagar')})))return;
   ST.sessions=ST.sessions.filter(x=>x.id!==id);
   /* Toda mudanca no par pre/pos tambem precisa subir. Antes so a sessao
      apagada ia para o Firebase e a outra metade voltava no proximo sync:
@@ -2463,8 +2464,8 @@ function renderTypeSelects(){
   });
 }
 
-window.addTrainingType=function(){
-  const name=prompt(TX("data.msg.newType"));
+window.addTrainingType=async function(){
+  const name=(await FXD.perguntar(TX("data.msg.newType"),{ok:FXD._tl('fxd.add','Add','Adicionar')}));
   if(!name||!name.trim())return;
   const t=name.trim();
   if(ST.trainingTypes.includes(t)){showToast(TX("data.msg.typeExists"),"err");return;}

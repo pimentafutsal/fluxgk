@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="fluxgk-i18n.js?v=18ad84e6"></script>
+<script src="fluxgk-dialogo.js?v=70abe648"></script>   <!-- janelas no visual do sistema (12/12/2026) -->
 <script>
 (function(){
   console.log('%c[FluxGK] periodization v1.0 — consumidor do hub','color:#E8901A;font-weight:bold');
@@ -425,7 +426,7 @@ function renderLevel(level){
   renderLevelCal(level);
   renderOverview();
 }
-function confirmDel(name){ return Promise.resolve(window.confirm(TXf('period.confirmDel','Delete "')+ (name||'') +'"?')); }
+function confirmDel(name){ return FXD.confirmar(TXf('period.confirmDel','Delete "')+ (name||'') +'"?',{perigo:true,ok:FXD._tl('fxd.delete','Delete','Apagar')}); }
 
 /* ═══ RENDER — visão geral (timeline + tabela) ═══ */
 function allItems(){
@@ -992,7 +993,7 @@ function exportMonthlyPDF(){
   var P=_hexOkJs(PZ.accent)?PZ.accent:'#0A2A6B';
   var cn=PZ.clubName||'FluxGK';
   var months=spanMonths();
-  if(!months.length){ try{alert(TXf('period.calNothing','Add games, target dates or periods first.'));}catch(e){} return; }
+  if(!months.length){ try{FXD.aviso(TXf('period.calNothing','Add games, target dates or periods first.'),'erro');}catch(e){} return; }
   var pages=months.map(function(ym){
     var title=new Date(ym[0],ym[1],1).toLocaleDateString(TXf('data.pdf.locale','en-GB'),{month:'long',year:'numeric'});
     return '<div class="mpage"><div class="mh"><span class="mh-t" style="color:'+P+'">'+esc(title)+'</span><span class="mh-s">FluxGK · '+esc(cn)+'</span></div>'+calLegend(true)+monthGridHTML(ym[0],ym[1],true)+'</div>';
@@ -1064,11 +1065,11 @@ if($('rngToggle')) $('rngToggle').addEventListener('click', function(){
 });
 if($('rngGo')) $('rngGo').addEventListener('click', function(){
   var i=$('rngIni').value, f=$('rngFim').value;
-  if(!i||!f){ try{alert(TXf('period.rngPick','Choose the start and end dates.'));}catch(e){} return; }
+  if(!i||!f){ try{FXD.aviso(TXf('period.rngPick','Choose the start and end dates.'),'erro');}catch(e){} return; }
   if(f<i){ var t=i; i=f; f=t; }
   var cal=!$('rngCal')||$('rngCal').checked;
   var cont=!$('rngCont')||$('rngCont').checked;
-  if(!cal&&!cont){ try{alert(TXf('period.rngPickWhat','Choose at least the calendar or the content list.'));}catch(e){} return; }
+  if(!cal&&!cont){ try{FXD.aviso(TXf('period.rngPickWhat','Choose at least the calendar or the content list.'),'erro');}catch(e){} return; }
   exportRangePDF(i,f,{cal:cal,cont:cont});
 });
 

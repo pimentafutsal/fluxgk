@@ -298,6 +298,7 @@ html,body{height:100%;background:#0a0a0a;font-family:'Space Grotesk',sans-serif;
 }
 </style>
 <script src="fluxgk-i18n.js?v=18ad84e6"></script>
+<script src="fluxgk-dialogo.js?v=70abe648"></script>   <!-- janelas no visual do sistema (12/12/2026) -->
 <script src="fluxgk-tema.js?v=32e86914"></script>  <!-- base comum: tema e tons da cor do clube -->
 </head>
 <body>
@@ -1073,7 +1074,7 @@ async function addSeason(){
   var c=club();
   if(!c){showToast(TX('hub.msg.clubFirst'));return;}
   var y=new Date().getFullYear();
-  var label=prompt(TX('hub.seasonLabel'),y+'/'+String(y+1).slice(2));
+  var label=(await FXD.perguntar(TX('hub.seasonLabel'),y+'/'+String(y+1).slice(2),{}));
   if(!label)return;
   var sid=slug(label);
   var r=await raceTimeout(U('clubs/'+APP.active.clubId+'/seasons/'+sid).set({label:label,createdAt:Date.now()}),4000);
@@ -1086,7 +1087,7 @@ async function addSeason(){
 async function renameSeason(sid){
   var c=club();if(!c||!c.seasons||!c.seasons[sid])return;
   var cur=c.seasons[sid].label||sid;
-  var nl=prompt(TX('hub.seasonLabel'),cur);
+  var nl=(await FXD.perguntar(TX('hub.seasonLabel'),cur,{}));
   if(!nl||nl===cur)return;
   var r=await raceTimeout(U('clubs/'+APP.active.clubId+'/seasons/'+sid+'/label').set(nl),4000);
   if(r==='error'){showToast(saveMsg(r));return;}
@@ -1107,7 +1108,7 @@ async function deleteSeason(sid){
   var msg=hasData
     ? TX('hub.msg.deleteSeason')+lb+TX('hub.msg.delSeasonData')
     : TX('hub.msg.deleteSeason')+lb+TX('hub.msg.delSeasonEmpty');
-  if(!confirm(msg))return;
+  if(!(await FXD.confirmar(msg,{})))return;
   await U('clubs/'+cid+'/seasons/'+sid).remove();
   await _rtdb.ref('users/'+APP.uid+'/data/'+cid+'/'+sid).remove();
   delete c.seasons[sid];
@@ -1203,7 +1204,7 @@ async function saveClub(){
 async function deleteClub(){
   var id=APP.editingClub;if(!id)return;
   var c=APP.clubs[id],nm=(c.meta&&c.meta.name)||id;
-  if(!confirm(TX('hub.msg.deleteClub')+nm+TX('hub.msg.delClubWarn')))return;
+  if(!(await FXD.confirmar(TX('hub.msg.deleteClub')+nm+TX('hub.msg.delClubWarn'),{perigo:true,ok:FXD._tl('fxd.delete','Delete','Apagar')})))return;
   await U('clubs/'+id).remove();
   await U('data/'+id).remove();
   delete APP.clubs[id];

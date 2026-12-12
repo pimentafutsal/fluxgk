@@ -2,15 +2,16 @@
 <html lang="pt-BR" data-theme="light" data-fx-grupo="gk" data-fx-escuro data-fx-esqueleto>
 <head>
 <meta charset="utf-8">
-<script src="fluxgk-audit.js?v=2026-12-08.2"></script>  <!-- historico de alteracoes + logs (so observa) -->
+<script src="fluxgk-audit.js?v=3d74777f"></script>  <!-- historico de alteracoes + logs (so observa) -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GK Profile · FluxGK</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="fluxgk-tema.css?v=2026-12-08.2">   <!-- base comum (07/12/2026) -->
-<script src="fluxgk-tema.js?v=2026-12-08.2"></script>
-<script src="fluxgk-icones.js?v=2026-12-08.2"></script>
+<link rel="stylesheet" href="fluxgk-tema.css?v=5731cac0">   <!-- base comum (07/12/2026) -->
+<script src="fluxgk-tema.js?v=32e86914"></script>
+<script src="fluxgk-icones.js?v=334cb7aa"></script>
+<script src="fluxgk-dialogo.js?v=70abe648"></script>   <!-- janelas no visual do sistema (12/12/2026) -->
 <style>
 /* =============================================================
    Tokens do FluxGK. Os mesmos nomes dos outros módulos, para que
@@ -5074,8 +5075,8 @@ Object.assign(T, {
     if (mx) mx.onchange = syncScale;
     const sv = $('#pmSave'); if (sv) sv.onclick = saveModel;
     const rs = $('#pmRestore');
-    if (rs) rs.onclick = () => {
-      if (!confirm(t('pmConfirmRestore'))) return;
+    if (rs) rs.onclick = async () => {
+      if (!(await FXD.confirmar(t('pmConfirmRestore'),{ok:FXD._tl('fxd.restore','Restore','Restaurar')}))) return;
       App.modelDraft = ModelKit.normalize(ModelKit.factory());
       render();
     };
@@ -5785,14 +5786,14 @@ Object.assign(T, {
       render(); return;
     }
     if (b.dataset.mdelaxis) {
-      if (!confirm(t('pmConfirmDelAxis'))) return;
+      if (!(await FXD.confirmar(t('pmConfirmDelAxis'),{perigo:true,ok:FXD._tl('fxd.remove','Remove','Remover')}))) return;
       const m = modelDraft();
       m.axes.splice(+b.dataset.mdelaxis, 1);
       if (!m.axes.length) m.axes.push(novoEixo(m));
       render(); return;
     }
     if (b.dataset.mdelitem) {
-      if (!confirm(t('pmConfirmDelItem'))) return;
+      if (!(await FXD.confirmar(t('pmConfirmDelItem'),{perigo:true,ok:FXD._tl('fxd.remove','Remove','Remover')}))) return;
       const m = modelDraft();
       const [ai, ii] = b.dataset.mdelitem.split('.').map(Number);
       m.axes[ai].items.splice(ii, 1);
@@ -5897,7 +5898,7 @@ Object.assign(T, {
       render(); return;
     }
     if (b.dataset.rmsnap) {
-      if (!confirm(t('confirmDelete'))) return;
+      if (!(await FXD.confirmar(t('confirmDelete'),{perigo:true,ok:FXD._tl('fxd.delete','Delete','Apagar')}))) return;
       await App.db.deleteAssessment(b.dataset.rmsnap);
       App.curAssess = App.curAssess.filter(s => s.id !== b.dataset.rmsnap);
       App.allAssess = App.allAssess.filter(s => s.id !== b.dataset.rmsnap);

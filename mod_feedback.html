@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="fluxgk-i18n.js?v=18ad84e6"></script>
+<script src="fluxgk-dialogo.js?v=70abe648"></script>   <!-- janelas no visual do sistema (12/12/2026) -->
 <script src="fluxgk-icones.js?v=334cb7aa"></script>  <!-- icones de linha e pontos de estado (visual) -->
 <link rel="stylesheet" href="fluxgk-tema.css?v=5731cac0">   <!-- base comum (07/12/2026) -->
 <script src="fluxgk-tema.js?v=32e86914"></script>
@@ -416,7 +417,7 @@ async function publicar(s){
   atualizarPadroes(pub.logs.concat(logsAntes));
 }
 async function descartar(s){
-  if (!confirm(t('descartadoQ'))) return;
+  if (!(await FXD.confirmar(t('descartadoQ'),{perigo:true,ok:FXD._tl('fxd.discard','Discard','Descartar')}))) return;
   const logsAntes = arr((s.publicacao || {}).logs);
   const upd = {}; updDesfazer(s, upd); upd[P('sessoes/' + s.id)] = null;
   await ref('/').update(upd);
@@ -844,14 +845,14 @@ document.addEventListener('click', async (e) => {
     else if (a === 'temaMover' || a === 'temaRenomear' || a === 'temaRemover' || a === 'temaArquivar' || a === 'temaAtivar' || a === 'temaSoltar'){
       const pad = FB.padroes[b.dataset.pid]; const tm = pad && arr(pad.temas).find(x => x.id === b.dataset.tid); if (!tm) return;
       if (a === 'temaMover'){ tm.tipo = tm.tipo === 'melhorar' ? 'evolucao' : 'melhorar'; tm.travado = true; if (tm.tipo === 'evolucao' && !tm.virouEm) tm.virouEm = hoje(); if (tm.tipo !== 'evolucao') tm.virouEm = ''; }
-      if (a === 'temaRenomear'){ const n = prompt(t('renomearQ'), tm.tema); if (!n || !n.trim()) return; tm.tema = n.trim().slice(0, 80); tm.travado = true; }
+      if (a === 'temaRenomear'){ const n = (await FXD.perguntar(t('renomearQ'), tm.tema,{ok:FXD._tl('fxd.rename','Rename','Renomear')})); if (!n || !n.trim()) return; tm.tema = n.trim().slice(0, 80); tm.travado = true; }
       if (a === 'temaArquivar'){ tm.arquivado = true; tm.arquivadoEm = hoje(); delete tm.fixo; }
       if (a === 'temaAtivar'){ delete tm.arquivado; delete tm.arquivadoEm; tm.fixo = true; }
       if (a === 'temaSoltar'){ delete tm.fixo; }
-      if (a === 'temaRemover'){ if (!confirm(t('removerQ'))) return; pad.ignorados = arr(pad.ignorados).concat([tm.tema]); pad.temas = arr(pad.temas).filter(x => x.id !== tm.id); }
+      if (a === 'temaRemover'){ if (!(await FXD.confirmar(t('removerQ'),{perigo:true,ok:FXD._tl('fxd.remove','Remove','Remover')}))) return; pad.ignorados = arr(pad.ignorados).concat([tm.tema]); pad.temas = arr(pad.temas).filter(x => x.id !== tm.id); }
       await salvaPadrao(b.dataset.pid); renderGoleiros();
     }
-    else if (a === 'rmPend'){ const id = b.dataset.pid; if (!confirm('✕ ' + FB.pend[id].texto + '?')) return; delete FB.pend[id]; await ref(P('pendencias/' + id)).remove(); renderCont(); }
+    else if (a === 'rmPend'){ const id = b.dataset.pid; if (!(await FXD.confirmar('✕ ' + FB.pend[id].texto + '?',{perigo:true,ok:FXD._tl('fxd.remove','Remove','Remover')}))) return; delete FB.pend[id]; await ref(P('pendencias/' + id)).remove(); renderCont(); }
     else if (a === 'print'){ window.print(); }
     else if (a === 'ia'){
       b.disabled = true; b.textContent = '…';

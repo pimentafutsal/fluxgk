@@ -416,6 +416,7 @@ html[data-fx-tema="escuro"] svg [fill="#0a0a0a"],html[data-fx-tema="escuro"] svg
 html[data-fx-tema="escuro"] svg [stroke="#e5e5e5"],html[data-fx-tema="escuro"] svg [stroke="#d4d4d4"],html[data-fx-tema="escuro"] svg [stroke="#E5E5E5"]{stroke:var(--fx-line-2,#2e3440)}
 </style>
 <script src="fluxgk-i18n.js?v=18ad84e6"></script>
+<script src="fluxgk-dialogo.js?v=70abe648"></script>   <!-- janelas no visual do sistema (12/12/2026) -->
 <script src="fluxgk-coleta.js?v=42966a90"></script>   <!-- rascunho da coleta (12/12/2026) -->
 </head>
 <body>
@@ -846,9 +847,9 @@ function _juntaMin(a, b){
 async function unificarGoleiro(antigo, novo, botao){
   const msg = TX('unif.confirm', 'Unificar "{a}" em "{n}"?\n\nTodos os jogos das Estatísticas e dos Minutos registrados com "{a}" passam a "{n}", e "{a}" sai das listas.')
     .split('{a}').join(antigo).split('{n}').join(novo);
-  if (!confirm(msg)) return;
+  if (!(await FXD.confirmar(msg,{}))) return;
   const base = window._HUB && _HUB.dataPath;
-  if (!base || !window.fbGet){ alert(TX('unif.noCtx', 'Sem conexão com o banco — tente de novo em instantes.')); return; }
+  if (!base || !window.fbGet){ FXD.aviso(TX('unif.noCtx', 'Sem conexão com o banco — tente de novo em instantes.'),'erro'); return; }
   if (botao){ botao.disabled = true; botao.textContent = '…'; }
   const P = { sg: base + '/stats/games', sk: base + '/stats/gks', mg: base + '/minutes/games', mk: base + '/minutes/gks' };
   const grava = [];
@@ -879,11 +880,11 @@ async function unificarGoleiro(antigo, novo, botao){
       grava.push(fbSet(caminho, lista));
     }
     await Promise.all(grava);
-    alert(TX('unif.done', '"{a}" unificado em "{n}": {s} jogo(s) nas Estatísticas e {m} nos Minutos atualizados.')
-      .split('{a}').join(antigo).split('{n}').join(novo).split('{s}').join(nS).split('{m}').join(nM));
+    FXD.aviso(TX('unif.done', '"{a}" unificado em "{n}": {s} jogo(s) nas Estatísticas e {m} nos Minutos atualizados.')
+      .split('{a}').join(antigo).split('{n}').join(novo).split('{s}').join(nS).split('{m}').join(nM),'ok');
   } catch (e) {
     console.error('[FluxGK] unificar', e);
-    alert(TX('unif.fail', 'Não foi possível unificar agora: ') + (e && e.message || e));
+    FXD.aviso(TX('unif.fail', 'Não foi possível unificar agora: ') + (e && e.message || e),'erro');
     if (botao){ botao.disabled = false; botao.textContent = TX('unif.do', 'Unificar'); }
   }
 }
@@ -1239,8 +1240,8 @@ function collectGameData(){
 
 function saveGame(){
   const g=collectGameData();
-  if(!g.date){alert(TX('min.msg.enterDate'));return;}
-  if(!g.opp){alert(TX('min.msg.pickOpponent'));return;}
+  if(!g.date){FXD.aviso(TX('min.msg.enterDate'),'erro',{campo:'g-date'});return;}
+  if(!g.opp){FXD.aviso(TX('min.msg.pickOpponent'),'erro',{campo:'g-opp'});return;}
   autoListas(g);
   // If editing, use the original id
   if(ST.editingGameId){g.id=ST.editingGameId;}
@@ -1254,14 +1255,14 @@ function saveGame(){
     const banner=document.getElementById('edit-banner');
     if(banner)banner.style.display='none';
     if(window.RASC) RASC.limpar();
-    if(semRede) alert(RASC._tl('rasc.offlineSaved','No connection. The game is stored on this device and will be sent automatically when the connection returns (keep using the app normally).','Sem conexão. O jogo ficou guardado neste aparelho e será enviado sozinho quando a internet voltar (pode continuar usando normalmente).'));
-    else alert(wasEditing?TX('min.msg.gameUpdated'):TX('min.msg.gameSaved'));
+    if(semRede) FXD.aviso(RASC._tl('rasc.offlineSaved','No connection. The game is stored on this device and will be sent automatically when the connection returns (keep using the app normally).','Sem conexão. O jogo ficou guardado neste aparelho e será enviado sozinho quando a internet voltar (pode continuar usando normalmente).'),'info');
+    else FXD.aviso(wasEditing?TX('min.msg.gameUpdated'):TX('min.msg.gameSaved'),'ok');
     resetGameForm();
   };
   const envio=window.RASC ? RASC.enviar(g) : window.fbSet(_MPATH.games+'/'+g.id,g);
   const t5=setTimeout(()=>{ if(window.RASC) conclui(true); },5000);
   envio.then(()=>{ clearTimeout(t5); conclui(false); })
-    .catch(e=>{ clearTimeout(t5); if(!feito) alert(TX('min.errorSaving')+e.message); });
+    .catch(e=>{ clearTimeout(t5); if(!feito) FXD.aviso(TX('min.errorSaving')+e.message,'erro'); });
 }
 
 function resetGameForm(){
@@ -1365,7 +1366,7 @@ function renderHistory(){
 
 function editGame(id){
   const g=ST.games.find(x=>String(x.id)===String(id));
-  if(!g){alert(TX('min.msg.gameNotFound'));return;}
+  if(!g){FXD.aviso(TX('min.msg.gameNotFound'),'erro');return;}
   ST.editingGameId=id;
   _minPreenche(g);
 }
@@ -1592,8 +1593,8 @@ function renderCharts(prefix,games,allGks){
   }
 }
 
-function deleteGame(id){
-  if(!confirm(TX('min.msg.deleteGame')))return;
+async function deleteGame(id){
+  if(!(await FXD.confirmar(TX('min.msg.deleteGame'),{perigo:true,ok:FXD._tl('fxd.delete','Delete','Apagar')})))return;
   window.fbRemove(_MPATH.games+'/'+id).catch(e=>console.error(e));
 }
 
@@ -1660,7 +1661,7 @@ function exportReport(){
     if(opp&&g.opp!==opp)return false;
     return true;
   });
-  if(games.length===0){alert(TX('min.msg.noData'));return;}
+  if(games.length===0){FXD.aviso(TX('min.msg.noData'),'erro');return;}
   const gks=gkFilter?[gkFilter]:gksComHistorico();
   buildMinutesPDF(games,gks,{scope:'report',showCharts:true});
 }
@@ -1668,7 +1669,7 @@ function exportReport(){
 // Exporta o PDF de um unico jogo, direto do historico (sem passar pelos filtros do relatorio)
 function exportGameReport(id){
   const g=ST.games.find(x=>String(x.id)===String(id));
-  if(!g){alert(TX('min.msg.gameNotFound'));return;}
+  if(!g){FXD.aviso(TX('min.msg.gameNotFound'),'erro');return;}
   buildMinutesPDF([g],gksComHistorico(),{scope:'game',showCharts:false});
 }
 

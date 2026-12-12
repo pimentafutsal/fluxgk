@@ -265,6 +265,7 @@ html[data-fx-tema="escuro"] svg [fill="#0a0a0a"],html[data-fx-tema="escuro"] svg
 html[data-fx-tema="escuro"] svg [stroke="#e5e5e5"],html[data-fx-tema="escuro"] svg [stroke="#d4d4d4"],html[data-fx-tema="escuro"] svg [stroke="#E5E5E5"]{stroke:var(--fx-line-2,#2e3440)}
 </style>
 <script src="fluxgk-i18n.js?v=18ad84e6"></script>
+<script src="fluxgk-dialogo.js?v=70abe648"></script>   <!-- janelas no visual do sistema (12/12/2026) -->
 </head>
 <body>
 <!-- NAV -->
@@ -1067,20 +1068,20 @@ function _libBotao(ex,i){
   if(l && _libIgual(ex,l)) return '<span class="bdg b-ok" style="align-self:center" title="'+TX('plan.inLibT','Saved in the exercise library')+'">✓ '+TX('plan.inLib','In library')+'</span>';
   return '<button class="btn btn-o btn-sm" onclick="saveExToLib('+i+')">'+(l?TX('plan.updLib','Update in library'):TX('plan.toLib','Save to library'))+'</button>';
 }
-function saveExToLib(i,doFormulario){
+async function saveExToLib(i,doFormulario){
   const ex=exercises[i]; if(!ex) return;
   const l=_libDoEx(ex);
   let id;
   if(l){
     if(_libIgual(ex,l)){ renderExercises(); toast(TX('plan.msg.alreadyLib','This exercise is already in the library')); return; }
-    if(!confirm(TX('plan.updLibQ','Update "{n}" in the exercise library with the changes made in this session?').replace('{n}',l.name||ex.name))){
-      if(!confirm(TX('plan.newLibQ','Save it as a new exercise in the library instead?'))){ renderExercises(); return; }
+    if(!(await FXD.confirmar(TX('plan.updLibQ','Update "{n}" in the exercise library with the changes made in this session?').replace('{n}',l.name||ex.name),{ok:FXD._tl('fxd.update','Update','Atualizar'),cancelar:FXD._tl('fxd.no','No','Não')}))){
+      if(!(await FXD.confirmar(TX('plan.newLibQ','Save it as a new exercise in the library instead?'),{ok:FXD._tl('fxd.saveNew','Save as new','Salvar como novo'),cancelar:FXD._tl('fxd.dontSave','Don\'t save','Não salvar')}))){ renderExercises(); return; }
       id=Date.now();
     } else id=l.id;
   } else {
     const nome=String(ex.name||'').trim().toLowerCase();
     const mesmo=nome&&(savedExercises||[]).find(function(x){ return x&&String(x.name||'').trim().toLowerCase()===nome; });
-    if(mesmo&&!confirm(TX('plan.dupLibQ','The library already has an exercise named "{n}". Save another one with the same name?').replace('{n}',mesmo.name))){ renderExercises(); return; }
+    if(mesmo&&!(await FXD.confirmar(TX('plan.dupLibQ','The library already has an exercise named "{n}". Save another one with the same name?').replace('{n}',mesmo.name),{ok:FXD._tl('fxd.saveAnother','Save another','Salvar outro')}))){ renderExercises(); return; }
     id=Date.now();
   }
   const lib={id:id};
@@ -1104,9 +1105,9 @@ function addLibToSession(i){
   toast('"'+copy.name+TX('plan.addedToSession'));
   if(_currentPage==='session') renderExercises();
 }
-function rmLibEx(i){
+async function rmLibEx(i){
   const ex=savedExercises[i]; if(!ex) return;
-  if(!confirm(TX('common.delete')+' "'+ex.name+'"?')) return;
+  if(!(await FXD.confirmar(TX('common.delete')+' "'+ex.name+'"?',{perigo:true,ok:FXD._tl('fxd.delete','Delete','Apagar')}))) return;
   _marcarApagado(ex.id);
   savedExercises.splice(i,1);
   _libLocalSave();
@@ -1582,7 +1583,7 @@ async function restaurarDoNavegador(){
   const arr = _sessoesNoNavegador();
   if(!arr.length) return;
   if(!_cloudReady()){ toast(TX('plan.libScanOffline','Sem conexão com o banco agora.')); return; }
-  if(!confirm(TX('plan.libLocalConfirm','Restaurar {n} sessões deste navegador para a temporada aberta?').replace('{n}', arr.length))) return;
+  if(!(await FXD.confirmar(TX('plan.libLocalConfirm','Restaurar {n} sessões deste navegador para a temporada aberta?').replace('{n}', arr.length),{ok:FXD._tl('fxd.restore','Restore','Restaurar')}))) return;
   const out = document.getElementById('libScanOut');
   try{
     for(const sx of arr){ await fbDatabase.ref(_PATH.sessions + '/' + sx.id).set(sx); }
@@ -1644,7 +1645,7 @@ async function buscarOutrasTemporadas(){
 }
 async function importarDeOutraTemporada(i){
   const a = (window._libScanAchados||[])[i]; if(!a) return;
-  if(!confirm(TX('plan.libScanConfirm','Copiar {n} sessões para a temporada aberta?').replace('{n}', a.n))) return;
+  if(!(await FXD.confirmar(TX('plan.libScanConfirm','Copiar {n} sessões para a temporada aberta?').replace('{n}', a.n),{ok:FXD._tl('fxd.copy','Copy','Copiar')}))) return;
   const out = document.getElementById('libScanOut');
   try{
     for(const s of a.lista){
@@ -1821,8 +1822,8 @@ function toggleSelect(id,checked){
   document.getElementById('exportSelBtn').textContent=TX('plan.exportSelectedN')+` (${selectedSessions.size})`;
 }
 
-function deleteSession(id){
-  if(!confirm(TX('plan.msg.deleteSession'))) return;
+async function deleteSession(id){
+  if(!(await FXD.confirmar(TX('plan.msg.deleteSession'),{perigo:true,ok:FXD._tl('fxd.delete','Delete','Apagar')}))) return;
   _marcarApagado(id);
   savedSessions=savedSessions.filter(s=>s.id!=id);
   _espelhoRemover(id);

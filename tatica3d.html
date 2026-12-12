@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FluxGK · Tactics 3D</title>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
-<script src="fluxgk-i18n.js"></script>
+<script src="fluxgk-i18n.js?v=18ad84e6"></script>
+<script src="fluxgk-dialogo.js?v=70abe648"></script>   <!-- janelas no visual do sistema (12/12/2026) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -2174,9 +2175,9 @@ function doUndo(){
   if(a.type==='obj') removeObject(a.ref);
   if(a.type==='draw') removeDrawing(a.ref);
 }
-$('b-clear').onclick = ()=>{
+$('b-clear').onclick = async ()=>{
   if(!placeables.length && !drawings.length) return;
-  if(!confirm(TX('tat.msg.clearQ'))) return;
+  if(!(await FXD.confirmar(TX('tat.msg.clearQ'),{perigo:true,ok:FXD._tl('fxd.clear','Clear','Limpar')}))) return;
   [...placeables].forEach(removeObject);
   [...drawings].forEach(removeDrawing);
   undoStack.length = 0;
