@@ -129,6 +129,7 @@
   function _tentaBoot(){
     if(window._uiBooted||!_jogosChegaram||!_cfgChegou) return;
     window._uiBooted=true; bootUI();
+    try{ _stxgRascIniciar(); }catch(e){ console.warn('[FluxGK] rascunho:', e); }
   }
   function _kpiCarregando(){
     ['kpi-games','kpi-shots','kpi-saves','kpi-goals','kpi-savepct'].forEach(function(id){ var e=document.getElementById(id); if(e&&!window._uiBooted) e.textContent='…'; });
@@ -678,6 +679,7 @@ html[data-fx-tema="escuro"] svg [stroke="#1d4ed8"],html[data-fx-tema="escuro"] s
 html[data-fx-tema] textarea{padding:10px 12px}
 </style>
 <script src="fluxgk-i18n.js?v=18ad84e6"></script>
+<script src="fluxgk-coleta.js?v=42966a90"></script>   <!-- rascunho da coleta (12/12/2026) -->
 </head>
 <body>
 <div id="fb-loading" style="display:none;position:fixed;inset:0;background:#0d0d0d;z-index:9999;flex-direction:column;align-items:center;justify-content:center;gap:16px;">
@@ -1273,7 +1275,9 @@ function persist(){
 function persistGame(game){
   // Write single game (used after save/update)
   const g = {...game, shots: game.shots||[]};
-  window.fbSet(_SPATH.games+'/'+g.id, g).catch(e=>console.error('FB game write error:',e));
+  /* copia pendente no aparelho ate o servidor confirmar (sem conexao, reenvia na proxima abertura) */
+  if(window.RASC) RASC.enviar(g).catch(e=>console.error('FB game write error:',e));
+  else window.fbSet(_SPATH.games+'/'+g.id, g).catch(e=>console.error('FB game write error:',e));
 }
 function deleteGameFB(id){
   window.fbRemove(_SPATH.games+'/'+id).catch(e=>console.error('FB game delete error:',e));
@@ -2514,11 +2518,15 @@ function openGameInRecord(id){
   const g=ST.games.find(g=>g.id==id); if(!g) return;
   // Deep-copy game into CUR (offActions pode faltar em jogos antigos)
   CUR={...g, shots:g.shots.map(s=>({...s})), offActions:_asArr(g.offActions).map(a=>({...a}))};
+  editingGameId=id;
+  _stxgPreencheRegistro();
+}
+/* coloca CUR na tela de registro (usado ao editar um jogo e ao continuar um rascunho) */
+function _stxgPreencheRegistro(){
   if(CUR.gf===undefined) CUR.gf=null;
   if(CUR.ga===undefined) CUR.ga=null;
-  editingGameId=id;
-  lastShotGk=g.shots.length?g.shots[g.shots.length-1].gk||null:null;
-  { const ul=g.shots.length?g.shots[g.shots.length-1]:null; lastShotHalf=ul?((ul.half===1||ul.half===2)?ul.half:(xgHalfDoMinuto(ul.minute)||1)):1; }
+  lastShotGk=CUR.shots.length?CUR.shots[CUR.shots.length-1].gk||null:null;
+  { const ul=CUR.shots.length?CUR.shots[CUR.shots.length-1]:null; lastShotHalf=ul?((ul.half===1||ul.half===2)?ul.half:(xgHalfDoMinuto(ul.minute)||1)):1; }
   // Navigate to Record page
   showPage('record');
   // Pre-fill meta fields (after selects are populated by showPage)
@@ -2537,9 +2545,9 @@ function openGameInRecord(id){
   const gaEl=document.getElementById('rec-ga');       if(gaEl) gaEl.value=(CUR.ga==null?'':CUR.ga);
   const outEl=document.getElementById('rec-out');     if(outEl) outEl.value=CUR.outcome||'';
   try{ recPintaResultado(); }catch(e){}
-  // Show banner
+  // Banner de edicao so quando e um jogo ja salvo
   const banner=document.getElementById('rec-edit-banner');
-  if(banner) banner.style.display='flex';
+  if(banner) banner.style.display=editingGameId!==null?'flex':'none';
   // Go straight to shots tab
   recTab('shots');
   renderShotsList();
@@ -2547,6 +2555,70 @@ function openGameInRecord(id){
   updateOffNum(); // reflete a contagem de ações ofensivas no badge da sub-aba
   populateShotGkSelect(lastShotGk||'');
 }
+
+/* ═══ RASCUNHO DA COLETA (12/12/2026) ═══════════════════════════════
+   A coleta (CUR) so ia para o servidor no "Salvar jogo". Agora o
+   fluxgk-coleta.js copia CUR para o aparelho a cada 2 s; ao abrir com
+   coleta nao salva, oferece continuar. Ver fluxgk-coleta.js. */
+function _stxgNorm(g){
+  g=g||{};
+  return {date:g.date||'', opponent:g.opponent||'', competition:g.competition||'',
+    gf:(g.gf==null?null:g.gf), ga:(g.ga==null?null:g.ga), outcome:g.outcome||'',
+    homeAway:g.homeAway||'home', venue:g.venue||'', shotsLink:g.shotsLink||'', offLink:g.offLink||'',
+    shots:_asArr(g.shots).filter(Boolean), offActions:_asArr(g.offActions).filter(Boolean)};
+}
+function _stxgTemColeta(){
+  if(!CUR) return false;
+  if(editingGameId!==null){
+    const g=ST.games.find(x=>x.id==editingGameId);
+    return !g || !RASC.igual(_stxgNorm(CUR), _stxgNorm(g));
+  }
+  return !!(_asArr(CUR.shots).length || _asArr(CUR.offActions).length || (CUR.opponent||'').trim());
+}
+function _stxgRascIniciar(){
+  if(!window.RASC) return;
+  RASC.iniciar({
+    nome:'statsxg',
+    chave:()=> (window._SPATH&&_SPATH.games) ? 'fluxgk_rasc_stxg::'+_SPATH.games : null,
+    tem:_stxgTemColeta,
+    foto:()=>({edit:editingGameId, cur:CUR}),
+    norm:_stxgNorm,
+    salvos:()=>ST.games||[],
+    enviar:(g)=>window.fbSet(_SPATH.games+'/'+g.id, g),
+    igualAoSalvo:(f)=>{
+      const c=f&&f.cur; if(!c) return true;
+      const n=_stxgNorm(c);
+      if(f.edit!==null&&f.edit!==undefined){
+        const g=(ST.games||[]).find(x=>x.id==f.edit);
+        return !!g && RASC.igual(n, _stxgNorm(g));
+      }
+      if(!n.shots.length && !n.offActions.length && !n.opponent.trim()) return true;
+      return (ST.games||[]).some(g=>RASC.igual(n, _stxgNorm(g)));
+    },
+    resumo:(f)=>{
+      const c=(f&&f.cur)||{}, ns=_asArr(c.shots).length, no=_asArr(c.offActions).length;
+      const adv=(c.opponent||'').trim() || RASC._tl('rasc.noOpp','opponent not filled in','adversário não preenchido');
+      const dt=c.date ? c.date.split('-').reverse().join('/') : '';
+      const p=[adv]; if(dt) p.push(dt);
+      p.push(ns+' '+(ns===1?RASC._tl('rasc.shot','shot','finalização'):RASC._tl('rasc.shots','shots','finalizações')));
+      if(no) p.push(no+' '+(no===1?RASC._tl('rasc.off','attacking action','ação ofensiva'):RASC._tl('rasc.offs','attacking actions','ações ofensivas')));
+      if(f.edit!==null&&f.edit!==undefined) p.push(RASC._tl('rasc.editing','editing a saved game','editando jogo salvo'));
+      return p.join(' · ');
+    },
+    aplicar:(f)=>{
+      const c=f.cur||{};
+      CUR=Object.assign(newGame(), c, {shots:_asArr(c.shots).filter(Boolean).map(s=>({...s})), offActions:_asArr(c.offActions).filter(Boolean).map(a=>({...a}))});
+      editingGameId=(f.edit===undefined?null:f.edit);
+      if(editingGameId!==null && !(ST.games||[]).some(g=>g.id==editingGameId)) editingGameId=null;  /* jogo apagado: vira jogo novo */
+      _stxgPreencheRegistro();
+    }
+  });
+}
+/* salvar, descartar ou trocar de jogo: o rascunho sai na hora (nao espera o ciclo de 2 s) */
+['saveGame','cancelEditGame','navToRecord'].forEach(function(n){
+  var f=window[n]; if(typeof f!=='function') return;
+  window[n]=function(){ var r=f.apply(this,arguments); try{ if(window.RASC && !_stxgTemColeta()) RASC.limpar(); }catch(e){} return r; };
+});
 function saveEditGame(id){
   const g=ST.games.find(g=>g.id==id); if(!g) return;
   g.date=document.getElementById('eg-date-'+id).value;

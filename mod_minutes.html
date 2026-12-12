@@ -83,7 +83,7 @@
         console.log('[FluxGK] minutes: autenticado como',u.uid);
         db.ref(_MPATH.games).on('value',function(snap){
           var g=snap.val(); ST.games=g?Object.values(g):[];
-          if(!window._uiBooted){window._uiBooted=true;bootUI();} else{try{refreshAll();}catch(e){}}
+          if(!window._uiBooted){window._uiBooted=true;bootUI();try{_minRascIniciar();}catch(e){console.warn('[FluxGK] rascunho:',e);}} else{try{refreshAll();}catch(e){}}
         });
         db.ref(_MPATH.gks).on('value',function(snap){var v=snap.val();if(v)ST.gks=Array.isArray(v)?v.filter(Boolean):Object.values(v);try{autoGks();}catch(e){}try{refreshAll();}catch(e){}});
         /* goleiros: vem do Load Control */
@@ -416,6 +416,7 @@ html[data-fx-tema="escuro"] svg [fill="#0a0a0a"],html[data-fx-tema="escuro"] svg
 html[data-fx-tema="escuro"] svg [stroke="#e5e5e5"],html[data-fx-tema="escuro"] svg [stroke="#d4d4d4"],html[data-fx-tema="escuro"] svg [stroke="#E5E5E5"]{stroke:var(--fx-line-2,#2e3440)}
 </style>
 <script src="fluxgk-i18n.js?v=18ad84e6"></script>
+<script src="fluxgk-coleta.js?v=42966a90"></script>   <!-- rascunho da coleta (12/12/2026) -->
 </head>
 <body>
 
@@ -1220,16 +1221,24 @@ function saveGame(){
   autoListas(g);
   // If editing, use the original id
   if(ST.editingGameId){g.id=ST.editingGameId;}
-  window.fbSet(_MPATH.games+'/'+g.id,g)
-    .then(()=>{
-      const wasEditing=!!ST.editingGameId;
-      ST.editingGameId=null;
-      const banner=document.getElementById('edit-banner');
-      if(banner)banner.style.display='none';
-      alert(wasEditing?TX('min.msg.gameUpdated'):TX('min.msg.gameSaved'));
-      resetGameForm();
-    })
-    .catch(e=>{alert(TX('min.errorSaving')+e.message);});
+  /* o jogo fica guardado no aparelho ate o servidor confirmar; sem conexao,
+     em 5 s o formulario libera e o envio acontece quando a internet voltar */
+  let feito=false;
+  const conclui=(semRede)=>{
+    if(feito) return; feito=true;
+    const wasEditing=!!ST.editingGameId;
+    ST.editingGameId=null;
+    const banner=document.getElementById('edit-banner');
+    if(banner)banner.style.display='none';
+    if(window.RASC) RASC.limpar();
+    if(semRede) alert(RASC._tl('rasc.offlineSaved','No connection. The game is stored on this device and will be sent automatically when the connection returns (keep using the app normally).','Sem conexão. O jogo ficou guardado neste aparelho e será enviado sozinho quando a internet voltar (pode continuar usando normalmente).'));
+    else alert(wasEditing?TX('min.msg.gameUpdated'):TX('min.msg.gameSaved'));
+    resetGameForm();
+  };
+  const envio=window.RASC ? RASC.enviar(g) : window.fbSet(_MPATH.games+'/'+g.id,g);
+  const t5=setTimeout(()=>{ if(window.RASC) conclui(true); },5000);
+  envio.then(()=>{ clearTimeout(t5); conclui(false); })
+    .catch(e=>{ clearTimeout(t5); if(!feito) alert(TX('min.errorSaving')+e.message); });
 }
 
 function resetGameForm(){
@@ -1335,6 +1344,10 @@ function editGame(id){
   const g=ST.games.find(x=>String(x.id)===String(id));
   if(!g){alert(TX('min.msg.gameNotFound'));return;}
   ST.editingGameId=id;
+  _minPreenche(g);
+}
+/* coloca um jogo no formulario de coleta (editar jogo salvo ou continuar rascunho) */
+function _minPreenche(g){
   // Navigate to collect tab
   navTo('collect');
   // Fill game info fields
@@ -1392,12 +1405,74 @@ function editGame(id){
       const main=document.getElementById('page-collect');
       main.insertBefore(banner,main.firstChild);
     }
-    banner.style.display='flex';
+    banner.style.display=ST.editingGameId?'flex':'none';
   },50);
 }
 
+/* ═══ RASCUNHO DA COLETA (12/12/2026) ═══════════════════════════════
+   A minutagem so ia para o servidor no "Salvar jogo". Agora o
+   fluxgk-coleta.js copia o formulario para o aparelho a cada 2 s; ao abrir
+   com coleta nao salva, oferece continuar. Ver fluxgk-coleta.js. */
+/* forma comparavel: sem id/temporada, sem intervalos vazios e sem goleiro nao escalado e sem tempo */
+function _minNorm(g){
+  const o=Object.assign({},g||{}); delete o.id; delete o.season;
+  const gd={};
+  Object.keys(o.gkData||{}).forEach(n=>{
+    const d=Object.assign({},o.gkData[n]);
+    ['h1Ivs','h2Ivs','e1Ivs','e2Ivs'].forEach(k=>{ d[k]=(d[k]||[]).filter(iv=>iv&&((iv.entry||'').trim()||(iv.exit||'').trim())); });
+    const temIv=['h1Ivs','h2Ivs','e1Ivs','e2Ivs'].some(k=>d[k].length);
+    if(d.selected||temIv||(d.totalSecs||0)>0) gd[n]=d;
+  });
+  o.gkData=gd; return o;
+}
+function _minTemConteudo(g){
+  if((g.opp||'').trim()) return true;
+  return Object.values(g.gkData||{}).some(d=>['h1Ivs','h2Ivs','e1Ivs','e2Ivs'].some(k=>(d[k]||[]).some(iv=>(iv.entry||'').trim()||(iv.exit||'').trim())));
+}
+function _minTemColeta(){
+  if(!document.getElementById('g-date')) return false;
+  let g; try{ g=collectGameData(); }catch(e){ return false; }
+  if(ST.editingGameId){
+    const o=(ST.games||[]).find(x=>String(x.id)===String(ST.editingGameId));
+    return !o || !RASC.igual(_minNorm(g), _minNorm(o));
+  }
+  return _minTemConteudo(g);
+}
+function _minRascIniciar(){
+  if(!window.RASC) return;
+  RASC.iniciar({
+    nome:'minutes',
+    chave:()=> (window._MPATH&&_MPATH.games) ? 'fluxgk_rasc_min::'+_MPATH.games : null,
+    tem:_minTemColeta,
+    foto:()=>({edit:ST.editingGameId||null, jogo:collectGameData()}),
+    norm:_minNorm,
+    salvos:()=>ST.games||[],
+    enviar:(g)=>window.fbSet(_MPATH.games+'/'+g.id, g),
+    igualAoSalvo:(f)=>{
+      const j=f&&f.jogo; if(!j) return true;
+      if(f.edit){ const o=(ST.games||[]).find(x=>String(x.id)===String(f.edit)); return !!o && RASC.igual(_minNorm(j), _minNorm(o)); }
+      if(!_minTemConteudo(j)) return true;
+      return (ST.games||[]).some(o=>RASC.igual(_minNorm(j), _minNorm(o)));
+    },
+    resumo:(f)=>{
+      const j=(f&&f.jogo)||{}, p=[];
+      p.push((j.opp||'').trim() || RASC._tl('rasc.noOpp','opponent not filled in','adversário não preenchido'));
+      if(j.date) p.push(j.date.split('-').reverse().join('/'));
+      const esc=Object.values(j.gkData||{}).filter(d=>d&&d.selected).length;
+      if(esc) p.push(esc+' '+(esc===1?RASC._tl('rasc.gk','goalkeeper in the squad','goleiro escalado'):RASC._tl('rasc.gks','goalkeepers in the squad','goleiros escalados')));
+      if(f.edit) p.push(RASC._tl('rasc.editing','editing a saved game','editando jogo salvo'));
+      return p.join(' · ');
+    },
+    aplicar:(f)=>{
+      const j=f.jogo||{};
+      ST.editingGameId=(f.edit && (ST.games||[]).some(x=>String(x.id)===String(f.edit))) ? f.edit : null;
+      _minPreenche(j);
+    }
+  });
+}
 function cancelEdit(){
   ST.editingGameId=null;
+  try{ if(window.RASC) RASC.limpar(); }catch(e){}
   const banner=document.getElementById('edit-banner');
   if(banner)banner.style.display='none';
   resetGameForm();

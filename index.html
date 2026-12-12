@@ -280,6 +280,19 @@ html,body{height:100%;background:#0a0a0a;font-family:'Space Grotesk',sans-serif;
 #scr-module .mfs svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 #scr-module.escuro .mfrm{background:#07090c}
 @media(max-width:600px){.mtctx{display:none}#scr-module .mfs{margin-left:auto}}
+/* selo de conexao + coleta em andamento (12/12/2026) */
+.mconn{display:inline-flex;align-items:center;gap:7px;flex-shrink:1;min-width:0;font:600 12px var(--fx-font,system-ui,sans-serif);color:var(--mt,#f2f2ef)}
+.mconn i{width:8px;height:8px;border-radius:50%;flex-shrink:0;background:var(--fx-ok,#16a34a)}
+.mconn em{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mconn.on em{display:none}
+.mconn.rasc i{background:var(--fx-info,#64748b)}
+.mconn.off{padding:4px 10px 4px 8px;border-radius:999px;background:rgba(217,119,6,.16);color:var(--fx-warn,#d97706)}
+.mconn.off i{background:var(--fx-warn,#d97706);animation:mconnPulsa 1.6s ease-in-out infinite}
+@keyframes mconnPulsa{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.mconn.off i{animation:none}}
+@media(max-width:600px){.mconn.rasc em{display:none}}
+#scr-module .mbck{flex-shrink:0;white-space:nowrap}
+.mconn{flex-shrink:0}.mtctx{min-width:0;overflow:hidden;text-overflow:ellipsis}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
@@ -350,6 +363,7 @@ html,body{height:100%;background:#0a0a0a;font-family:'Space Grotesk',sans-serif;
     <span class="mtic" id="mtic" aria-hidden="true"></span>
     <span class="mtnm" id="mtnm"></span>
     <span class="mtctx" id="mtctx"></span>
+    <span class="mconn on" id="mconn" role="status" aria-live="polite"><i aria-hidden="true"></i><em></em></span>
     <button class="mfs" id="mfsBtn" onclick="toggleModuleFs()" title="Fullscreen" data-i18n-title="hub.fullscreen" aria-label="Fullscreen"></button>
   </div>
   <iframe class="mfrm" id="mfrm" src="about:blank" allowfullscreen allow="fullscreen; microphone" sandbox="allow-same-origin allow-scripts allow-forms allow-modals allow-popups allow-downloads"></iframe>
@@ -1258,6 +1272,7 @@ window.addEventListener('message',function(e){
   if(!e.data)return;
   if(e.data.type==='FLUXGK_STAT_UPDATE')loadStats();
   if(e.data.type==='FLUXGK_MODULE_READY')pushContext(e.source);
+  if(e.data.type==='FLUXGK_COLETA')_coletaMuda(!!e.data.ativa,+e.data.salvoEm||0);
   /* modulo pede para preencher a janela (tela cheia sem a API — evita a tela fantasma no macOS) */
   if(e.data.type==='FLUXGK_VIDEO_MAXIMIZE'){var fr=document.getElementById('mfrm');if(fr)fr.classList.toggle('vidmax',!!e.data.on);}
 });
@@ -1312,7 +1327,7 @@ function _orbFecha(){
   an.onfinish=function(){ ov.remove(); };
 }
 function openModule(key){
-  _modAberto=key;
+  _modAberto=key; _conn.coleta=false; _conn.salvoEm=0; _connPinta();
   if(!dataPath()){showToast(TX('hub.msg.clubSeasonFirst'));openSwitch();return;}
   var m=MODS.filter(function(x){return x.k===key;})[0];
   var mtEl=document.getElementById('mtnm');
@@ -1340,6 +1355,35 @@ function closeModule(){ if(_fsEl()){var exit=document.exitFullscreen||document.w
      confere de novo; se mudou, recarrega tudo (hub + módulo) já com a nova.
    Com um módulo aberto, avisa e recarrega ao voltar para o hub ou em 60 s. */
 var _verCarregada=null, _verNova=null, _verTimer=null;
+/* texto com chave do i18n e reserva PT/EN (as chaves entram no fluxgk-i18n.js na etapa de acessibilidade) */
+function _hubTl(k,en,pt){ var v=(window.FluxGKI18n?FluxGKI18n.t(k,'\u0000'):'\u0000'); if(v!=='\u0000') return v; return (window.FluxGKI18n&&FluxGKI18n.getLang()==='pt')?pt:en; }
+/* ── conexao com o servidor + coleta em andamento no modulo aberto (12/12/2026) ── */
+var _conn={on:true,coleta:false,salvoEm:0,tOff:null};
+function _connPinta(){
+  var el=document.getElementById('mconn'); if(!el) return;
+  var tx=el.querySelector('em'), st='on', msg='', dica='';
+  if(!_conn.on){ st='off'; msg=_hubTl('hub.conn.offShort','No connection','Sem conexão');
+    dica=_conn.coleta
+      ? _hubTl('hub.conn.offColeta','No connection. The collection is stored on this device and goes to the server when the connection returns.','Sem conexão. A coleta está guardada neste aparelho e vai para o servidor quando a internet voltar.')
+      : _hubTl('hub.conn.off','No connection. What you save is sent when the connection returns; avoid closing the app until then.','Sem conexão. O que você salvar é enviado quando a internet voltar; evite fechar o app até lá.'); }
+  else if(_conn.coleta){ st='rasc'; var d=_conn.salvoEm?new Date(_conn.salvoEm):null;
+    msg=_hubTl('hub.conn.rasc','Draft saved','Rascunho salvo')+(d?' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2):'');
+    dica=_hubTl('hub.conn.rascTip','Collection in progress: a copy is kept on this device until you save the game.','Coleta em andamento: uma cópia fica guardada neste aparelho até você salvar o jogo.'); }
+  else dica=_hubTl('hub.conn.on','Connected to the server','Conectado ao servidor');
+  el.className='mconn '+st; tx.textContent=msg; el.title=dica; el.setAttribute('aria-label',(msg?msg+'. ':'')+dica);
+}
+function _coletaMuda(ativa,salvoEm){
+  var antes=_conn.coleta; _conn.coleta=ativa; _conn.salvoEm=salvoEm; _connPinta();
+  /* coleta salva com versao nova esperando: agora pode atualizar (com aviso de 60 s) */
+  if(antes&&!ativa&&_verNova&&_verNova!==_verCarregada&&document.querySelector('#scr-module.active')) _verAviso(_verNova,false);
+}
+function _connVigia(){
+  try{ _rtdb.ref('.info/connected').on('value',function(s){
+    var on=s.val()===true; clearTimeout(_conn.tOff);
+    /* so mostra 'sem conexao' se durar mais de 3 s (na abertura o Firebase comeca desconectado) */
+    if(on){ _conn.on=true; _connPinta(); } else _conn.tOff=setTimeout(function(){ _conn.on=false; _connPinta(); },3000);
+  }); }catch(e){ console.warn('[FluxGK] vigia de conexao:',e); }
+}
 function _verBusca(){
   return fetch('versao.json?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.json():null;}).then(function(j){return j&&j.versao?String(j.versao):null;})
@@ -1353,16 +1397,20 @@ function _verRecarrega(v){
   sessionStorage.setItem(k,String(Date.now()));
   location.replace(location.pathname+'?v='+encodeURIComponent(v));
 }
-function _verAviso(v){
+function _verAviso(v,coleta){
   var el=document.getElementById('verAviso');
   if(!el){
     el=document.createElement('div'); el.id='verAviso';
     el.style.cssText='position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:99999;background:#0a0a0a;color:#fff;padding:10px 14px;border-radius:10px;font:600 13px system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center;max-width:92vw';
     el.innerHTML='<span>'+TX('hub.ver.nova','Nova versão do FluxGK. Atualizando em 60 s…')+'</span><button style="background:#E8901A;border:0;color:#111;font:700 12px system-ui;padding:6px 10px;border-radius:7px;cursor:pointer">'+TX('hub.ver.agora','Atualizar agora')+'</button>';
-    el.querySelector('button').onclick=function(){_verRecarrega(v);};
     document.body.appendChild(el);
   }
-  clearTimeout(_verTimer); _verTimer=setTimeout(function(){_verRecarrega(v);},60000);
+  el.querySelector('button').onclick=function(){_verRecarrega(v);};
+  /* com coleta em andamento: sem contagem; entra ao salvar a coleta ou voltar ao hub */
+  el.querySelector('span').textContent=coleta
+    ? _hubTl('hub.ver.coleta','New FluxGK version. It will load when you save the collection or go back to the hub.','Nova versão do FluxGK. Ela entra quando você salvar a coleta ou voltar ao hub.')
+    : TX('hub.ver.nova','Nova versão do FluxGK. Atualizando em 60 s…');
+  clearTimeout(_verTimer); if(!coleta) _verTimer=setTimeout(function(){_verRecarrega(v);},60000);
 }
 function _verConfere(retomou){
   _verBusca().then(function(v){
@@ -1372,6 +1420,7 @@ function _verConfere(retomou){
     _verNova=v;
     var noHub=!document.querySelector('#scr-module.active');
     /* voltou para o app agora (ninguém digitando) ou está no hub: recarrega já */
+    if(_conn.coleta&&!noHub){ _verAviso(v,true); return; }   /* coleta aberta: espera */
     if(retomou||noHub) _verRecarrega(v); else _verAviso(v);
   });
 }
@@ -1391,7 +1440,7 @@ async function boot(){
     ]);
     firebase.initializeApp(FBC);
     _auth=firebase.auth();
-    _rtdb=firebase.database();
+    _rtdb=firebase.database(); _connVigia();
     _auth.onAuthStateChanged(async function(u){
       if(u){
         APP.uid=u.uid;
