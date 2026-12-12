@@ -8,8 +8,8 @@
 <title>FluxGK · Training Planner</title>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="fluxgk-tema.css?v=8b67827b">   <!-- base comum (07/12/2026) -->
-<script src="fluxgk-tema.js?v=f5693f99"></script>
+<link rel="stylesheet" href="fluxgk-tema.css?v=3269166c">   <!-- base comum (07/12/2026) -->
+<script src="fluxgk-tema.js?v=87c9a2e8"></script>
 <script src="fluxgk-icones.js?v=334cb7aa"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -196,6 +196,10 @@ html[data-fx-tema] .ntabs{overflow-x:auto;scrollbar-width:none;align-self:stretc
 html[data-fx-tema] .ntab{height:52px;padding:0 13px;border-radius:0;background:transparent;border:0;border-bottom:2px solid transparent;color:var(--fx-text-2);font:500 13.5px var(--fx-font);letter-spacing:0;text-transform:none;white-space:nowrap}
 html[data-fx-tema] .ntab.active{background:transparent;color:var(--fx-text);border-bottom-color:var(--fx-grp);font-weight:600}
 html[data-fx-tema] .ntab:hover:not(.active){color:var(--fx-text)}
+/* cabeçalho padrão (12/12/2026): abas em blocos */
+html[data-fx-tema] .ntabs{display:flex;gap:4px;padding:4px;border:1px solid var(--fx-line);border-radius:12px;background:var(--fx-bg);margin:6px 0}
+html[data-fx-tema] .ntabs .ntab{height:38px!important;border-radius:9px!important;border-bottom:0!important;font:600 14px var(--fx-font)!important;padding:0 13px!important}
+html[data-fx-tema] .ntabs .ntab.active{background:var(--fx-surface-2)!important;color:var(--fx-text)!important;box-shadow:inset 0 0 0 1px var(--fx-line)}
 html[data-fx-tema] #syncDot{background:var(--fx-line-2)}
 html[data-fx-tema] #ctxStrip{background:var(--fx-bg)!important;border-bottom:1px solid var(--fx-line)!important;color:var(--fx-text-2)!important}
 
@@ -264,7 +268,7 @@ html[data-fx-tema="escuro"] svg [fill="#ffffff"],html[data-fx-tema="escuro"] svg
 html[data-fx-tema="escuro"] svg [fill="#0a0a0a"],html[data-fx-tema="escuro"] svg [fill="#0A0A0A"],html[data-fx-tema="escuro"] svg [fill="#111"]{fill:var(--fx-text)}
 html[data-fx-tema="escuro"] svg [stroke="#e5e5e5"],html[data-fx-tema="escuro"] svg [stroke="#d4d4d4"],html[data-fx-tema="escuro"] svg [stroke="#E5E5E5"]{stroke:var(--fx-line-2,#2e3440)}
 </style>
-<script src="fluxgk-i18n.js?v=b378ce1b"></script>
+<script src="fluxgk-i18n.js?v=e3a13ab0"></script>
 <script src="fluxgk-dialogo.js?v=9e2668f3"></script>   <!-- janelas no visual do sistema (12/12/2026) -->
 </head>
 <body>
@@ -428,7 +432,7 @@ const PAGES = {
       <div class="row">
         <span class="bdg b-dk">${TX("plan.planning")}</span>
         <button class="btn btn-o" onclick="exportCurrentSession()" style="background:transparent;border-color:var(--fx-line-2,rgba(250,250,247,.3));color:var(--fx-text,#FAFAF7)" data-i18n="plan.exportSession">↗ Export Session</button>
-        <button class="btn btn-p" style="background:var(--fx-club,#FAFAF7);color:var(--fx-on-club,#0A0A0A)" onclick="saveCurrentSession()">${TX("plan.saveToLib")}</button>
+        <button class="btn btn-o" onclick="saveCurrentSession()">${TX("plan.saveToLib")}</button>
       </div>
     </div>
     <div class="sh-meta">

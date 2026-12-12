@@ -234,6 +234,71 @@
     });
   })();
 
+
+  /* ═══ COR DO GOLEIRO (12/12/2026) ═══════════════════════════════
+     A cor fica no cadastro do goleiro (load/players/{id}/cor). Quem
+     ainda nao tem cor recebe uma da paleta que nenhum outro usa, pela
+     ordem alfabetica dos nomes (o Load Control grava essa cor na
+     primeira abertura, para ela nao mudar depois). */
+  var PAL_GK = ['#1D9E75', '#7F77DD', '#D85A30', '#378ADD', '#D4537E', '#BA7517', '#0E7490', '#888780'];
+  function _lowN(s) { return String(s == null ? '' : s).trim().replace(/\s+/g, ' ').toLowerCase(); }
+  function _corOk(c) { return typeof c === 'string' && /^#[0-9a-fA-F]{6}$/.test(c); }
+  function corGoleiro(nome, lista) {
+    var n = _lowN(nome);
+    lista = (lista || []).filter(function (p) { return p && p.name; });
+    var p = lista.filter(function (x) { return _lowN(x.name) === n; })[0];
+    if (p && _corOk(p.cor)) return p.cor;
+    var usadas = lista.filter(function (x) { return _corOk(x.cor); }).map(function (x) { return x.cor.toLowerCase(); });
+    var livres = PAL_GK.filter(function (c) { return usadas.indexOf(c.toLowerCase()) < 0; });
+    if (!livres.length) livres = PAL_GK;
+    var sem = lista.filter(function (x) { return !_corOk(x.cor); }).map(function (x) { return _lowN(x.name); }).sort();
+    var i = sem.indexOf(n);
+    if (i < 0) { var h = 0; for (var k = 0; k < n.length; k++) h = (h * 31 + n.charCodeAt(k)) % 9973; i = h; }
+    return livres[i % livres.length];
+  }
+  function _escH(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function gkTag(nome, lista, rotulo, classe) {
+    return '<span class="fx-gktag' + (classe ? ' ' + classe : '') + '" style="--gkc:' + corGoleiro(nome, lista) + '"><i aria-hidden="true"></i>' + _escH(rotulo == null ? nome : rotulo) + '</span>';
+  }
+  /* ═══ FILTROS RESUMIDOS (12/12/2026) ════════════════════════════
+     Os seletores somem atras de uma linha com o que esta filtrado
+     ("Temporada 26/27 · Ali") e um botao "Filtros (n)". */
+  function _fxT(k, en, pt) {
+    var I = window.FluxGKI18n, v = I ? I.t(k, '\u0000') : '\u0000';
+    if (v !== '\u0000') return v;
+    var lg = (I && I.getLang) ? I.getLang() : String(document.documentElement.lang || '').slice(0, 2);
+    return lg === 'pt' ? pt : en;
+  }
+  function filtrosCompactos(painel) {
+    if (!painel || painel.getAttribute('data-fx-fl')) return null;
+    painel.setAttribute('data-fx-fl', '1');
+    var sels = Array.prototype.slice.call(painel.querySelectorAll('select'));
+    var linha = document.createElement('div'); linha.className = 'fx-fl';
+    painel.parentNode.insertBefore(linha, painel);
+    painel.parentNode.style.flexWrap = 'wrap';
+    painel.classList.add('fx-fl-painel');
+    function pinta() {
+      var ativos = 0, partes = [];
+      sels.forEach(function (s, i) {
+        var o = s.options[s.selectedIndex], t = o ? o.textContent.trim() : '';
+        if (s.value) { ativos++; partes.push('<b>' + _escH(t) + '</b>'); }
+        else if (i === 0 && t) partes.push(_escH(t));
+      });
+      var ab = painel.classList.contains('ab');
+      linha.innerHTML = partes.join('<span class="fx-fl-sep" aria-hidden="true">·</span>') +
+        '<button type="button" class="fx-fbt" aria-expanded="' + ab + '">' + _escH(_fxT('fx.filters', 'Filters', 'Filtros')) + (ativos ? '<span>' + ativos + '</span>' : '') + '</button>';
+      linha.querySelector('button').onclick = function () { painel.classList.toggle('ab'); pinta(); if (painel.classList.contains('ab') && sels[0]) { try { sels[0].focus(); } catch (e) {} } };
+    }
+    sels.forEach(function (s) {
+      s.addEventListener('change', pinta);
+      try { new MutationObserver(pinta).observe(s, { childList: true }); } catch (e) {}
+    });
+    document.addEventListener('fluxgk:lang', pinta);
+    pinta();
+    return { pinta: pinta };
+  }
+
   window.FXT = { tons: tons, acento: acento, aplicar: aplicar, estado: function () { return { tema: estado.tema, cor: estado.cor }; },
-    esqueleto: esqueleto, pronto: pronto, vazio: vazio, abasCelular: abasCelular, reduz: reduz };
+    esqueleto: esqueleto, pronto: pronto, vazio: vazio, abasCelular: abasCelular, reduz: reduz,
+    corGoleiro: corGoleiro, paletaGoleiro: PAL_GK.slice(), gkTag: gkTag, filtrosCompactos: filtrosCompactos };
 })();

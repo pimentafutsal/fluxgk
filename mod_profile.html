@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="fluxgk-tema.css?v=8b67827b">   <!-- base comum (07/12/2026) -->
-<script src="fluxgk-tema.js?v=f5693f99"></script>
+<link rel="stylesheet" href="fluxgk-tema.css?v=3269166c">   <!-- base comum (07/12/2026) -->
+<script src="fluxgk-tema.js?v=87c9a2e8"></script>
 <script src="fluxgk-icones.js?v=334cb7aa"></script>
 <script src="fluxgk-dialogo.js?v=9e2668f3"></script>   <!-- janelas no visual do sistema (12/12/2026) -->
 <style>
@@ -2183,7 +2183,8 @@ Object.assign(T, {
         cb(Object.keys(v).map(k => ({
           id: v[k].id || k,
           name: v[k].name || '',
-          photo: v[k].photo || null
+          photo: v[k].photo || null,
+          cor: v[k].cor || null
         })).sort((a, b) => (a.name || '').localeCompare(b.name || '', 'pt')));
       });
       listeners.push(() => ref.off('value', h));
@@ -2284,6 +2285,8 @@ Object.assign(T, {
   ];
 
   /* junta o atleta do Load Control com o que este módulo guarda */
+  /* cor do goleiro (12/12/2026) */
+  function _corPf(g){ return (window.FXT && FXT.corGoleiro) ? FXT.corGoleiro(g.name, cache.roster) : 'transparent'; }
   function merged() {
     return cache.roster.map(p => {
       const pr = cache.profiles[p.id] || {};
@@ -2291,6 +2294,7 @@ Object.assign(T, {
         id: p.id,
         name: p.name,          /* do Load Control */
         photo: p.photo || null,/* do Load Control */
+        cor: p.cor || null,     /* cor do goleiro (Load Control) */
         nick: '', number: '', birth: null, nationality: '', team: '', season: '',
         contract: null, height: '', weight: '', wingspan: '', hand: '', foot: '',
         hist: {}, plan: {}, scores: {}, item_notes: {},
@@ -4281,7 +4285,7 @@ Object.assign(T, {
       const aberto = App.cardOpen[g.id] != null ? App.cardOpen[g.id] : App.cardsOpen;
       return `
       <div class="gk-card">
-        <div class="gk-photo" data-open="${g.id}">
+        <div class="gk-photo" data-open="${g.id}" style="box-shadow:inset 0 -4px 0 ${_corPf(g)}">
           ${g.photo ? `<img src="${g.photo}" alt="">` : `<div class="ph">${esc(t('photo'))}</div>`}
           ${g.number ? `<div class="gk-num">#${esc(g.number)}</div>` : ''}
           <div class="gk-over">
@@ -4358,7 +4362,7 @@ Object.assign(T, {
     return `
     <div class="card"><div class="hero">
       <div class="photo-box">
-        <div class="photo">${g.photo ? `<img src="${g.photo}" alt="">` : `<div class="ph">${esc(t('photo'))}<br>150 × 186</div>`}</div>
+        <div class="photo" style="border-color:${_corPf(g)};box-shadow:0 0 0 2px ${_corPf(g)}">${g.photo ? `<img src="${g.photo}" alt="">` : `<div class="ph">${esc(t('photo'))}<br>150 × 186</div>`}</div>
         <div class="hint no-print" style="margin-top:8px;text-align:center">${esc(t('photoFromLoad'))}</div>
       </div>
       <div class="hero-main">

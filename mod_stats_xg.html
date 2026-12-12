@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<link rel="stylesheet" href="fluxgk-tema.css?v=8b67827b">   <!-- base comum (07/12/2026) -->
-<script src="fluxgk-tema.js?v=f5693f99"></script>
+<link rel="stylesheet" href="fluxgk-tema.css?v=3269166c">   <!-- base comum (07/12/2026) -->
+<script src="fluxgk-tema.js?v=87c9a2e8"></script>
 <script src="fluxgk-icones.js?v=334cb7aa"></script>
 <script>
 (function(){
@@ -143,6 +143,7 @@
       clearTimeout(t);
       t=setTimeout(function(){
         var v=P;
+        ST.lcJog=Object.values(v||{});
         ST.lcGks=_gksDoLoadControl(v);
         ST.lcTodos=Object.values(v||{}).filter(function(p){return p&&p.name;}).map(function(p){return _normNome(p.name);});
         ST.lcStatus={};Object.values(v||{}).forEach(function(p){if(p&&p.name)ST.lcStatus[_normNome(p.name).toLowerCase()]=p.status||'ativo';});
@@ -161,7 +162,7 @@
         var ids=Object.keys(chaves||{});
         if(!ids.length){ P={}; aplica(); return; }
         ids.forEach(function(id){
-          ['name','status'].forEach(function(f){
+          ['name','status','cor'].forEach(function(f){
             db.ref(base+'/'+id+'/'+f).on('value',function(sn){ (P[id]=P[id]||{})[f]=sn.val(); aplica(); });
           });
         });
@@ -677,8 +678,19 @@ html[data-fx-tema="escuro"] svg [fill="#1d4ed8"],html[data-fx-tema="escuro"] svg
 html[data-fx-tema="escuro"] svg [fill="#15803d"],html[data-fx-tema="escuro"] svg [fill="#16a34a"]{fill:var(--fx-ok)}
 html[data-fx-tema="escuro"] svg [stroke="#1d4ed8"],html[data-fx-tema="escuro"] svg [stroke="#2563eb"]{stroke:var(--fx-link)}
 html[data-fx-tema] textarea{padding:10px 12px}
+
+/* cabeçalho padrão (12/12/2026): abas em blocos, ações à direita */
+html[data-fx-tema] #header-inner{height:auto!important;min-height:52px}
+html[data-fx-tema] #header .nav{align-items:center;gap:4px!important;padding:6px 0}
+html[data-fx-tema] #header .nav-btn{height:38px!important;border-radius:9px!important;border-bottom:0!important;padding:0 13px!important;font:600 14px var(--fx-font)!important}
+html[data-fx-tema] #header .nav-btn.active{background:var(--fx-surface-2)!important;color:var(--fx-text)!important;box-shadow:inset 0 0 0 1px var(--fx-line)}
+html[data-fx-tema] #header .nav-btn.fx-acao{order:10;flex:none;position:sticky;z-index:2;background-color:var(--fx-surface)!important;box-shadow:-8px 0 0 var(--fx-surface)!important}
+html[data-fx-tema] #header .nav-btn.fx-acao-1{margin-left:auto;box-shadow:-16px 0 12px var(--fx-surface)!important}
+html[data-fx-tema] #header .nav-btn.fx-ic{width:40px;height:40px!important;padding:0!important;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--fx-line)!important}
+html[data-fx-tema] #header .nav-btn.fx-pri{order:12;right:0;background:var(--fx-club)!important;color:var(--fx-on-club)!important;box-shadow:-8px 0 0 var(--fx-surface)!important;margin-left:4px}
+html[data-fx-tema] #header .nav-btn.fx-pri::before{content:'+ '}
 </style>
-<script src="fluxgk-i18n.js?v=b378ce1b"></script>
+<script src="fluxgk-i18n.js?v=e3a13ab0"></script>
 <script src="fluxgk-dialogo.js?v=9e2668f3"></script>   <!-- janelas no visual do sistema (12/12/2026) -->
 <script src="fluxgk-coleta.js?v=42966a90"></script>   <!-- rascunho da coleta (12/12/2026) -->
 </head>
@@ -2035,6 +2047,8 @@ function saveShot(){
   try{ clearShotForm(); }catch(e){ console.error('clearShotForm:',e); }
   renderShotsList(); updateShotNum();
 }
+/* etiqueta do goleiro na cor dele (12/12/2026) */
+function _gkTagSt(nome){ return (window.FXT&&FXT.gkTag)?FXT.gkTag(nome,ST.lcJog||[],stLbl(nome),'shot-tag'):`<span class="shot-tag">${stLbl(nome)}</span>`; }
 function renderShotsList(){
   const el=document.getElementById('shots-list');
   if(CUR.shots.length===0){el.innerHTML='<div style="color:var(--mute);font-size:13px;">'+TX("st.noShots")+'</div>';return;}
@@ -2044,7 +2058,7 @@ function renderShotsList(){
     const isGoal=resKind(s.result)==='goal',isSave=resKind(s.result)==='save';
     const d=document.createElement('div');
     d.className=`shot-item${isGoal?' goal':isSave?' save':''}`;
-    const tags=[s.gk,s.moment,s.skill,s.hDistance].filter(Boolean).map(t=>`<span class="shot-tag">${stLbl(t)}</span>`).join('')
+    const tags=(s.gk?_gkTagSt(s.gk):'')+[s.moment,s.skill,s.hDistance].filter(Boolean).map(t=>`<span class="shot-tag">${stLbl(t)}</span>`).join('')
       +(xgOf(s)!=null?`<span class="shot-tag" style="color:#2563eb;font-weight:600">xG ${xgFmt(xgOf(s),2)}</span>`:'')
       +(psxgOf(s)!=null?`<span class="shot-tag" style="color:#0a0a0a;font-weight:600">PsxG ${xgFmt(psxgOf(s),2)}</span>`:(psxFalta(s)?`<span class="shot-tag" style="color:#b45309;font-weight:600">${esc(_txf('st.ps.missing','PsxG missing: tap the goal'))}</span>`:''));
     d.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
@@ -2341,7 +2355,7 @@ function renderHistoryShotsList(gameId){
   g.shots.forEach((s,i)=>{
     /* pelo TIPO do resultado (funciona com rotulos renomeados, ex.: 'Gol sofrido', 'Defesa') */
     const isGoal=resKind(s.result)==='goal',isSave=resKind(s.result)==='save';
-    const tags=[s.gk,s.moment,s.skill,s.hDistance].filter(Boolean).map(t=>`<span class="shot-tag">${stLbl(t)}</span>`).join('')
+    const tags=(s.gk?_gkTagSt(s.gk):'')+[s.moment,s.skill,s.hDistance].filter(Boolean).map(t=>`<span class="shot-tag">${stLbl(t)}</span>`).join('')
       +(xgOf(s)!=null?`<span class="shot-tag" style="color:#2563eb;font-weight:600">xG ${xgFmt(xgOf(s),2)}</span>`:'');
     const d=document.createElement('div');
     d.className=`shot-item${isGoal?' goal':isSave?' save':''}`;
@@ -4900,6 +4914,26 @@ try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:'FL
 try{ FXT.abasCelular({cont:'#header .nav',btn:'.nav-btn',ativo:'active',fixas:[0,1,4,5],
   icones:{0:'chart',1:'target',2:'trend',3:'table',4:'plus',5:'history',6:'printer',7:'settings'},
   curtos:{1:['fx.ab.lances','Shots'],2:['fx.ab.fluxo','Shot to goal'],4:['fx.ab.registrar','Record']}}); }catch(e){}
+</script>
+<script>/* cabeçalho padrão (12/12/2026): Relatórios e Configurações viram ícones; Registrar jogo e a ação principal; filtros do Painel resumidos */
+(function(){
+  var nav=document.querySelector('#header .nav'); if(!nav) return;
+  var bs=nav.querySelectorAll('.nav-btn'), rec=bs[4], rep=bs[6], cfg=bs[7];
+  function icone(b,svg){
+    if(!b) return; var k=b.getAttribute('data-i18n'), tx=b.textContent.trim();
+    b.removeAttribute('data-i18n');
+    b.innerHTML=svg+'<span class="fx-sr"'+(k?' data-i18n="'+k+'"':'')+'>'+tx+'</span>';
+    b.classList.add('fx-acao','fx-ic'); b.title=tx; b.setAttribute('aria-label',tx);
+  }
+  icone(rep,'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>'); if(rep) rep.classList.add('fx-acao-1');
+  icone(cfg,'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>');
+  if(rec) rec.classList.add('fx-acao','fx-pri');
+  /* quando as abas nao cabem, elas rolam por baixo e as acoes ficam sempre visiveis a direita */
+  function grudas(){ if(!rec||!cfg||!rep) return; var a=rec.offsetWidth+8, b=a+cfg.offsetWidth+4; cfg.style.right=a+'px'; rep.style.right=b+'px'; }
+  grudas(); window.addEventListener('resize',grudas); document.addEventListener('fluxgk:lang',function(){ setTimeout(grudas,30); }); setTimeout(grudas,800);
+  document.addEventListener('fluxgk:lang',function(){ [rep,cfg].forEach(function(b){ if(!b) return; var s=b.querySelector('.fx-sr'); if(s){ b.title=s.textContent; b.setAttribute('aria-label',s.textContent); } }); });
+  try{ var p=document.getElementById('dash-season'); if(p&&window.FXT&&FXT.filtrosCompactos) FXT.filtrosCompactos(p.parentNode); }catch(e){}
+})();
 </script>
 </body>
 </html>

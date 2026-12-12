@@ -7,8 +7,8 @@
 <title>FluxGK</title>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
 <!-- icones: antes a fonte Tabler (de fora do site); desde 07/12/2026 os icones de traco do FluxGK -->
-<link rel="stylesheet" href="fluxgk-tema.css?v=8b67827b">   <!-- base comum (07/12/2026) -->
-<script src="fluxgk-tema.js?v=f5693f99"></script>
+<link rel="stylesheet" href="fluxgk-tema.css?v=3269166c">   <!-- base comum (07/12/2026) -->
+<script src="fluxgk-tema.js?v=87c9a2e8"></script>
 <script src="fluxgk-icones.js?v=334cb7aa"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -319,6 +319,20 @@ textarea{width:100%;resize:vertical;min-height:110px}
 
 
 /* ══ SQUAD ══ */
+.sq-card{box-shadow:inset 0 3px 0 var(--gkc,transparent)}
+.pm-cor{margin:12px 0 4px}.pm-cor-t{font-size:13px;font-weight:600;color:var(--fx-text,inherit);margin-bottom:8px}
+.pm-cor-s{display:flex;gap:8px;flex-wrap:wrap}.pm-cor-s button{width:30px;height:30px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}
+.pm-cor-s button[aria-checked="true"]{border-color:var(--fx-text,#fff);box-shadow:0 0 0 2px var(--fx-surface,#000) inset}
+.pm-cor-d{font-size:12px;color:var(--fx-text-2,#888);margin-top:6px}
+/* cabeçalho padrão: em telas largas as abas ficam no topo, em blocos (no celular continuam embaixo) */
+@media (min-width:700px){
+  html[data-fx-tema] .bottom-nav{position:sticky;top:0;bottom:auto;margin:0 auto 12px;max-width:650px;border-top:0;background:var(--fx-bg);padding:8px 0 4px;z-index:150}
+  html[data-fx-tema] .bottom-nav button{flex:1;flex-direction:row;gap:6px;justify-content:center;min-height:38px;padding:0 8px;border-radius:9px;font:600 13px var(--fx-font)!important;background:transparent;border:1px solid transparent}
+  html[data-fx-tema] .bottom-nav button i{font-size:16px}
+  html[data-fx-tema] .bottom-nav button.active{background:var(--fx-surface-2);color:var(--fx-text);border-color:var(--fx-line)}
+  html[data-fx-tema] .bottom-nav{display:flex;gap:4px;padding:4px;border:1px solid var(--fx-line);border-radius:12px;background:var(--fx-surface);margin-top:8px}
+  html[data-fx-tema] body{padding-bottom:0}
+}
 .squad-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:12px}
 /* aviso de fotos pesadas (12/12/2026) */
 .sq-otim{grid-column:1/-1;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 14px;border-radius:12px;background:var(--fx-surface,#fff);border:1px solid var(--fx-line,#dcdfe3);border-left:4px solid var(--fx-warn,#d97706)}
@@ -519,7 +533,7 @@ html[data-fx-tema="escuro"] [style*="color:#15803D"],html[data-fx-tema="escuro"]
     --sig-ok:#16A34A;--sig-cau:#D97706;--sig-risk:#DC2626;--dng:#DC2626;--rm:6px;--rl:10px}
 }
 </style>
-<script src="fluxgk-i18n.js?v=b378ce1b"></script>
+<script src="fluxgk-i18n.js?v=e3a13ab0"></script>
 <script src="fluxgk-dialogo.js?v=9e2668f3"></script>   <!-- janelas no visual do sistema (12/12/2026) -->
 </head>
 <body>
@@ -788,7 +802,7 @@ html[data-fx-tema="escuro"] [style*="color:#15803D"],html[data-fx-tema="escuro"]
 </div><!-- /content -->
 </div><!-- /shell -->
 
-<!-- BOTTOM NAV -->
+<!-- BOTTOM NAV (em tela larga vira abas no topo: ver CSS do cabeçalho padrão) -->
 <div class="bottom-nav">
   <button class="active" id="nav-pre"     onclick="showSection('pre')"><i class="ti ti-sun"></i><span data-i18n="data.nav.pre">Pre</span></button>
   <button id="nav-post"    onclick="showSection('post')"><i class="ti ti-moon"></i><span data-i18n="data.nav.post">Post</span></button>
@@ -843,6 +857,7 @@ html[data-fx-tema="escuro"] [style*="color:#15803D"],html[data-fx-tema="escuro"]
     </div>
     <div class="pm-bd">
       <div class="pm-qs" id="pmQS"></div>
+      <div class="pm-cor" id="pmCor"></div>
       <div class="pm-tabs">
         <button class="pm-tab active" onclick="pmTab('hist',this)"><i class="ti ti-history"></i> <span data-i18n="data.nav.history">History</span></button>
         <button class="pm-tab" onclick="pmTab('series',this)"><i class="ti ti-chart-line"></i> <span data-i18n="data.nav.series">Series</span></button>
@@ -1212,7 +1227,8 @@ function save(){
     enxuto.players = {};
     Object.keys(ST.players||{}).forEach(function(k){
       const p = ST.players[k]||{};
-      enxuto.players[k] = { id:p.id, name:p.name };   /* a foto fica so na nuvem */
+      enxuto.players[k] = { id:p.id, name:p.name };
+      if(p.cor) enxuto.players[k].cor = p.cor;   /* a foto fica so na nuvem */
       if(p.origem) enxuto.players[k].origem = p.origem;
       if(p.periodos) enxuto.players[k].periodos = p.periodos;
       if(p.status){ enxuto.players[k].status=p.status; enxuto.players[k].statusDesde=p.statusDesde||''; enxuto.players[k].statusNota=p.statusNota||''; }
@@ -1321,6 +1337,7 @@ function rtListen(){
         if(!p||!p.id)return;
         if(!ST.players[id]){
           ST.players[id]={name:p.name,id:p.id,photo:p.photo||null};
+          if(p.cor)ST.players[id].cor=p.cor;
           if(p.origem)ST.players[id].origem=p.origem;
           if(p.periodos)ST.players[id].periodos=p.periodos;
           if(p.status){ST.players[id].status=p.status;ST.players[id].statusDesde=p.statusDesde||"";ST.players[id].statusNota=p.statusNota||"";}
@@ -1330,6 +1347,7 @@ function rtListen(){
           /* foto: a da nuvem vale; se a nuvem nao tem e este aparelho tem, devolve */
           if(p.photo&&p.photo!==lc.photo){lc.photo=p.photo;changed=true;}
           else if(!p.photo&&lc.photo){ try{ rtSavePhoto(id,lc.photo); }catch(e){} }
+          if((p.cor||"")!==(lc.cor||"")){ if(p.cor) lc.cor=p.cor; else delete lc.cor; changed=true; }
           if((p.origem||"")!==(lc.origem||"")){ if(p.origem) lc.origem=p.origem; else delete lc.origem; changed=true; }
           if(JSON.stringify(p.periodos||null)!==JSON.stringify(lc.periodos||null)){ if(p.periodos) lc.periodos=p.periodos; else delete lc.periodos; changed=true; }
           /* a situacao vem do servidor: quem afastou num aparelho afasta em todos */
@@ -1462,11 +1480,32 @@ function trocaPeriodo(p,novo,data,nota){
   if(!Object.keys(p.periodos).length) delete p.periodos;
 }
 
+/* ═══ COR DO GOLEIRO (12/12/2026) ═══ */
+function _corGk(p){ return (window.FXT&&FXT.corGoleiro)?FXT.corGoleiro(p.name,Object.values(ST.players||{})):avc(p.name); }
+/* quem ainda nao tem cor recebe a da paleta e ela e gravada (assim nao muda depois) */
+function _garanteCores(){
+  if(!_db||!_rf||!_uid||!window.FXT||!FXT.corGoleiro) return;
+  Object.values(ST.players||{}).sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''))).forEach(p=>{
+    if(p&&p.name&&!/^#[0-9a-fA-F]{6}$/.test(p.cor||'')){ p.cor=_corGk(p); _upd(uPath("players/"+p.id),{cor:p.cor}); }
+  });
+}
+window.pmCor=function(c){
+  const p=ST.players[_pmId]; if(!p) return;
+  p.cor=c; save(); _upd(uPath("players/"+p.id),{cor:c});
+  pmPintaCor(); renderSquad(); try{ openPM(p.id); }catch(e){}
+};
+function pmPintaCor(){
+  const el=document.getElementById("pmCor"), p=ST.players[_pmId]; if(!el||!p) return;
+  const atual=_corGk(p);
+  el.innerHTML='<div class="pm-cor-t">'+_esc(TX("data.gkColor","Cor do goleiro"))+'</div><div class="pm-cor-s" role="radiogroup" aria-label="'+_esc(TX("data.gkColor","Cor do goleiro"))+'">'+
+    ((window.FXT&&FXT.paletaGoleiro)||[]).map(c=>'<button type="button" role="radio" aria-checked="'+(c.toLowerCase()===atual.toLowerCase())+'" aria-label="'+c+'" style="background:'+c+'" onclick="pmCor(\''+c+'\')"></button>').join('')+
+    '</div><div class="pm-cor-d">'+_esc(TX("data.gkColorT","Usada para este goleiro em todos os módulos."))+'</div>';
+}
 function squadCard(p){
   const ss=ST.sessions.filter(s=>s._pk===p.id);
   const post=ss.filter(s=>s.type==="post");
   const tAU=post.reduce((a,s)=>a+s.ua,0);
-  const bg=avc(p.name);
+  const bg=_corGk(p);
   const ph=p.photo
     ?`<img alt="" src="${p.photo}" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.style.display='none'">`
     :`<div class="sq-avatar" style="background:${bg}">${avi(p.name)}</div>`;
@@ -1487,7 +1526,7 @@ function squadCard(p){
       <button class="sq-btn sq-back" onclick="reativar('${p.id}')"><i class="ti ti-rotate" style="font-size:12px"></i> <span data-i18n="data.st.reactivate">Reactivate</span></button>
       <button class="sq-btn" onclick="openST('${p.id}')"><i class="ti ti-user-exclamation" style="font-size:12px"></i></button>
       <button class="sq-btn sq-del" onclick="delPl('${p.id}')"><i class="ti ti-trash" style="font-size:12px"></i></button>`;
-  return `<div class="sq-card${ativo?"":" out"}">
+  return `<div class="sq-card${ativo?"":" out"}" style="--gkc:${bg}">
     ${banda}
     <div class="sq-photo" onclick="openPM('${p.id}')">${ph}</div>
     <div class="sq-info" onclick="openPM('${p.id}')">
@@ -1564,6 +1603,7 @@ window.otimizarFotos=async function(){
   else showToast(feitas?(_dTl('data.ph.done','Photos optimized:','Fotos otimizadas:')+' '+_mb(antes)+' MB → '+_mb(depois)+' MB'):_dTl('data.ph.none','The photos are already light.','As fotos já estão leves.'));
 };
 function renderSquad(){
+  try{ _garanteCores(); }catch(e){}
   const g=document.getElementById("squadGrid");if(!g)return;
   const todos=Object.values(ST.players);
   const ativos=todos.filter(plAtivo), fora=todos.filter(p=>!plAtivo(p));
@@ -1758,9 +1798,10 @@ window.openPM=function(id){
     img.style.cssText="position:absolute;inset:0;width:100%;height:100%;object-fit:cover";
     hero.insertBefore(img,hero.firstChild);img.src=p.photo;
   } else {
-    av.style.display="flex";av.style.background=avc(p.name);av.textContent=avi(p.name);
+    av.style.display="flex";av.style.background=_corGk(p);av.textContent=avi(p.name);
   }
   document.getElementById("pmNm").textContent=p.name;
+  try{ pmPintaCor(); document.getElementById("pmHero").style.boxShadow='inset 0 -4px 0 '+_corGk(p); }catch(e){}
   // Stats
   const ss=ST.sessions.filter(s=>s._pk===id);
   const post=ss.filter(s=>s.type==="post"),pre=ss.filter(s=>s.type==="pre");
@@ -3306,5 +3347,18 @@ try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:'FL
 
 </script>
 <script>try{ if(window.FXI&&FXI.tabler) FXI.tabler(); }catch(e){}</script>
+<script>/* cabeçalho padrão: em tela larga a barra de abas sobe para o topo do conteudo (12/12/2026) */
+(function(){
+  function poe(){
+    var nav=document.querySelector('.bottom-nav'), sh=document.querySelector('.shell');
+    if(!nav||!sh) return;
+    var larga=window.innerWidth>=700;
+    if(larga && nav.parentNode!==sh) sh.insertBefore(nav, sh.firstChild);
+    else if(!larga && nav.parentNode===sh) document.body.appendChild(nav);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',poe); else poe();
+  window.addEventListener('resize',poe);
+})();
+</script>
 </body>
 </html>

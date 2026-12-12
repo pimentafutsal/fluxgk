@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<link rel="stylesheet" href="fluxgk-tema.css?v=8b67827b">   <!-- base comum (07/12/2026) -->
-<script src="fluxgk-tema.js?v=f5693f99"></script>
+<link rel="stylesheet" href="fluxgk-tema.css?v=3269166c">   <!-- base comum (07/12/2026) -->
+<script src="fluxgk-tema.js?v=87c9a2e8"></script>
 <script src="fluxgk-icones.js?v=334cb7aa"></script>
 <script>
 (function(){
@@ -87,7 +87,7 @@
         });
         db.ref(_MPATH.gks).on('value',function(snap){var v=snap.val();if(v)ST.gks=Array.isArray(v)?v.filter(Boolean):Object.values(v);try{autoGks();}catch(e){}try{refreshAll();}catch(e){}});
         /* goleiros: vem do Load Control */
-        if(_MPATH.lcPlayers) _elencoLeve(db,_MPATH.lcPlayers,['name','status','statusDesde','periodos'],function(v){ST.lcJog=Object.values(v||{});try{MV.desenha();}catch(e){}ST.lcGks=_gksDoLoadControl(v);ST.lcTodos=Object.values(v||{}).filter(function(p){return p&&p.name;}).map(function(p){return _normNome(p.name);});ST.lcStatus={};Object.values(v||{}).forEach(function(p){if(p&&p.name)ST.lcStatus[_normNome(p.name).toLowerCase()]=p.status||'ativo';});try{_coletaSeMudou();}catch(e){}try{autoGks();}catch(e){}try{renderUnif();}catch(e){}});
+        if(_MPATH.lcPlayers) _elencoLeve(db,_MPATH.lcPlayers,['name','status','statusDesde','periodos','cor'],function(v){ST.lcJog=Object.values(v||{});try{MV.desenha();}catch(e){}ST.lcGks=_gksDoLoadControl(v);ST.lcTodos=Object.values(v||{}).filter(function(p){return p&&p.name;}).map(function(p){return _normNome(p.name);});ST.lcStatus={};Object.values(v||{}).forEach(function(p){if(p&&p.name)ST.lcStatus[_normNome(p.name).toLowerCase()]=p.status||'ativo';});try{_coletaSeMudou();}catch(e){}try{autoGks();}catch(e){}try{renderUnif();}catch(e){}});
         if(_MPATH.statsComps) db.ref(_MPATH.statsComps).on('value',function(snap){var v=snap.val();ST.compsOutros=v?(Array.isArray(v)?v.filter(Boolean):Object.values(v)):[];try{populateAllSelects();}catch(e){}});
         db.ref(_MPATH.comps).on('value',function(snap){var v=snap.val();if(v)ST.comps=v;try{refreshAll();}catch(e){}});
         db.ref(_MPATH.opponents).on('value',function(snap){
@@ -506,7 +506,7 @@ html[data-fx-tema="escuro"] svg [stroke="#e5e5e5"],html[data-fx-tema="escuro"] s
 /* as abas antigas saem: a navegacao fica dentro da visualizacao (a barra do hub ja mostra o modulo) */
 #header{display:none}
 </style>
-<script src="fluxgk-i18n.js?v=b378ce1b"></script>
+<script src="fluxgk-i18n.js?v=e3a13ab0"></script>
 <script src="fluxgk-dialogo.js?v=9e2668f3"></script>   <!-- janelas no visual do sistema (12/12/2026) -->
 <script src="fluxgk-coleta.js?v=42966a90"></script>   <!-- rascunho da coleta (12/12/2026) -->
 </head>
@@ -2030,6 +2030,7 @@ var MV = (function(){
     return Object.keys(tot).sort(function(a, b){ return tot[b] - tot[a] || a.localeCompare(b); });
   }
   function corDe(nome){
+    if(window.FXT && FXT.corGoleiro){ var js = (F.jogadores && F.jogadores()) || []; if(js.length) return FXT.corGoleiro(nome, js); }
     var lista = goleiros(todos()).sort();
     var i = lista.map(low).indexOf(low(nome)); return CORES[(i < 0 ? 0 : i) % CORES.length];
   }
