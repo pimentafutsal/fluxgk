@@ -8,8 +8,8 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<script src="fluxgk-i18n.js?v=cda1157c"></script>
-<script src="fluxgk-dialogo.js?v=70abe648"></script>   <!-- janelas no visual do sistema (12/12/2026) -->
+<script src="fluxgk-i18n.js?v=b378ce1b"></script>
+<script src="fluxgk-dialogo.js?v=9e2668f3"></script>   <!-- janelas no visual do sistema (12/12/2026) -->
 <script>
 (function(){
   console.log('%c[FluxGK] periodization v1.0 — consumidor do hub','color:#E8901A;font-weight:bold');
@@ -559,7 +559,7 @@ function tintaSobre(cor){
      amistoso, branco) trocam para tinta escura, senao sumiriam. */
   return (1.05/(L+0.05)) >= 2.0 ? '#fff' : '#111';
 }
-function evBadge(e,px){ return (e&&e.badge)?'<img src="'+e.badge+'" style="width:'+px+'px;height:'+px+'px;object-fit:contain;border-radius:2px;vertical-align:-2px;margin-right:3px;background:#fff">':''; }
+function evBadge(e,px){ return (e&&e.badge)?'<img alt="" src="'+e.badge+'" style="width:'+px+'px;height:'+px+'px;object-fit:contain;border-radius:2px;vertical-align:-2px;margin-right:3px;background:#fff">':''; }
 function compAdd(){
   var nm=$('comp-name'), cc=$('comp-color'); if(!nm) return;
   var name=(nm.value||'').trim(); if(!name) { nm.focus(); return; }
@@ -1114,7 +1114,7 @@ function exportPDF(){
     if(!arr.length) return '';
     const rows=arr.map(function(e){
       var cmp=(e.type==='game'&&e.compId)?compById(e.compId):null;
-      var badgeImg=e.badge?'<img src="'+e.badge+'" style="width:12pt;height:12pt;object-fit:contain;vertical-align:-2pt;margin-right:3pt">':'';
+      var badgeImg=e.badge?'<img alt="" src="'+e.badge+'" style="width:12pt;height:12pt;object-fit:contain;vertical-align:-2pt;margin-right:3pt">':'';
       return '<tr><td style="padding:7pt 9pt;border-bottom:.5pt solid #e5e5e5;white-space:nowrap"><span style="display:inline-block;width:8pt;height:8pt;border-radius:2pt;background:'+evPillColor(e)+'"></span> '+esc(e.type==='game'?TXf('period.evGame','Game'):TXf('period.evTarget','Target'))+(cmp?' · '+esc(cmp.name):'')+'</td>'
         + '<td style="padding:7pt 9pt;border-bottom:.5pt solid #e5e5e5;white-space:nowrap;color:#666">'+fmtDate(e.date)+'</td>'
         + '<td style="padding:7pt 9pt;border-bottom:.5pt solid #e5e5e5">'+badgeImg+esc(e.label||'')+'</td></tr>';
@@ -1269,7 +1269,7 @@ function exportRangePDF(ini,fim,opt){
    +'</style></head><body>'
    +'<div class="cover"><div class="cover-top">'
    +  '<div class="cover-tag">FluxGK</div>'
-   +  '<div class="cover-badge">'+(PZ.clubBadge?'<img src="'+PZ.clubBadge+'">':esc((cn||'GK').slice(0,2).toUpperCase()))+'</div>'
+   +  '<div class="cover-badge">'+(PZ.clubBadge?'<img alt="" src="'+PZ.clubBadge+'">':esc((cn||'GK').slice(0,2).toUpperCase()))+'</div>'
    +  '<div class="cover-title">'+esc(TXf('period.rngPdfTitle','Training period'))+'</div>'
    +  '<div class="cover-sub">'+esc(cn)+'</div>'
    +  '<div class="cover-range">'+esc(faixa)+'</div>'

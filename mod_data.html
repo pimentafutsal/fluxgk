@@ -519,8 +519,8 @@ html[data-fx-tema="escuro"] [style*="color:#15803D"],html[data-fx-tema="escuro"]
     --sig-ok:#16A34A;--sig-cau:#D97706;--sig-risk:#DC2626;--dng:#DC2626;--rm:6px;--rl:10px}
 }
 </style>
-<script src="fluxgk-i18n.js?v=cda1157c"></script>
-<script src="fluxgk-dialogo.js?v=70abe648"></script>   <!-- janelas no visual do sistema (12/12/2026) -->
+<script src="fluxgk-i18n.js?v=b378ce1b"></script>
+<script src="fluxgk-dialogo.js?v=9e2668f3"></script>   <!-- janelas no visual do sistema (12/12/2026) -->
 </head>
 <body>
 <div class="shell">
@@ -862,7 +862,7 @@ html[data-fx-tema="escuro"] [style*="color:#15803D"],html[data-fx-tema="escuro"]
       <h2 style="font-size:15px;font-weight:600;display:flex;align-items:center;gap:6px"><i class="ti ti-user-plus"></i> <span data-i18n="data.squad.add">Add goalkeeper</span></h2>
       <button class="modal-close" onclick="closeAP()"><i class="ti ti-x"></i></button>
     </div>
-    <div class="ap-ph"><img id="apPhImg" src="" style="display:none"><div class="ap-lb"><i class="ti ti-camera" style="font-size:22px"></i><span data-i18n="data.squad.photo" style="font-size:12px">Tap to add photo (optional)</span></div><input type="file" accept="image/*" onchange="apPh(event)"></div>
+    <div class="ap-ph"><img alt="" id="apPhImg" src="" style="display:none"><div class="ap-lb"><i class="ti ti-camera" style="font-size:22px"></i><span data-i18n="data.squad.photo" style="font-size:12px">Tap to add photo (optional)</span></div><input type="file" accept="image/*" onchange="apPh(event)"></div>
     <div style="margin-bottom:11px">
       <label data-i18n="data.squad.name" style="font-size:13px;color:var(--mt);display:block;margin-bottom:4px">Full name</label>
       <input type="text" id="apName" placeholder="e.g. Ahmed Al Mansouri" data-i18n-placeholder="data.squad.phName" style="width:100%;padding:9px 11px;border:0.5px solid var(--bd2);border-radius:var(--rm);background:var(--bg2);color:var(--tx);font-size:15px;font-family:inherit" onkeydown="if(event.key==='Enter')apOK()">
@@ -1468,7 +1468,7 @@ function squadCard(p){
   const tAU=post.reduce((a,s)=>a+s.ua,0);
   const bg=avc(p.name);
   const ph=p.photo
-    ?`<img src="${p.photo}" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.style.display='none'">`
+    ?`<img alt="" src="${p.photo}" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.style.display='none'">`
     :`<div class="sq-avatar" style="background:${bg}">${avi(p.name)}</div>`;
   const ativo=plAtivo(p), d=stDef(plSt(p));
   /* a faixa diz o motivo e desde quando — a leitura tem de ser imediata */
@@ -3124,7 +3124,7 @@ window.generateReport=async function(){
   const scopeLabel=currentScope==="solo"?players[0].name:`${players.length} ${players.length>1?TX("data.goalkeepers"):TX("data.goalkeeper")}`;
   html+=`<div class="rpt-cover">
     <div class="cover-top">
-      ${brand.logo?`<img class="cover-logo" src="${brand.logo}" onerror="this.style.display='none'">`:`<div class="cover-logo-ph">${(brand.name||"FluxGK").slice(0,4).toUpperCase()}</div>`}
+      ${brand.logo?`<img alt="" class="cover-logo" src="${brand.logo}" onerror="this.style.display='none'">`:`<div class="cover-logo-ph">${(brand.name||"FluxGK").slice(0,4).toUpperCase()}</div>`}
       <div class="cover-eyebrow">FluxGK</div>
       <div class="cover-h1">${TX("data.pdf.coverTitle")}</div>
       <div class="cover-sub">${brand.name||TX("data.rpt.dept")}</div>

@@ -46,6 +46,7 @@ var FXD = (function(){
       '.fxd-av.ok{border-left-color:var(--fx-ok,#16a34a)}.fxd-av.erro{border-left-color:var(--fx-risk,#dc2626)}' +
       '.fxd-av span{flex:1}.fxd-av button{flex:none;background:none;border:0;color:var(--fx-text-2,#5f6570);font:600 18px/1 var(--fx-font,system-ui);cursor:pointer;padding:0 2px;min-width:24px;min-height:24px}' +
       '.fxd-av.sai{opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s}' +
+      '.fxd-av .fxd-ok{flex:none;min-height:32px;padding:0 12px;border-radius:8px;border:0;background:var(--fx-club,#1E4FFF);color:var(--fx-on-club,#fff);font:600 13px var(--fx-font,system-ui,sans-serif);cursor:pointer;align-self:center}' +
       '.fxd-campo-erro{outline:2px solid var(--fx-risk,#dc2626)!important;outline-offset:2px;border-radius:8px}' +
       '@keyframes fxdFade{from{opacity:0}}@keyframes fxdSobe{from{opacity:0;transform:translateY(8px)}}' +
       '@media(prefers-reduced-motion:reduce){.fxd-fundo,.fxd-jan,.fxd-av{animation:none}.fxd-av.sai{transition:none}}';
@@ -106,7 +107,8 @@ var FXD = (function(){
       bc.textContent = o.cancelar || _tl('fxd.cancel', 'Cancel', 'Cancelar');
       var bo = document.createElement('button'); bo.type = 'button'; bo.className = 'fxd-pri';
       bo.textContent = o.ok || (comCampo ? _tl('fxd.save', 'Save', 'Salvar') : _tl('fxd.ok', 'Confirm', 'Confirmar'));
-      bts.appendChild(bc); bts.appendChild(bo); jan.appendChild(bts);
+      if(!o.soOk) bts.appendChild(bc);
+      bts.appendChild(bo); jan.appendChild(bts);
       fundo.appendChild(jan); document.body.appendChild(fundo);
       var feito = false;
       function fecha(res){
@@ -126,7 +128,7 @@ var FXD = (function(){
           e.preventDefault(); e.stopPropagation(); sim();
         }
         else if(e.key === 'Tab'){
-          var f = [inp, bc, bo].filter(Boolean), i = f.indexOf(document.activeElement);
+          var f = [inp, o.soOk ? null : bc, bo].filter(Boolean), i = f.indexOf(document.activeElement);
           e.preventDefault();
           var n = e.shiftKey ? (i <= 0 ? f.length - 1 : i - 1) : (i === f.length - 1 ? 0 : i + 1);
           f[n].focus();
@@ -141,7 +143,20 @@ var FXD = (function(){
       }, 20);
     });
   }
+  /* dica de primeira vez: aparece uma vez por aparelho (fica guardado que ja foi vista) */
+  function dica(id, texto, okTxt){
+    var k = 'fluxgk_dica_' + id;
+    try{ if(localStorage.getItem(k)) return null; }catch(e){ return null; }
+    try{ estilo(); }catch(e){}
+    var el = aviso(texto, 'info', {tempo: 600000});
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'fxd-ok';
+    b.textContent = okTxt || _tl('tip.ok', 'Got it', 'Entendi');
+    var fim = function(){ try{ localStorage.setItem(k, '1'); }catch(e){} if(el.parentNode) el.parentNode.removeChild(el); };
+    b.onclick = fim; el.querySelector('button').onclick = fim;
+    el.insertBefore(b, el.lastChild);
+    return el;
+  }
   function confirmar(texto, o){ return janela(texto, o, false); }
   function perguntar(texto, valor, o){ return janela(texto, o, true, valor); }
-  return {aviso:aviso, confirmar:confirmar, perguntar:perguntar, _tl:_tl};
+  return {aviso:aviso, confirmar:confirmar, perguntar:perguntar, dica:dica, _tl:_tl};
 })();

@@ -277,6 +277,7 @@ html,body{height:100%;background:#0a0a0a;font-family:'Space Grotesk',sans-serif;
 .mtctx{margin-left:auto;font:500 11px 'JetBrains Mono',monospace;letter-spacing:.06em;color:var(--mm);white-space:nowrap;text-transform:uppercase}
 #scr-module .mfs{margin-left:0;width:34px;height:34px;background:transparent;border:1px solid var(--ml);border-radius:10px;color:var(--mt)}
 #scr-module .mfs:hover{border-color:var(--mclub);background:transparent}
+#scr-module .mhelp{font:700 15px var(--fx-font,system-ui,sans-serif);margin-left:0}
 #scr-module .mfs svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 #scr-module.escuro .mfrm{background:#07090c}
 @media(max-width:600px){.mtctx{display:none}#scr-module .mfs{margin-left:auto}}
@@ -297,8 +298,8 @@ html,body{height:100%;background:#0a0a0a;font-family:'Space Grotesk',sans-serif;
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 </style>
-<script src="fluxgk-i18n.js?v=cda1157c"></script>
-<script src="fluxgk-dialogo.js?v=70abe648"></script>   <!-- janelas no visual do sistema (12/12/2026) -->
+<script src="fluxgk-i18n.js?v=b378ce1b"></script>
+<script src="fluxgk-dialogo.js?v=9e2668f3"></script>   <!-- janelas no visual do sistema (12/12/2026) -->
 <script src="fluxgk-tema.js?v=f5693f99"></script>  <!-- base comum: tema e tons da cor do clube -->
 </head>
 <body>
@@ -365,6 +366,7 @@ html,body{height:100%;background:#0a0a0a;font-family:'Space Grotesk',sans-serif;
     <span class="mtnm" id="mtnm"></span>
     <span class="mtctx" id="mtctx"></span>
     <span class="mconn on" id="mconn" role="status" aria-live="polite"><i aria-hidden="true"></i><em></em></span>
+    <button class="mfs mhelp" id="mHelpBtn" onclick="hubAjuda()" title="Help" data-i18n-title="hub.help" aria-label="Help" data-i18n-aria="hub.help">?</button>
     <button class="mfs" id="mfsBtn" onclick="toggleModuleFs()" title="Fullscreen" data-i18n-title="hub.fullscreen" aria-label="Fullscreen"></button>
   </div>
   <iframe class="mfrm" id="mfrm" src="about:blank" allowfullscreen allow="fullscreen; microphone" sandbox="allow-same-origin allow-scripts allow-forms allow-modals allow-popups allow-downloads"></iframe>
@@ -467,6 +469,12 @@ var MODS=[
   {k:'feedback',i:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'}
 ];
 function modName(k){return TX('hub.mod.'+k,k);}
+/* ajuda do modulo aberto (12/12/2026) */
+function hubAjuda(){
+  var el=document.getElementById('mtnm'), k=el&&el.dataset.modkey; if(!k||!window.FXD) return;
+  var tx=TX('ajuda.'+k,''); if(!tx||tx==='ajuda.'+k) tx=TX('hub.helpNone','Ainda não há ajuda para este módulo.');
+  FXD.confirmar(tx,{titulo:modName(k),ok:TX('hub.helpOk','Entendi'),soOk:true});
+}
 function modDesc(k){return TX('hub.mod.'+k+'.d','');}
 function modTag(k){return TX('hub.mod.'+k+'.t',k.toUpperCase());}
 var MOD_FILES={xg:'mod_xg.html',planner:'mod_planner.html',data:'mod_data.html',stats:'mod_stats.html',statsxg:'mod_stats_xg.html',minutes:'mod_minutes.html',video:'mod_video.html',period:'mod_periodization.html',profile:'mod_profile.html',scouting:'mod_scouting.html',feedback:'mod_feedback.html'};

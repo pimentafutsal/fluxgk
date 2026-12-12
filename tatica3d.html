@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FluxGK · Tactics 3D</title>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
-<script src="fluxgk-i18n.js?v=cda1157c"></script>
-<script src="fluxgk-dialogo.js?v=70abe648"></script>   <!-- janelas no visual do sistema (12/12/2026) -->
+<script src="fluxgk-i18n.js?v=b378ce1b"></script>
+<script src="fluxgk-dialogo.js?v=9e2668f3"></script>   <!-- janelas no visual do sistema (12/12/2026) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -182,7 +182,7 @@
 
   <div id="hint">
     <b data-i18n="tat.h.click">Click</b> <span data-i18n="tat.h.clickTxt">a palette item, then click the court to place it ·</span> <b data-i18n="tat.h.drag">Drag</b> <span data-i18n="tat.h.dragTxt">to move ·</span>
-    <b data-i18n="tat.h.rdrag">Right-drag</b> <span data-i18n="tat.h.rdragTxt">(or CAMERA mode) orbits the view ·</span> <b data-i18n="tat.h.scroll">Scroll</b> <span data-i18n="tat.h.scrollTxt">zooms where the mouse points ·</span> <b>2D⇄3D</b> <span data-i18n="tat.h.keeps">keeps the drill ·</span> <b data-i18n="tat.h.tab">TAB</b> <span data-i18n="tat.h.tabTxt">toggles straight line ·</span> <b>Q/E</b> <span data-i18n="tat.h.rotates">rotates ·</span> <b>+/−</b> <span data-i18n="tat.h.resizes">resizes ·</span> <b data-i18n="tat.h.del">Delete</b> <span data-i18n="tat.h.delTxt">removes</span> · <b data-i18n="tat.h.selDraw">SELECT</b> <span data-i18n="tat.h.selDrawTxt">click a stroke to move it; drag the white dot to bend it into a curve</span>
+    <b data-i18n="tat.h.rdrag">Right-drag</b> <span data-i18n="tat.h.rdragTxt">(or CAMERA mode) orbits the view ·</span> <b data-i18n="tat.h.pan">Drag the empty court</b> <span data-i18n="tat.h.panTxt">to slide the view ·</span> <b data-i18n="tat.h.scroll">Scroll</b> <span data-i18n="tat.h.scrollTxt">zooms where the mouse points ·</span> <b>2D⇄3D</b> <span data-i18n="tat.h.keeps">keeps the drill ·</span> <b data-i18n="tat.h.tab">TAB</b> <span data-i18n="tat.h.tabTxt">toggles straight line ·</span> <b>Q/E</b> <span data-i18n="tat.h.rotates">rotates ·</span> <b>+/−</b> <span data-i18n="tat.h.resizes">resizes ·</span> <b data-i18n="tat.h.del">Delete</b> <span data-i18n="tat.h.delTxt">removes</span> · <b data-i18n="tat.h.selDraw">SELECT</b> <span data-i18n="tat.h.selDrawTxt">click a stroke to move it; drag the white dot to bend it into a curve</span>
   </div>
 
   <div id="toast"></div>
@@ -2454,6 +2454,9 @@ try{ montaCoresChapeu(); }catch(e){ console.warn('cores do chapeu:', e); }
   selRing.rotation.z += 0.01;
   renderer.render(scene, activeCamera);
 })();
+
+/* dica de primeira vez: arrastar para deslizar a visao (12/12/2026) */
+setTimeout(function(){ try{ if(window.FXD) FXD.dica('tat_pan', TX('tat.tip.pan'), TX('tip.ok')); }catch(e){} }, 1600);
 
 /* cena inicial de demonstração */
 addObject('goleiro', -19.0, 0, Math.PI/2);
