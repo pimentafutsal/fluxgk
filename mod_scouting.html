@@ -132,6 +132,13 @@ html[data-fx-tema="escuro"] [style*="color:#1d4ed8"],html[data-fx-tema="escuro"]
 html[data-fx-tema="escuro"] svg [fill="#ffffff"],html[data-fx-tema="escuro"] svg [fill="#fff"],html[data-fx-tema="escuro"] svg [fill="#fafaf7"],html[data-fx-tema="escuro"] svg [fill="#FAFAF7"]{fill:var(--fx-surface)}
 html[data-fx-tema="escuro"] svg [fill="#0a0a0a"],html[data-fx-tema="escuro"] svg [fill="#0A0A0A"],html[data-fx-tema="escuro"] svg [fill="#111"]{fill:var(--fx-text)}
 html[data-fx-tema="escuro"] svg [stroke="#e5e5e5"],html[data-fx-tema="escuro"] svg [stroke="#d4d4d4"],html[data-fx-tema="escuro"] svg [stroke="#E5E5E5"]{stroke:var(--fx-line-2,#2e3440)}
+
+/* cabeçalho padrão (12/12/2026): abas em blocos */
+html[data-fx-tema] #nav{display:flex;gap:4px;align-items:center;padding:6px 0}
+html[data-fx-tema] #nav .ntab{min-height:38px;height:38px;border:0!important;border-radius:9px!important;padding:0 13px!important;font:600 14px var(--fx-font)!important;background:transparent!important;color:var(--fx-text-2)!important;white-space:nowrap;text-transform:none!important;letter-spacing:0!important;box-shadow:none;display:inline-flex;align-items:center;gap:6px}
+html[data-fx-tema] #nav .ntab.on{background:var(--fx-surface-2)!important;color:var(--fx-text)!important;box-shadow:inset 0 0 0 1px var(--fx-line)!important}
+html[data-fx-tema] #nav .ntab[data-p="ajustes"]{margin-left:auto;width:40px;padding:0!important;justify-content:center;border:1px solid var(--fx-line)!important}
+html[data-fx-tema] #nav .ntab[data-p="ajustes"]+div{margin-left:12px!important}
 </style>
 </head>
 <body>
@@ -969,6 +976,10 @@ function ligarEstrelas(){
 
 carregar();
 render();
+</script>
+<script>/* cabeçalho padrão: Ajustes vira ícone (12/12/2026) */
+(function(){ var b=document.querySelector('#nav .ntab[data-p="ajustes"]'); if(!b) return; var tx=b.textContent.trim();
+  b.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span class="fx-sr">'+tx+'</span>'; b.title=tx; b.setAttribute('aria-label',tx); })();
 </script>
 </body>
 </html>
