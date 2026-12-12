@@ -87,7 +87,7 @@
         });
         db.ref(_MPATH.gks).on('value',function(snap){var v=snap.val();if(v)ST.gks=Array.isArray(v)?v.filter(Boolean):Object.values(v);try{autoGks();}catch(e){}try{refreshAll();}catch(e){}});
         /* goleiros: vem do Load Control */
-        if(_MPATH.lcPlayers) db.ref(_MPATH.lcPlayers).on('value',function(snap){var v=snap.val();ST.lcGks=_gksDoLoadControl(v);ST.lcTodos=Object.values(v||{}).filter(function(p){return p&&p.name;}).map(function(p){return _normNome(p.name);});ST.lcStatus={};Object.values(v||{}).forEach(function(p){if(p&&p.name)ST.lcStatus[_normNome(p.name).toLowerCase()]=p.status||'ativo';});try{_coletaSeMudou();}catch(e){}try{autoGks();}catch(e){}try{renderUnif();}catch(e){}});
+        if(_MPATH.lcPlayers) _elencoLeve(db,_MPATH.lcPlayers,['name','status'],function(v){ST.lcGks=_gksDoLoadControl(v);ST.lcTodos=Object.values(v||{}).filter(function(p){return p&&p.name;}).map(function(p){return _normNome(p.name);});ST.lcStatus={};Object.values(v||{}).forEach(function(p){if(p&&p.name)ST.lcStatus[_normNome(p.name).toLowerCase()]=p.status||'ativo';});try{_coletaSeMudou();}catch(e){}try{autoGks();}catch(e){}try{renderUnif();}catch(e){}});
         if(_MPATH.statsComps) db.ref(_MPATH.statsComps).on('value',function(snap){var v=snap.val();ST.compsOutros=v?(Array.isArray(v)?v.filter(Boolean):Object.values(v)):[];try{populateAllSelects();}catch(e){}});
         db.ref(_MPATH.comps).on('value',function(snap){var v=snap.val();if(v)ST.comps=v;try{refreshAll();}catch(e){}});
         db.ref(_MPATH.opponents).on('value',function(snap){
@@ -729,6 +729,29 @@ function _preencheLista(id, itens){
   itens.slice().sort((a, b) => a.localeCompare(b)).forEach(v => { const o = document.createElement('option'); o.value = v; dl.appendChild(o); });
 }
 /* goleiros ativos do Load Control que ainda nao estao na lista */
+/* elenco do Load Control sem as fotos (12/12/2026): o no load/players traz as
+   fotos dentro (varios MB) e era baixado inteiro a cada abertura. Le so as
+   chaves (REST shallow) e escuta os campos pequenos de cada goleiro; se
+   falhar, cai na leitura completa de antes. */
+function _elencoLeve(db, base, campos, cb){
+  var P = {}, t = null;
+  function aplica(){ clearTimeout(t); t = setTimeout(function(){ cb(P); }, 60); }
+  function completo(){ db.ref(base).on('value', function(s){ P = s.val() || {}; aplica(); }); }
+  try{
+    var url = (firebase.app().options.databaseURL || '').replace(/\/$/, ''), u = firebase.auth().currentUser;
+    if(!url || !u || !window.fetch){ completo(); return; }
+    u.getIdToken().then(function(tk){ return fetch(url + '/' + base + '.json?shallow=true&auth=' + encodeURIComponent(tk)); })
+      .then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function(ch){
+        var ids = Object.keys(ch || {});
+        if(!ids.length){ P = {}; aplica(); return; }
+        ids.forEach(function(id){ campos.forEach(function(f){
+          db.ref(base + '/' + id + '/' + f).on('value', function(sn){ var v = sn.val(); P[id] = P[id] || {}; if(v == null) delete P[id][f]; else P[id][f] = v; aplica(); });
+        }); });
+      })
+      .catch(function(e){ console.warn('[FluxGK] elenco leve falhou, lendo completo', e); completo(); });
+  }catch(e){ completo(); }
+}
 function _gksDoLoadControl(players){
   return Object.values(players || {}).filter(p => p && p.name && (!p.status || p.status === 'ativo')).map(p => _normNome(p.name));
 }

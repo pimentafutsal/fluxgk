@@ -950,8 +950,7 @@ async function openStatList(kind){
       }).join('');
     }
     else{
-      var snap3=await _rtdb.ref(p+'/load/players').get();
-      var pl=snap3.val()||{};
+      var pl=await _goleirosLeve(p);   /* sem as fotos (12/12/2026) */
       var snap4=await _rtdb.ref(p+'/load/sessions').get();
       var sess=snap4.val()||{};
       var ids=Object.keys(pl);

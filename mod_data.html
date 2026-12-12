@@ -320,6 +320,13 @@ textarea{width:100%;resize:vertical;min-height:110px}
 
 /* ══ SQUAD ══ */
 .squad-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+/* aviso de fotos pesadas (12/12/2026) */
+.sq-otim{grid-column:1/-1;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 14px;border-radius:12px;background:var(--fx-surface,#fff);border:1px solid var(--fx-line,#dcdfe3);border-left:4px solid var(--fx-warn,#d97706)}
+.sq-otim .so-tx{flex:1 1 260px;display:flex;flex-direction:column;gap:3px;font-size:13px;line-height:1.45;color:var(--fx-text-2,#5f6570)}
+.sq-otim .so-tx b{font-size:14px;color:var(--fx-text,#0f1115)}
+.sq-otim .so-bt{min-height:38px;padding:0 16px;border-radius:10px;border:0;background:var(--fx-club,#1E4FFF);color:var(--fx-on-club,#fff);font:600 13px var(--fx-font,system-ui,sans-serif);cursor:pointer}
+.sq-otim .so-bt[disabled]{opacity:.6;cursor:progress}
+.sq-otim .so-bt:focus-visible{outline:2px solid var(--fx-club,#1E4FFF);outline-offset:2px}
 .sq-card{background:var(--bg);border:0.5px solid var(--bd);border-radius:var(--rl);overflow:hidden;transition:box-shadow .15s}
 .sq-card:hover{box-shadow:0 2px 12px rgba(0,0,0,.1)}
 .sq-photo{width:100%;aspect-ratio:1;overflow:hidden;cursor:pointer}
@@ -1490,6 +1497,71 @@ function squadCard(p){
     <div class="sq-btns">${botoes}</div>
   </div>`;
 }
+/* ═══ FOTOS LEVES (12/12/2026) ═════════════════════════════════════
+   As fotos iam do celular para o banco do jeito que saiam da camera
+   (varios MB cada) e todo modulo que lia o elenco baixava tudo.
+   - Foto nova: reduzida para no maximo 640 px (JPEG) antes de salvar.
+   - Fotos ja salvas: o botao "Otimizar fotos" no Elenco guarda o
+     original em users/{uid}/backups/fotos-originais/... e so depois
+     troca pela versao leve (se a copia falhar, a foto nao e trocada). */
+function _dTl(k,en,pt){ var I=window.FluxGKI18n, v=I?I.t(k,'\u0000'):'\u0000'; if(v!=='\u0000') return v; return (I&&I.getLang()==='pt')?pt:en; }
+function _reduzFoto(src,max,q){
+  max=max||640; q=q||0.82;
+  return new Promise(function(res){
+    if(!src||String(src).indexOf('data:image')!==0){ res(src); return; }
+    var img=new Image();
+    img.onload=function(){
+      try{
+        var w=img.naturalWidth||img.width, h=img.naturalHeight||img.height, k=Math.min(1,max/Math.max(w,h||1));
+        var c=document.createElement('canvas'); c.width=Math.max(1,Math.round(w*k)); c.height=Math.max(1,Math.round(h*k));
+        var x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(img,0,0,c.width,c.height);
+        var out=c.toDataURL('image/jpeg',q);
+        res(out&&out.length<String(src).length?out:src);   /* nunca fica maior que o original */
+      }catch(e){ res(src); }
+    };
+    img.onerror=function(){ res(src); };
+    img.src=src;
+  });
+}
+function _mb(n){ return (n/1048576).toLocaleString(undefined,{maximumFractionDigits:1}); }
+function _fotosPeso(){ var s=0; Object.values(ST.players||{}).forEach(function(p){ if(p&&p.photo) s+=String(p.photo).length; }); return s; }
+var _otimizando=false;
+function _otimBanner(){
+  var peso=_fotosPeso();
+  if(peso<1200000&&!_otimizando) return '';
+  return '<div class="sq-otim" id="sqOtim"><div class="so-tx"><b>'+_dTl('data.ph.heavyT','Photos are heavy','Fotos pesadas')+'</b><span>'+
+    _dTl('data.ph.heavyB','The squad photos take','As fotos do elenco ocupam')+' '+_mb(peso)+' MB '+
+    _dTl('data.ph.heavyB2','and slow down every module that reads the squad, above all on mobile data. Optimizing keeps a copy of each original in your backup.',
+                         'e deixam lentos os módulos que leem o elenco, principalmente no 4G. Ao otimizar, uma cópia de cada original fica guardada no seu backup.')+
+    '</span></div><button type="button" class="so-bt" onclick="otimizarFotos()"'+(_otimizando?' disabled':'')+'>'+
+    (_otimizando?_dTl('data.ph.working','Optimizing…','Otimizando…'):_dTl('data.ph.go','Optimize photos','Otimizar fotos'))+'</button></div>';
+}
+window.otimizarFotos=async function(){
+  if(_otimizando) return;
+  if(!_db||!_rf||!_uid){ showToast(_dTl('data.ph.noConn','No connection to the server. Try again when online.','Sem conexão com o servidor. Tente de novo quando estiver online.'),'err'); return; }
+  _otimizando=true; renderSquad();
+  var antes=_fotosPeso(), feitas=0, falhas=0;
+  var seg=(_base||'').split('/'), club=seg[3]||'clube', season=seg[4]||'temporada';
+  var ids=Object.keys(ST.players||{}).filter(function(id){ var p=ST.players[id]; return p&&p.photo&&String(p.photo).length>250000; });
+  for(var i=0;i<ids.length;i++){
+    var id=ids[i], p=ST.players[id], orig=p.photo;
+    try{
+      var leve=await _reduzFoto(orig,640,0.82);
+      if(!leve||leve===orig||leve.length>=orig.length) continue;
+      /* 1) copia do original (sem ela, nao troca) */
+      var bk='users/'+_uid+'/backups/fotos-originais/'+club+'/'+season+'/'+id;
+      await _rf.set(_rf.ref(_db,bk),{photo:orig,name:p.name||'',em:new Date().toISOString()});
+      /* 2) troca pela versao leve, no aparelho e na nuvem */
+      p.photo=leve; save();
+      await _rf.update(_rf.ref(_db,uPath('players/'+id)),{photo:leve});
+      feitas++;
+    }catch(e){ console.warn('[FluxGK] otimizar foto',id,e); if(p.photo!==orig){ p.photo=orig; save(); } falhas++; }
+  }
+  _otimizando=false; renderSquad(); try{ renderPSelect(); }catch(e){}
+  var depois=_fotosPeso();
+  if(falhas) showToast(_dTl('data.ph.partial','Some photos could not be optimized (they were kept as they were).','Algumas fotos não puderam ser otimizadas (ficaram como estavam).'),'err');
+  else showToast(feitas?(_dTl('data.ph.done','Photos optimized:','Fotos otimizadas:')+' '+_mb(antes)+' MB → '+_mb(depois)+' MB'):_dTl('data.ph.none','The photos are already light.','As fotos já estão leves.'));
+};
 function renderSquad(){
   const g=document.getElementById("squadGrid");if(!g)return;
   const todos=Object.values(ST.players);
@@ -1503,7 +1575,7 @@ function renderSquad(){
     html+=grupoHdr(TX("data.st.squadOut"),fora.length);
     fora.forEach(p=>{html+=squadCard(p);});
   }
-  g.innerHTML=html;
+  g.innerHTML=_otimBanner()+html;
 }
 function grupoHdr(t,n){
   return `<div class="sq-group"><span class="sq-group-t">${t}</span><span class="sq-group-l"></span><span class="sq-group-n">${n}</span></div>`;
@@ -1539,7 +1611,7 @@ window.closeAP=function(){document.getElementById("apOv").classList.remove("open
 window.apPh=function(e){
   const f=e.target.files[0];if(!f)return;
   const r=new FileReader();
-  r.onload=ev=>{_apPh=ev.target.result;const img=document.getElementById("apPhImg");img.src=_apPh;img.style.display="block";};
+  r.onload=ev=>{_reduzFoto(ev.target.result).then(u=>{_apPh=u;const img=document.getElementById("apPhImg");img.src=_apPh;img.style.display="block";});};
   r.readAsDataURL(f);
 };
 window.apOK=function(){
@@ -1754,8 +1826,8 @@ window.pmTab=function(tab,btn){
 window.pmChangePh=function(e){
   const f=e.target.files[0];if(!f||!_pmId)return;
   const r=new FileReader();
-  r.onload=ev=>{
-    const b64=ev.target.result;
+  r.onload=async ev=>{
+    const b64=await _reduzFoto(ev.target.result);   /* foto leve (12/12/2026) */
     ST.players[_pmId].photo=b64;save();
     const hero=document.getElementById("pmHero");
     hero.querySelectorAll("img.pm-hi").forEach(el=>el.remove());

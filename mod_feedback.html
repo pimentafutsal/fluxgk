@@ -898,6 +898,30 @@ document.addEventListener('change', (e) => {
 });
 
 /* ══ HUB + FIREBASE ══ */
+/* elenco do Load Control sem as fotos (12/12/2026): o no load/players traz as
+   fotos dentro (varios MB) e era baixado inteiro a cada abertura. Le so as
+   chaves (REST shallow) e escuta os campos pequenos de cada goleiro; se
+   falhar, cai na leitura completa de antes. */
+function _elencoLeve(db, base, campos, cb){
+  var P = {}, t = null;
+  function aplica(){ clearTimeout(t); t = setTimeout(function(){ cb(P); }, 60); }
+  function completo(){ db.ref(base).on('value', function(s){ P = s.val() || {}; aplica(); }); }
+  try{
+    var url = (firebase.app().options.databaseURL || '').replace(/\/$/, ''), u = firebase.auth().currentUser;
+    if(!url || !u || !window.fetch){ completo(); return; }
+    u.getIdToken().then(function(tk){ return fetch(url + '/' + base + '.json?shallow=true&auth=' + encodeURIComponent(tk)); })
+      .then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function(ch){
+        var ids = Object.keys(ch || {});
+        if(!ids.length){ P = {}; aplica(); return; }
+        ids.forEach(function(id){ campos.forEach(function(f){
+          db.ref(base + '/' + id + '/' + f).on('value', function(sn){ var v = sn.val(); P[id] = P[id] || {}; if(v == null) delete P[id][f]; else P[id][f] = v; aplica(); });
+        }); });
+      })
+      .catch(function(e){ console.warn('[FluxGK] elenco leve falhou, lendo completo', e); completo(); });
+  }catch(e){ completo(); }
+}
+
 function ld(src){ return new Promise((res, rej) => { const ex = document.querySelector('script[src="' + src + '"]'); if (ex && ex.dataset.loaded === '1'){ res(); return; } const s = document.createElement('script'); s.src = src; s.onload = () => { s.dataset.loaded = '1'; res(); }; s.onerror = () => rej(new Error('falhou: ' + src)); document.head.appendChild(s); }); }
 let _iniciado = false;
 async function iniciar(ctx){
@@ -909,7 +933,7 @@ async function iniciar(ctx){
   firebase.auth().onAuthStateChanged((u) => {
     if (!u){ console.error('[FluxGK] feedback: sem sessão. Abra pelo hub.'); return; }
     if (FB.user) return; FB.user = u;
-    ref(FB.base + '/load/players').on('value', (sn) => { const v = sn.val() || {}; FB.elenco = {}; Object.keys(v).forEach(k => { if (v[k] && v[k].name) FB.elenco[k] = { name: v[k].name, status: v[k].status || 'ativo', origem: v[k].origem || '' }; }); render(); });
+    _elencoLeve(FB.db, FB.base + '/load/players', ['name', 'status', 'origem'], (v) => { v = v || {}; FB.elenco = {}; Object.keys(v).forEach(k => { if (v[k] && v[k].name) FB.elenco[k] = { name: v[k].name, status: v[k].status || 'ativo', origem: v[k].origem || '' }; }); render(); });
     ref(P('config')).on('value', (sn) => { const v = sn.val(); if (v) FB.cfg = Object.assign({ modo: 'revisar', vocab: VOCAB_PADRAO.slice(), apelidos: {}, api: '/fb' }, v, { vocab: v.vocab ? arr(v.vocab) : VOCAB_PADRAO.slice() }); if (FB.aba !== 'ajustes') render(); });
     ref(P('sessoes')).on('value', (sn) => { const v = sn.val() || {}; const atual = FB.sessoes; FB.sessoes = {}; Object.keys(v).forEach(k => { FB.sessoes[k] = Object.assign({ id: k }, v[k]); if (FB.sessoes[k].extracao){ const x = FB.sessoes[k].extracao; x.goleiros = arr(x.goleiros).map(g => Object.assign(g, { itens: arr(g.itens) })); x.grupo = arr(x.grupo); x.conteudos = arr(x.conteudos).map(c => Object.assign(c, { goleiros: arr(c.goleiros) })); } }); Object.keys(atual).forEach(k => { if (!FB.sessoes[k] && atual[k] && atual[k].status === 'transcrevendo') FB.sessoes[k] = atual[k]; }); const foco = document.activeElement; if (!(foco && foco.closest && foco.closest('[data-sess]'))) render(); });
     ref(P('pendencias')).on('value', (sn) => { const v = sn.val() || {}; FB.pend = {}; Object.keys(v).forEach(k => { FB.pend[k] = Object.assign({}, v[k], { goleiros: arr(v[k].goleiros) }); }); if (FB.aba === 'conteudos' || FB.aba === 'relatorio') render(); });
