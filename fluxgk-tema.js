@@ -175,6 +175,65 @@
     return { refaz: function () { if (nav) monta(); } };
   }
 
+
+  /* ═══ ESC FECHA A JANELA ABERTA (12/12/2026) ══════════════════════
+     Nos modulos (html com data-fx-grupo), Esc fecha a janela/painel de
+     cima: aperta o botao de fechar dela (✕, Cancelar, Fechar...) ou, se
+     nao houver, clica no fundo escuro (o que ja fechava com o mouse).
+     Se o proprio modulo ja fechou com o Esc, nao faz nada. Ao fechar, o
+     foco volta para o botao que abriu. O Video Lab tem atalhos proprios
+     (html data-fx-esc="proprio") e fica de fora. */
+  (function escFecha() {
+    var JAN = '.overlay,.st-ov,.pm-ov,.ap-ov,.lib-ov,.modal-bg,[role="dialog"],[aria-modal="true"],.fx-folha.ab';
+    var volta = null;
+    function visivel(el) {
+      if (!el || !el.isConnected) return false;
+      var cs = getComputedStyle(el);
+      return cs.display !== 'none' && cs.visibility !== 'hidden' && cs.opacity !== '0' && (el.offsetWidth > 0 || el.offsetHeight > 0 || cs.position === 'fixed');
+    }
+    function topo() {
+      var l = Array.prototype.filter.call(document.querySelectorAll(JAN), function (el) {
+        return !el.closest('.fxd-fundo') && visivel(el);
+      });
+      if (!l.length) return null;
+      l.sort(function (a, b) { return (parseInt(getComputedStyle(a).zIndex, 10) || 0) - (parseInt(getComputedStyle(b).zIndex, 10) || 0); });
+      return l[l.length - 1];
+    }
+    function botaoFechar(j) {
+      var bs = j.querySelectorAll('button,[role="button"],a.modal-close,.modal-close');
+      for (var i = 0; i < bs.length; i++) {
+        var b = bs[i]; if (!visivel(b) || b.disabled) continue;
+        var tx = (b.textContent || '').replace(/\s+/g, ' ').trim();
+        var rot = ((b.getAttribute('aria-label') || '') + ' ' + (b.getAttribute('title') || '') + ' ' + (b.id || '') + ' ' + (b.className && b.className.baseVal === undefined ? b.className : '')).toLowerCase();
+        if (/^[✕×✖xX]$/.test(tx) || /^(cancelar|cancel|fechar|close)$/i.test(tx) || /(^|[\s_-])(close|fechar|cancel)/.test(rot)) return b;
+      }
+      return null;
+    }
+    function dentroDeJanela(el) { return el && el.closest && el.closest(JAN + ',.fxd-fundo'); }
+    document.addEventListener('focusin', function (e) { if (!dentroDeJanela(e.target)) volta = e.target; }, true);
+    document.addEventListener('pointerdown', function (e) { var b = e.target.closest && e.target.closest('button,a,[role="button"],[tabindex]'); if (b && !dentroDeJanela(b)) volta = b; }, true);
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      var h = document.documentElement;
+      if (!h.hasAttribute('data-fx-grupo') || h.getAttribute('data-fx-esc') === 'proprio') return;
+      if (document.querySelector('.fxd-fundo')) return;                 /* janela do FXD cuida do proprio Esc */
+      var j = topo(); if (!j) return;
+      setTimeout(function () {                                          /* o modulo ja fechou? entao nada */
+        if (!visivel(j) || (j.classList.contains('fx-folha') && !j.classList.contains('ab'))) return;
+        if (j.classList.contains('fx-folha')) { var s = document.querySelector('.fx-folha-scrim'); if (s) s.click(); }
+        else {
+          var b = botaoFechar(j);
+          if (b) b.click();
+          else j.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));   /* fecha pelo fundo */
+        }
+        setTimeout(function () {
+          var a = document.activeElement;
+          if ((!a || a === document.body || !visivel(a)) && volta && volta.isConnected && visivel(volta)) { try { volta.focus(); } catch (er) {} }
+        }, 30);
+      }, 0);
+    });
+  })();
+
   window.FXT = { tons: tons, acento: acento, aplicar: aplicar, estado: function () { return { tema: estado.tema, cor: estado.cor }; },
     esqueleto: esqueleto, pronto: pronto, vazio: vazio, abasCelular: abasCelular, reduz: reduz };
 })();
