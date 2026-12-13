@@ -42,8 +42,68 @@
     return (h ? h + ':' + ('0' + m).slice(-2) : m) + ':' + ('0' + x).slice(-2);
   }
 
+  /* ── FILA LOCAL (13/12/2026) ─────────────────────────────────────
+     Toda gravação passa por aqui. Ela vale na hora na tela (o Firebase
+     aplica localmente) e fica numa fila guardada NESTE APARELHO até o
+     servidor confirmar. Sem internet, a nota não se perde: ao abrir o
+     Video Lab ou o Feedback de novo, a fila é reenviada sozinha.
+     Cada nota mostra "enviando…" / "aguardando conexão" / "salvo".   */
+  var FILA = { itens: {}, on: true, ouv: [], soMemoria: false, chave: null };
+  function filaChave() { return 'fluxgk_cad_fila::' + C.base; }
+  function filaGuarda() {
+    if (!FILA.chave) return;
+    try {
+      var ks = Object.keys(FILA.itens);
+      if (ks.length) localStorage.setItem(FILA.chave, JSON.stringify(FILA.itens)); else localStorage.removeItem(FILA.chave);
+      FILA.soMemoria = false;
+    } catch (e) { FILA.soMemoria = true; }
+  }
+  function estado() {
+    var nids = {}, n = 0;
+    Object.keys(FILA.itens).forEach(function (k) { n++; (FILA.itens[k].nids || []).forEach(function (x) { nids[x] = 1; }); });
+    return { pendentes: n, notas: Object.keys(nids).length, nids: nids, conectado: FILA.on, soMemoria: FILA.soMemoria };
+  }
+  function avisa() {
+    var e = estado();
+    FILA.ouv.forEach(function (cb) { try { cb(e); } catch (x) {} });
+    try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'FLUXGK_CADERNO_PEND', n: e.pendentes, notas: e.notas }, '*'); } catch (x) {}
+  }
+  function aoMudar(cb) { FILA.ouv.push(cb); }
+  function envia(id) {
+    var it = FILA.itens[id]; if (!it || !C.db) return;
+    ref('/').update(it.upd).then(function () {
+      delete FILA.itens[id]; filaGuarda(); avisa();
+    }, function (e) {
+      /* recusado pelo servidor (permissão): não adianta tentar de novo */
+      console.error('[FluxGK] caderno: gravação recusada', e);
+      delete FILA.itens[id]; filaGuarda(); avisa();
+      try { if (window.FXD) FXD.aviso(tl('fxc.recusado', 'The server refused to save a notebook change: ', 'O servidor recusou salvar uma alteração do caderno: ') + (e && e.message || e), 'erro'); } catch (x) {}
+    });
+  }
+  /* grava: vale na tela já; o servidor confirma depois (a fila acompanha) */
+  function escreve(upd, nids) {
+    var id = novoId('w');
+    FILA.itens[id] = { upd: upd, nids: nids || [], em: Date.now() };
+    filaGuarda(); avisa(); envia(id);
+    return Promise.resolve();
+  }
+  window.addEventListener('beforeunload', function (e) {
+    if (!Object.keys(FILA.itens).length) return;
+    e.preventDefault(); e.returnValue = '';
+    return '';
+  });
+
   function iniciar(o) {
+    var mesmo = C.db === o.db && C.base === o.base;
     C.db = o.db; C.base = o.base;
+    if (!mesmo && C.db && C.base) {
+      FILA.chave = filaChave();
+      /* reenvia o que ficou de uma vez anterior sem conexão */
+      try { var v = JSON.parse(localStorage.getItem(FILA.chave) || 'null'); if (v && typeof v === 'object') Object.keys(v).forEach(function (k) { if (!FILA.itens[k]) FILA.itens[k] = v[k]; }); } catch (e) {}
+      Object.keys(FILA.itens).forEach(envia);
+      try { ref('.info/connected').on('value', function (sn) { FILA.on = sn.val() !== false; avisa(); }); } catch (e) {}
+      avisa();
+    }
     if (o.api) C.api = o.api;
     if (o.palavras) C.palavras = o.palavras;
     /* endereço do serviço e vocabulário vêm dos Ajustes do Feedback */
@@ -122,13 +182,16 @@
     var id = novoId('c'), agora = Date.now();
     var c = { id: id, tipo: o.tipo || 'jogo', titulo: String(o.titulo || '').slice(0, 90), data: o.data || hoje(), criadoEm: agora, atualizadoEm: agora, status: 'aberto' };
     if (o.video && o.video.chave) c.video = { chave: o.video.chave, nome: String(o.video.nome || '').slice(0, 120) };
-    return ref(P(id)).set(c).then(function () { return c; });
+    var u = {}; u[P(id)] = c;
+    return escreve(u, []).then(function () { return c; });
   }
   function atualizar(cid, campos) {
-    var u = Object.assign({}, campos, { atualizadoEm: Date.now() });
-    return ref(P(cid)).update(u);
+    var u = {};
+    Object.keys(campos).forEach(function (k) { u[P(cid + '/' + k)] = campos[k]; });
+    u[P(cid + '/atualizadoEm')] = Date.now();
+    return escreve(u, []);
   }
-  function apagar(cid) { return ref(P(cid)).remove(); }
+  function apagar(cid) { var u = {}; u[P(cid)] = null; return escreve(u, []); }
   function addNota(cid, n) {
     var id = novoId('n');
     var nota = { id: id, criadoEm: Date.now(), tipo: n.tipo || 'texto', texto: String(n.texto || '').slice(0, 4000), estado: n.estado || 'ok' };
@@ -140,15 +203,15 @@
     upd[P(cid + '/notas/' + id)] = nota;
     upd[P(cid + '/atualizadoEm')] = Date.now();
     upd[P(cid + '/status')] = 'aberto';
-    return ref('/').update(upd).then(function () { return nota; });
+    return escreve(upd, [id]).then(function () { return nota; });
   }
   function editarNota(cid, nid, campos) {
     var upd = {};
     Object.keys(campos).forEach(function (k) { upd[P(cid + '/notas/' + nid + '/' + k)] = campos[k]; });
     upd[P(cid + '/atualizadoEm')] = Date.now();
-    return ref('/').update(upd);
+    return escreve(upd, [nid]);
   }
-  function apagarNota(cid, nid) { return ref(P(cid + '/notas/' + nid)).remove(); }
+  function apagarNota(cid, nid) { var u = {}; u[P(cid + '/notas/' + nid)] = null; return escreve(u, []); }
   function blobParaDataURL(b) { return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(r.result); }; r.onerror = rej; r.readAsDataURL(b); }); }
   /* nota de voz: entra na hora como "transcrevendo" (com o áudio guardado);
      quando o texto volta, o áudio sai. Se falhar, fica "erro" e dá para
@@ -230,7 +293,12 @@
     } catch (e) { completo(); }
   }
 
-  window.FXC = { iniciar: iniciar, pronto: pronto, fmtT: fmtT, hoje: hoje, arr: arr, transcrever: transcrever,
+  /* texto curto do estado de uma nota: '' (salva) · enviando · aguardando conexão */
+  function estadoNota(nid) {
+    var e = estado(); if (!e.nids[nid]) return 'salvo';
+    return e.conectado ? 'enviando' : 'espera';
+  }
+  window.FXC = { estado: estado, estadoNota: estadoNota, aoMudar: aoMudar, iniciar: iniciar, pronto: pronto, fmtT: fmtT, hoje: hoje, arr: arr, transcrever: transcrever,
     gravar: gravar, gravando: gravando, cancelarGravacao: cancelarGravacao,
     criar: criar, atualizar: atualizar, apagar: apagar, addNota: addNota, addVoz: addVoz, editarNota: editarNota, apagarNota: apagarNota,
     tentarDeNovo: tentarDeNovo, avulsoDoMes: avulsoDoMes, notasOrdenadas: notasOrdenadas, compilar: compilar, notaDaCitacao: notaDaCitacao,

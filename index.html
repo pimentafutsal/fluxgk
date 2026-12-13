@@ -309,7 +309,7 @@ html,body{height:100%;background:#0a0a0a;font-family:'Space Grotesk',sans-serif;
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 </style>
-<script src="fluxgk-i18n.js?v=17285f79"></script>
+<script src="fluxgk-i18n.js?v=c21c5aff"></script>
 <script src="fluxgk-dialogo.js?v=9e2668f3"></script>   <!-- janelas no visual do sistema (12/12/2026) -->
 <script src="fluxgk-tema.js?v=87c9a2e8"></script>  <!-- base comum: tema e tons da cor do clube -->
 </head>
@@ -1371,6 +1371,7 @@ window.addEventListener('message',function(e){
   if(e.data.type==='FLUXGK_STAT_UPDATE')loadStats();
   if(e.data.type==='FLUXGK_MODULE_READY')pushContext(e.source);
   if(e.data.type==='FLUXGK_COLETA')_coletaMuda(!!e.data.ativa,+e.data.salvoEm||0);
+  if(e.data.type==='FLUXGK_CADERNO_PEND')_cadPendMuda(+e.data.n||0,+e.data.notas||0);
   /* modulo pede para preencher a janela (tela cheia sem a API — evita a tela fantasma no macOS) */
   if(e.data.type==='FLUXGK_VIDEO_MAXIMIZE'){var fr=document.getElementById('mfrm');if(fr)fr.classList.toggle('vidmax',!!e.data.on);}
 });
@@ -1425,6 +1426,9 @@ function _orbFecha(){
   an.onfinish=function(){ ov.remove(); };
 }
 function openModule(key){
+  /* outro modulo descarrega o atual: se houver nota do caderno sem subir, pergunta */
+  if(_cadPend>0&&!openModule._ok){ _cadConfirma(function(){ openModule._ok=true; try{ openModule(key); }finally{ openModule._ok=false; } }); return; }
+  _cadPend=0; _cadPendNotas=0;
   _modAberto=key; _conn.coleta=false; _conn.salvoEm=0; _connPinta();
   if(!dataPath()){showToast(TX('hub.msg.clubSeasonFirst'));openSwitch();return;}
   var m=MODS.filter(function(x){return x.k===key;})[0];
@@ -1441,7 +1445,7 @@ function openModule(key){
   fr.src=MOD_FILES[key]+(MOD_FILES[key].indexOf('?')<0?'?':'&')+'v='+Date.now();
   showScreen('module');
 }
-function closeModule(){ if(_fsEl()){var exit=document.exitFullscreen||document.webkitExitFullscreen;if(exit){try{exit.call(document);}catch(e){}}} if(_verNova&&_verNova!==_verCarregada){_verRecarrega(_verNova);return;} showScreen('home');loadStats();_orbFecha();try{_hojePinta();}catch(e){}}
+function closeModule(){ if(_cadPend>0&&!closeModule._ok){ _cadConfirma(function(){ closeModule._ok=true; try{ closeModule(); }finally{ closeModule._ok=false; } }); return; } _cadPend=0; _cadPendNotas=0; if(_fsEl()){var exit=document.exitFullscreen||document.webkitExitFullscreen;if(exit){try{exit.call(document);}catch(e){}}} if(_verNova&&_verNova!==_verCarregada&&!(_cadPend>0)){_verRecarrega(_verNova);return;} showScreen('home');loadStats();_orbFecha();try{_hojePinta();}catch(e){}}
 
 /* ---------- VERSÃO: nunca rodar código velho ----------
    No iPhone/iPad, o app salvo na tela de início pode ficar dias suspenso
@@ -1470,6 +1474,23 @@ function _connPinta(){
   else dica=_hubTl('hub.conn.on','Connected to the server','Conectado ao servidor');
   el.className='mconn '+st; tx.textContent=msg; el.title=dica; el.setAttribute('aria-label',(msg?msg+'. ':'')+dica);
 }
+/* ── notas do caderno ainda nao confirmadas pelo servidor (13/12/2026) ──
+   O Video Lab / Feedback avisam quantas gravacoes faltam subir. Enquanto
+   houver alguma: voltar ao hub ou trocar de modulo pergunta antes (o
+   modulo e descarregado), a atualizacao automatica de versao espera e
+   fechar a pagina pede confirmacao. */
+var _cadPend=0,_cadPendNotas=0;
+function _cadPendMuda(n,notas){
+  var antes=_cadPend; _cadPend=n; _cadPendNotas=notas;
+  if(antes>0&&!n&&_verNova&&_verNova!==_verCarregada) _verAviso(_verNova,false);
+}
+function _cadConfirma(segue){
+  var q=_hubTl('hub.cad.pendQ','{n} notebook note(s) have not reached the server yet (no connection). They stay saved on this device and upload by themselves when you open the Video Lab or Feedback again with internet. Leave anyway?','{n} nota(s) do caderno ainda não chegaram ao servidor (sem conexão). Elas ficam guardadas neste aparelho e sobem sozinhas quando você abrir o Video Lab ou o Feedback de novo com internet. Sair mesmo assim?').replace('{n}',_cadPendNotas||_cadPend);
+  var ok=_hubTl('hub.cad.sair','Leave anyway','Sair mesmo assim'), fica=_hubTl('hub.cad.ficar','Stay','Ficar');
+  if(window.FXD&&FXD.confirmar) FXD.confirmar(q,{ok:ok,cancelar:fica}).then(function(s){ if(s) segue(); });
+  else if(confirm(q)) segue();
+}
+window.addEventListener('beforeunload',function(e){ if(_cadPend>0){ e.preventDefault(); e.returnValue=''; return ''; } });
 function _coletaMuda(ativa,salvoEm){
   var antes=_conn.coleta; _conn.coleta=ativa; _conn.salvoEm=salvoEm; _connPinta();
   /* coleta salva com versao nova esperando: agora pode atualizar (com aviso de 60 s) */
@@ -1518,7 +1539,7 @@ function _verConfere(retomou){
     _verNova=v;
     var noHub=!document.querySelector('#scr-module.active');
     /* voltou para o app agora (ninguém digitando) ou está no hub: recarrega já */
-    if(_conn.coleta&&!noHub){ _verAviso(v,true); return; }   /* coleta aberta: espera */
+    if((_conn.coleta&&!noHub)||_cadPend>0){ _verAviso(v,true); return; }   /* coleta aberta ou nota do caderno sem subir: espera */
     if(retomou||noHub) _verRecarrega(v); else _verAviso(v);
   });
 }

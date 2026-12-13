@@ -124,6 +124,15 @@
   #cadBtn.on{border-color:var(--fx-club,var(--blue));color:var(--fx-club,var(--blue))}
   #cadBtn em{font:600 11px var(--fx-mono,monospace);font-style:normal}
   .smark.cad{background:var(--fx-warn,#f59e0b)!important;border-radius:2px}
+  /* salvo / enviando (13/12/2026) */
+  .cad-h .st{margin-left:auto;font-size:11.5px;font-weight:600;color:var(--fx-text-2,var(--muted))}
+  .cad-h .st.ok{color:var(--fx-ok,#16a34a)}
+  .cad-h .st.warn{color:var(--fx-warn,#d97706)}
+  .cad-h .st:not(:empty)+.n{margin-left:0}
+  .cad-nota .sv{display:inline-flex;align-items:center;gap:3px}
+  .cad-nota .sv.ok{color:var(--fx-ok,#16a34a);opacity:.8}
+  .cad-nota .sv.espera{color:var(--fx-warn,#d97706);font-weight:600}
+  #cadBtn.pend em{color:var(--fx-warn,#d97706)}
   /* telas medias: a coluna dos lances estreita para o video nao encolher demais */
   @media (max-width:1400px){ body.cad-on #lmLayout{grid-template-columns:minmax(220px,280px) minmax(0,1fr) 300px} }
   /* iPad em pe e janelas estreitas: o caderno desce para baixo do video */
@@ -1091,9 +1100,9 @@ html[data-fx-tema] nav#tabs .tabbtn{min-height:38px;height:38px;border:0!importa
 html[data-fx-tema] nav#tabs .tabbtn.active{background:var(--fx-surface-2)!important;color:var(--fx-text)!important;box-shadow:inset 0 0 0 1px var(--fx-line)!important}
 html[data-fx-tema] nav#tabs #navHome{width:38px;padding:0!important;justify-content:center;font-size:16px!important}
 </style>
-<script src="fluxgk-i18n.js?v=17285f79"></script>
+<script src="fluxgk-i18n.js?v=c21c5aff"></script>
 <script src="fluxgk-dialogo.js?v=9e2668f3"></script>   <!-- dica de primeira vez (12/12/2026) -->
-<script src="fluxgk-caderno.js?v=9fdae2e7"></script>  <!-- caderno de feedback (13/12/2026) -->
+<script src="fluxgk-caderno.js?v=e8ea6161"></script>  <!-- caderno de feedback (13/12/2026) -->
 <script src="fluxgk-icones.js?v=334cb7aa"></script>  <!-- icones de linha (visual) -->
 </head>
 <body>
@@ -1330,7 +1339,7 @@ html[data-fx-tema] nav#tabs #navHome{width:38px;padding:0!important;justify-cont
     </div><!-- /lmCenter -->
     <aside id="lmCad" aria-label="Caderno de feedback">
       <div class="cad-h">
-        <div class="l1"><span class="k" id="cadK">Caderno de feedback</span><span class="n" id="cadN">0</span>
+        <div class="l1"><span class="k" id="cadK">Caderno de feedback</span><span class="st" id="cadSt" aria-live="polite"></span><span class="n" id="cadN">0</span>
           <button class="x" id="cadFecha" title="Fechar o caderno"><svg class="fx-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
         <div class="l2"><select id="cadSel"></select><button class="ren" id="cadRen">Renomear</button></div>
       </div>
@@ -12622,6 +12631,7 @@ try{ FXT.abasCelular({cont:'nav#tabs',btn:'.tabbtn',ativo:'active',fixas:[1,4,5,
     pintaSel();
     var c = cadAtual(), ns = c ? FXC.notasOrdenadas(c) : [];
     $c('cadN').textContent = ns.length;
+    pintaSalvo();
     $c('cadBtnN').textContent = ns.length ? String(ns.length) : '';
     if (!S.ligado){ box.innerHTML = '<div class="cad-vazio">' + esc(L('fxc.semNuvem', 'Open the Video Lab from the hub to use the notebook.', 'Abra o Video Lab pelo hub para usar o caderno.')) + '</div>'; }
     else if (!ns.length){
@@ -12634,13 +12644,28 @@ try{ FXT.abasCelular({cont:'nav#tabs',btn:'.tabbtn',ativo:'active',fixas:[1,4,5,
         var corpo = n.estado === 'transcrevendo' ? '<i style="color:var(--fx-text-2,#888)">' + esc(L('fxc.transcrevendo', 'transcribing…', 'transcrevendo…')) + '</i>' : esc(n.texto || '');
         var er = n.estado === 'erro' ? '<span class="er">' + esc(L('fxc.falhou', 'transcription failed', 'a transcrição falhou')) + '</span><button type="button" class="mini2" data-retry="' + esc(n.id) + '">' + esc(L('fxc.tentar', 'Try again', 'Tentar de novo')) + '</button>' : '';
         var tc = n.tv != null ? '<button type="button" class="tc" data-tv="' + n.tv + '" title="' + esc(outroV ? (c.video.nome || '') : L('fxc.irLance', 'Go to the play', 'Ir ao lance')) + '">' + FXC.fmtT(n.tv) + '</button>' : '<span class="tc sem">—</span>';
-        return '<div class="cad-nota' + (n.id === S.novo ? ' novo' : '') + '" data-n="' + esc(n.id) + '">' + tc + '<div class="tx">' + corpo + '<div class="meta">' + gk + '<span>' + esc(orig) + '</span>' + er + '</div></div>'
+        var stN = FXC.estadoNota(n.id);
+        var sv = stN === 'salvo' ? '<span class="sv ok"><svg class="fx-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="width:12px;height:12px"><path d="M5 12l5 5 9-10"/></svg>' + esc(L('fxc.salvo', 'saved', 'salvo')) + '</span>'
+          : '<span class="sv ' + stN + '">' + esc(stN === 'espera' ? L('fxc.espera', 'waiting for connection', 'aguardando conexão') : L('fxc.enviando', 'sending…', 'enviando…')) + '</span>';
+        return '<div class="cad-nota' + (n.id === S.novo ? ' novo' : '') + '" data-n="' + esc(n.id) + '">' + tc + '<div class="tx">' + corpo + '<div class="meta">' + gk + '<span>' + esc(orig) + '</span>' + sv + er + '</div></div>'
           + '<button type="button" class="del" data-del="' + esc(n.id) + '" title="' + esc(L('fxc.apagar', 'Delete note', 'Apagar nota')) + '"><svg class="fx-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
       }).join('');
       if (S.novo){ var nv = box.querySelector('.cad-nota.novo'); if (nv && nv.scrollIntoView) nv.scrollIntoView({ block: 'nearest' }); S.novo = null; }
     }
     try { pintaMarcas(); } catch (e) {}
   }
+  /* resumo no topo: Tudo salvo · Enviando… · N aguardando conexão */
+  function pintaSalvo(){
+    var el = $c('cadSt'), b = $c('cadBtn'); if (!el) return;
+    if (!S.ligado){ el.textContent = ''; el.className = 'st'; return; }
+    var e = FXC.estado();
+    if (!e.pendentes){ el.textContent = L('fxc.tudoSalvo', 'All saved', 'Tudo salvo'); el.className = 'st ok'; }
+    else if (!e.conectado){ el.textContent = e.notas ? L('fxc.nEspera', '{n} waiting for connection', '{n} aguardando conexão').replace('{n}', e.notas) : L('fxc.esperaCurto', 'Waiting for connection', 'Aguardando conexão'); el.className = 'st warn'; }
+    else { el.textContent = L('fxc.enviandoCurto', 'Sending…', 'Enviando…'); el.className = 'st'; }
+    el.title = e.pendentes ? L('fxc.esperaT', 'Without internet, notes stay saved on this device and upload by themselves when the connection returns, or when you open the Video Lab or Feedback again.', 'Sem internet, as notas ficam guardadas neste aparelho e sobem sozinhas quando a conexão voltar, ou quando você abrir o Video Lab ou o Feedback de novo.') : L('fxc.salvoT', 'Every note in this notebook has reached the server.', 'Todas as notas deste caderno chegaram ao servidor.');
+    if (b) b.classList.toggle('pend', e.pendentes > 0 && !e.conectado);
+  }
+  FXC.aoMudar(function () { pinta(); });
   window._cadMarcas = function (box, a, z) {
     if (!S.on) return;
     var c = cadAtual(); if (!c || !c.video || c.video.chave !== chave()) return;

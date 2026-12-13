@@ -8,9 +8,9 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<script src="fluxgk-i18n.js?v=17285f79"></script>
+<script src="fluxgk-i18n.js?v=c21c5aff"></script>
 <script src="fluxgk-dialogo.js?v=9e2668f3"></script>   <!-- janelas no visual do sistema (12/12/2026) -->
-<script src="fluxgk-caderno.js?v=9fdae2e7"></script>   <!-- caderno de feedback (13/12/2026) -->
+<script src="fluxgk-caderno.js?v=e8ea6161"></script>   <!-- caderno de feedback (13/12/2026) -->
 <script src="fluxgk-icones.js?v=334cb7aa"></script>  <!-- icones de linha e pontos de estado (visual) -->
 <link rel="stylesheet" href="fluxgk-tema.css?v=7c21ee64">   <!-- base comum (07/12/2026) -->
 <script src="fluxgk-tema.js?v=87c9a2e8"></script>
@@ -94,6 +94,8 @@ textarea{width:100%;resize:vertical}
 .cnota .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px;font-size:12px;color:var(--fx-text-2,var(--muted))}
 .cnota .gkt{font-weight:700;padding:1px 7px;border-radius:999px;background:color-mix(in srgb,var(--gkc) 18%,transparent);color:var(--gkc)}
 .cnota .er{color:var(--crit);font-weight:600}
+.cnota .sv{display:inline-flex;align-items:center;gap:3px}.cnota .sv.ok{color:var(--good);opacity:.85}.cnota .sv.espera{color:var(--warn);font-weight:600}
+.cadst{font-size:12px;font-weight:600;color:var(--fx-text-2,var(--muted))}.cadst.ok{color:var(--good)}.cadst.warn{color:var(--warn)}
 .tvb{display:inline-block;font:600 11px 'JetBrains Mono',monospace;color:var(--fx-club,var(--accent));border:1px solid currentColor;border-radius:5px;padding:0 5px;margin:4px 6px 0 0;vertical-align:1px}
 .cnota .btn.ico{border-color:transparent!important;background:transparent!important;color:var(--fx-text-2,var(--muted))!important;box-shadow:none!important}
 .cnota .btn.ico:hover{color:var(--crit)!important}
@@ -254,7 +256,7 @@ const D = {
     ajApel:'Apelidos dos goleiros', ajApelD:'Como você chama cada um no áudio (separe por vírgula).', ajApi:'Endereço do serviço', salvar:'Salvar', salvo:'Salvo.',
     publicado:'Publicado no Perfil e em Conteúdos.', descartadoQ:'Descartar este feedback? O que foi publicado no Perfil e em Conteúdos sai também.', erroServ:'O serviço de feedback não respondeu: ',
     perfilAviso:'Atualizar a publicação reescreve a entrada deste dia no diário do Perfil.', cycle:'Feedback pós-treino', grupoNotas:'Grupo', semCitacao:'(sem citação)',
-    tentar:'Tentar de novo', enviarArq:'Enviar arquivo', duracao:'duração', itens:'itens', repetidos:'Já dito em dias anteriores', ultimo:'último', desde:'desde', tCad:'Cadernos', cTJogo:'Jogo', cTTreino:'Treino', cTAvulso:'Notas avulsas', cNotaSolta:'Nota solta', cAberto:'aberto', cAbertos:'Abertos', cOrganizados:'Organizados', cNota:'nota', cNotas:'notas', cComVideo:'com vídeo', cVideo:'Vídeo', cVazioLista:'Nenhum caderno ainda. Crie um caderno de jogo ou de treino, ou escreva uma nota solta. As notas feitas no Video Lab também aparecem aqui.', cExplica:'Cada jogo, treino ou mês de notas soltas é um caderno. Acrescente notas escritas ou trechos curtos de voz quando quiser; as notas feitas no Video Lab guardam o tempo do vídeo. Quando terminar, "Organizar com o agente" separa tudo por goleiro, grupo e conteúdos a trabalhar e manda para o Perfil.', cTituloPh:'Nome do caderno', cTipo:'Tipo', cOrganizar:'Organizar com o agente', cReorganizar:'Organizar de novo', cVerPublicado:'Ver o que foi publicado', cAbrirRevisao:'Abrir a revisão', cApagarCad:'Apagar caderno', cApagarCadQ:'Apagar este caderno e as {n} notas dele?', cApagarCadPub:'O que já foi publicado no Perfil continua lá (para tirar, descarte a sessão no Histórico).', cOrganizadoAviso:'Organizado. Notas novas reabrem o caderno; organize de novo para atualizar o Perfil.', cNovasNotas:'Há notas depois da última organização: organize de novo para incluí-las.', cPh:'Escreva uma nota e aperte Enter (Shift+Enter quebra a linha)', cMicT:'Gravar uma nota de voz', cDica:'Toque no nome do goleiro antes de salvar para ligar a nota a ele. As notas de voz são transcritas na hora.', cSemNotas:'Ainda não há notas neste caderno.', cVoz:'voz', cEscrita:'escrita', cTranscrevendo:'transcrevendo…', cFalhou:'a transcrição falhou', cEditar:'Editar nota', cApagarNota:'Apagar nota', cApagarNotaQ:'Apagar esta nota?', cNovoJogoQ:'Nome do caderno do jogo (ex.: Semey x Kairat):', cNovoTreinoQ:'Nome do caderno do treino:', cCriar:'Criar', cGravando:'Gravando', cParar:'toque de novo para parar', cErroTr:'A nota foi guardada, mas a transcrição falhou: ', cDoCaderno:'Do caderno', cAbrirCad:'Abrir caderno'
+    tentar:'Tentar de novo', enviarArq:'Enviar arquivo', duracao:'duração', itens:'itens', repetidos:'Já dito em dias anteriores', ultimo:'último', desde:'desde', tCad:'Cadernos', cTJogo:'Jogo', cTTreino:'Treino', cTAvulso:'Notas avulsas', cNotaSolta:'Nota solta', cAberto:'aberto', cAbertos:'Abertos', cOrganizados:'Organizados', cNota:'nota', cNotas:'notas', cComVideo:'com vídeo', cVideo:'Vídeo', cVazioLista:'Nenhum caderno ainda. Crie um caderno de jogo ou de treino, ou escreva uma nota solta. As notas feitas no Video Lab também aparecem aqui.', cExplica:'Cada jogo, treino ou mês de notas soltas é um caderno. Acrescente notas escritas ou trechos curtos de voz quando quiser; as notas feitas no Video Lab guardam o tempo do vídeo. Quando terminar, "Organizar com o agente" separa tudo por goleiro, grupo e conteúdos a trabalhar e manda para o Perfil.', cTituloPh:'Nome do caderno', cTipo:'Tipo', cOrganizar:'Organizar com o agente', cReorganizar:'Organizar de novo', cVerPublicado:'Ver o que foi publicado', cAbrirRevisao:'Abrir a revisão', cApagarCad:'Apagar caderno', cApagarCadQ:'Apagar este caderno e as {n} notas dele?', cApagarCadPub:'O que já foi publicado no Perfil continua lá (para tirar, descarte a sessão no Histórico).', cOrganizadoAviso:'Organizado. Notas novas reabrem o caderno; organize de novo para atualizar o Perfil.', cNovasNotas:'Há notas depois da última organização: organize de novo para incluí-las.', cPh:'Escreva uma nota e aperte Enter (Shift+Enter quebra a linha)', cMicT:'Gravar uma nota de voz', cDica:'Toque no nome do goleiro antes de salvar para ligar a nota a ele. As notas de voz são transcritas na hora.', cSemNotas:'Ainda não há notas neste caderno.', cVoz:'voz', cEscrita:'escrita', cTranscrevendo:'transcrevendo…', cFalhou:'a transcrição falhou', cEditar:'Editar nota', cApagarNota:'Apagar nota', cApagarNotaQ:'Apagar esta nota?', cNovoJogoQ:'Nome do caderno do jogo (ex.: Semey x Kairat):', cNovoTreinoQ:'Nome do caderno do treino:', cCriar:'Criar', cGravando:'Gravando', cParar:'toque de novo para parar', cErroTr:'A nota foi guardada, mas a transcrição falhou: ', cDoCaderno:'Do caderno', cAbrirCad:'Abrir caderno', cSalvo:'salvo', cEnviando:'Enviando…', cEspera:'Aguardando conexão', cTudoSalvo:'Tudo salvo', cNEspera:'{n} aguardando conexão', cEsperaT:'Sem internet, as notas ficam guardadas neste aparelho e sobem sozinhas quando a conexão voltar.'
   },
   en: {
     semMencao:'No recent mention', arquivadoMao:'collapsed by you', diasSem:'days without mention', manterAtivo:'keep active', recolher:'collapse', soltar:'unpin', ajDorm:'No recent mention', ajDormD:'A theme not mentioned for more than this number of days goes to the collapsed block "No recent mention". Nothing is deleted; it comes back when you mention it again. Each theme can be collapsed right away or kept active (pinned).', dias:'days',
@@ -280,7 +282,7 @@ const D = {
     ajApel:'Goalkeeper nicknames', ajApelD:'How you call each one in the audio (comma separated).', ajApi:'Service address', salvar:'Save', salvo:'Saved.',
     publicado:'Published to the Profile and To work on.', descartadoQ:'Discard this feedback? What was published to the Profile and To work on is removed too.', erroServ:'The feedback service did not respond: ',
     perfilAviso:'Updating the publication rewrites this day’s entry in the Profile log.', cycle:'Post-training feedback', grupoNotas:'Group', semCitacao:'(no excerpt)',
-    tentar:'Try again', enviarArq:'Send file', duracao:'length', itens:'items', repetidos:'Already said on previous days', ultimo:'last', desde:'since', tCad:'Notebooks', cTJogo:'Game', cTTreino:'Training', cTAvulso:'Loose notes', cNotaSolta:'Loose note', cAberto:'open', cAbertos:'Open', cOrganizados:'Organized', cNota:'note', cNotas:'notes', cComVideo:'with video', cVideo:'Video', cVazioLista:'No notebook yet. Create a game or training notebook, or write a loose note. Notes taken in the Video Lab show up here too.', cExplica:'Each game, training session or month of loose notes is a notebook. Add written notes or short voice clips whenever you want; notes taken in the Video Lab keep the video time. When you are done, "Organize with the agent" sorts everything by goalkeeper, group and content to work on, and sends it to the Profile.', cTituloPh:'Notebook name', cTipo:'Type', cOrganizar:'Organize with the agent', cReorganizar:'Organize again', cVerPublicado:'See what was published', cAbrirRevisao:'Open the review', cApagarCad:'Delete notebook', cApagarCadQ:'Delete this notebook and its {n} notes?', cApagarCadPub:'What was already published in the Profile stays there (to remove it, discard the session in History).', cOrganizadoAviso:'Organized. New notes reopen the notebook; organize again to update the Profile.', cNovasNotas:'There are notes after the last organization: organize again to include them.', cPh:'Write a note and press Enter (Shift+Enter breaks the line)', cMicT:'Record a voice note', cDica:'Tap a goalkeeper\'s name before saving to link the note to him. Voice notes are transcribed right away.', cSemNotas:'No notes in this notebook yet.', cVoz:'voice', cEscrita:'written', cTranscrevendo:'transcribing…', cFalhou:'transcription failed', cEditar:'Edit note', cApagarNota:'Delete note', cApagarNotaQ:'Delete this note?', cNovoJogoQ:'Game notebook name (e.g. Semey x Kairat):', cNovoTreinoQ:'Training notebook name:', cCriar:'Create', cGravando:'Recording', cParar:'tap again to stop', cErroTr:'The note was saved, but the transcription failed: ', cDoCaderno:'From the notebook', cAbrirCad:'Open notebook'
+    tentar:'Try again', enviarArq:'Send file', duracao:'length', itens:'items', repetidos:'Already said on previous days', ultimo:'last', desde:'since', tCad:'Notebooks', cTJogo:'Game', cTTreino:'Training', cTAvulso:'Loose notes', cNotaSolta:'Loose note', cAberto:'open', cAbertos:'Open', cOrganizados:'Organized', cNota:'note', cNotas:'notes', cComVideo:'with video', cVideo:'Video', cVazioLista:'No notebook yet. Create a game or training notebook, or write a loose note. Notes taken in the Video Lab show up here too.', cExplica:'Each game, training session or month of loose notes is a notebook. Add written notes or short voice clips whenever you want; notes taken in the Video Lab keep the video time. When you are done, "Organize with the agent" sorts everything by goalkeeper, group and content to work on, and sends it to the Profile.', cTituloPh:'Notebook name', cTipo:'Type', cOrganizar:'Organize with the agent', cReorganizar:'Organize again', cVerPublicado:'See what was published', cAbrirRevisao:'Open the review', cApagarCad:'Delete notebook', cApagarCadQ:'Delete this notebook and its {n} notes?', cApagarCadPub:'What was already published in the Profile stays there (to remove it, discard the session in History).', cOrganizadoAviso:'Organized. New notes reopen the notebook; organize again to update the Profile.', cNovasNotas:'There are notes after the last organization: organize again to include them.', cPh:'Write a note and press Enter (Shift+Enter breaks the line)', cMicT:'Record a voice note', cDica:'Tap a goalkeeper\'s name before saving to link the note to him. Voice notes are transcribed right away.', cSemNotas:'No notes in this notebook yet.', cVoz:'voice', cEscrita:'written', cTranscrevendo:'transcribing…', cFalhou:'transcription failed', cEditar:'Edit note', cApagarNota:'Delete note', cApagarNotaQ:'Delete this note?', cNovoJogoQ:'Game notebook name (e.g. Semey x Kairat):', cNovoTreinoQ:'Training notebook name:', cCriar:'Create', cGravando:'Recording', cParar:'tap again to stop', cErroTr:'The note was saved, but the transcription failed: ', cDoCaderno:'From the notebook', cAbrirCad:'Open notebook', cSalvo:'saved', cEnviando:'Sending…', cEspera:'Waiting for connection', cTudoSalvo:'All saved', cNEspera:'{n} waiting for connection', cEsperaT:'Without internet, notes stay saved on this device and upload by themselves when the connection returns.'
   }
 };
 /* icones de linha e pontos de estado (fluxgk-icones.js); sem o arquivo, ficam vazios */
@@ -710,9 +712,11 @@ function cadNotaHtml(c, n){
   const gk = arr(n.gk).map(id => { const nm = gkNome(id); if (!nm) return ''; let cor = '#888780'; try { cor = FXT.corGoleiro(nm, gks()); } catch (e) {} return `<span class="gkt" style="--gkc:${cor}">${esc(nm)}</span>`; }).join('');
   const orig = n.tipo === 'voz' ? t('cVoz') + (n.dur ? ' · ' + n.dur + ' s' : '') : t('cEscrita');
   const corpo = n.estado === 'transcrevendo' ? `<i class="muted">${esc(t('cTranscrevendo'))}</i>` : esc(n.texto || '');
+  const stN = window.FXC ? FXC.estadoNota(n.id) : 'salvo';
+  const sv = stN === 'salvo' ? `<span class="sv ok">${I('check', 'sm')}${esc(t('cSalvo'))}</span>` : `<span class="sv ${stN}">${esc(t(stN === 'espera' ? 'cEspera' : 'cEnviando'))}</span>`;
   const er = n.estado === 'erro' ? `<span class="er">${esc(t('cFalhou'))}</span><button type="button" class="btn sm" data-ca="retry" data-nid="${esc(n.id)}">${esc(t('tentar'))}</button>` : '';
   return `<div class="cnota"><span class="tc">${n.tv != null ? esc(FXC.fmtT(n.tv)) : '—'}</span>
-    <div class="tx"><div class="corpo"${n.estado === 'ok' ? ` data-ca="edit" data-nid="${esc(n.id)}" role="button" tabindex="0" title="${esc(t('cEditar'))}"` : ''}>${corpo}</div><div class="meta">${gk}<span>${esc(orig)}</span>${er}</div></div>
+    <div class="tx"><div class="corpo"${n.estado === 'ok' ? ` data-ca="edit" data-nid="${esc(n.id)}" role="button" tabindex="0" title="${esc(t('cEditar'))}"` : ''}>${corpo}</div><div class="meta">${gk}<span>${esc(orig)}</span>${sv}${er}</div></div>
     <button type="button" class="btn sm ico danger" data-ca="del" data-nid="${esc(n.id)}" title="${esc(t('cApagarNota'))}" aria-label="${esc(t('cApagarNota'))}">${I('x')}</button></div>`;
 }
 function renderCadernos(){
@@ -735,7 +739,7 @@ function renderCadernos(){
         <div class="row"><input class="cadtit" data-cfield="titulo" value="${esc(c.titulo || '')}" placeholder="${esc(t('cTituloPh'))}" aria-label="${esc(t('cTituloPh'))}">
           <select data-cfield="tipo" aria-label="${esc(t('cTipo'))}">${['jogo', 'treino', 'avulso'].map(k => `<option value="${k}"${c.tipo === k ? ' selected' : ''}>${esc(cadTipoNome(k))}</option>`).join('')}</select>
           <input type="date" data-cfield="data" value="${esc(c.data || hoje())}" aria-label="${esc(t('dataTreino'))}"></div>
-        <div class="row" style="margin-top:8px"><span class="muted">${ns.length} ${esc(ns.length === 1 ? t('cNota') : t('cNotas'))}${c.video ? ' · ' + esc(t('cVideo')) + ': ' + esc(c.video.nome || '') : ''}</span>
+        <div class="row" style="margin-top:8px"><span class="muted">${ns.length} ${esc(ns.length === 1 ? t('cNota') : t('cNotas'))}${c.video ? ' · ' + esc(t('cVideo')) + ': ' + esc(c.video.nome || '') : ''}</span><span class="cadst" id="cadSt"></span>
           <span style="flex:1"></span>
           ${s ? `<button type="button" class="btn sm" data-abrirsess="${esc(s.id)}">${I('review')}${esc(s.status === 'publicado' ? t('cVerPublicado') : t('cAbrirRevisao'))}</button>` : ''}
           <button type="button" class="btn primary" data-ca="organizar" ${roda || !prontas ? 'disabled' : ''}>${I('sparkles')}${esc(rot)}</button>
@@ -752,6 +756,7 @@ function renderCadernos(){
       <div class="card cadnotas">${ns.length ? ns.map(n => cadNotaHtml(c, n)).join('') : `<div class="muted">${esc(t('cSemNotas'))}</div>`}</div>`;
   }
   box.innerHTML = `<div class="cadgrid">${lado}<div class="cadmain">${main}</div></div>`;
+  cadPintaSalvo();
 }
 /* tempo do vídeo nos itens do agente: vem da nota de onde saiu a citação */
 function cadMarcaTempos(x, c){
@@ -841,14 +846,29 @@ document.addEventListener('keydown', (e) => {
   if (el && el.id === 'cadTxt' && e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); cadSalvaTexto(); }
   if (el && el.dataset && el.dataset.ca === 'edit' && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); cadAcao(el); }
 });
+/* resumo: Tudo salvo · Enviando… · N aguardando conexão (13/12/2026) */
+function cadPintaSalvo(){
+  const el = $('cadSt'); if (!el || !window.FXC) return;
+  const e = FXC.estado();
+  if (!e.pendentes){ el.textContent = t('cTudoSalvo'); el.className = 'cadst ok'; }
+  else if (!e.conectado){ el.textContent = e.notas ? t('cNEspera').replace('{n}', e.notas) : t('cEspera'); el.className = 'cadst warn'; }
+  else { el.textContent = t('cEnviando'); el.className = 'cadst'; }
+  el.title = e.pendentes ? t('cEsperaT') : '';
+}
+function cadAtualizaNotas(){
+  const cn = document.querySelector('.cadnotas'), c = cadAtual();
+  if (cn && c){ const ns = cadNotas(c); cn.innerHTML = ns.length ? ns.map(n => cadNotaHtml(c, n)).join('') : `<div class="muted">${esc(t('cSemNotas'))}</div>`; }
+  cadPintaSalvo();
+}
 function cadOuvir(){
+  if (window.FXC) FXC.aoMudar(() => { if (FB.aba === 'cadernos') cadAtualizaNotas(); });
   if (window.FXC) FXC.iniciar({ db: FB.db, base: FB.base, api: FB.cfg.api || '/fb' });
   ref(P('cadernos')).on('value', (sn) => {
     const v = sn.val() || {}; CADS.lista = {};
     Object.keys(v).forEach(k => { if (v[k]) CADS.lista[k] = Object.assign({}, v[k], { id: k }); });
     const foco = document.activeElement;
     if (FB.aba === 'cadernos' && !(foco && (foco.id === 'cadTxt' || (foco.dataset && foco.dataset.cfield)))) renderCadernos();
-    else if (FB.aba === 'cadernos' && foco && foco.id === 'cadTxt'){ const cn = document.querySelector('.cadnotas'); const c = cadAtual(); if (cn && c){ const ns = cadNotas(c); cn.innerHTML = ns.length ? ns.map(n => cadNotaHtml(c, n)).join('') : `<div class="muted">${esc(t('cSemNotas'))}</div>`; } }
+    else if (FB.aba === 'cadernos' && foco && foco.id === 'cadTxt') cadAtualizaNotas();
   });
 }
 
