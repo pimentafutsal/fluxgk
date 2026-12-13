@@ -621,7 +621,7 @@ html[data-fx-tema="escuro"] [style*="color:#15803D"],html[data-fx-tema="escuro"]
   <div class="card"><h3 data-i18n="data.pre.sessionInfo">Session info</h3>
     <div class="field"><label><i class="ti ti-calendar"></i> <span data-i18n="data.pre.date">Training date</span></label><input type="date" id="preDate" onchange="avisoSituacaoData()"></div>
     <div id="preStHint" class="st-hint" style="display:none"></div>
-    <div class="field"><label><i class="ti ti-clock"></i> <span data-i18n="data.pre.time">Training time</span></label>
+    <div class="field" id="preTimeField"><label><i class="ti ti-clock"></i> <span data-i18n="data.pre.time">Training time</span></label>
       <div style="display:flex;gap:6px;align-items:center">
         <select id="preTimeHour" style="flex:1;padding:8px 11px;border:0.5px solid var(--bd2);border-radius:var(--rm);background:var(--bg2);color:var(--tx);font-size:14px;font-family:inherit">
           <option data-i18n="data.pre.hour" value="">Hour</option>
@@ -634,7 +634,7 @@ html[data-fx-tema="escuro"] [style*="color:#15803D"],html[data-fx-tema="escuro"]
         </select>
       </div>
     </div>
-    <div class="field"><label><i class="ti ti-category"></i> <span data-i18n="data.pre.type">Training type</span></label>
+    <div class="field" id="preTypeField"><label><i class="ti ti-category"></i> <span data-i18n="data.pre.type">Training type</span></label>
       <div style="display:flex;gap:6px;align-items:center">
         <select id="preType" style="flex:1;padding:8px 11px;border:0.5px solid var(--bd2);border-radius:var(--rm);background:var(--bg2);color:var(--tx);font-size:14px;font-family:inherit"></select>
         <button onclick="addTrainingType()" style="padding:7px 10px;border:0.5px solid var(--bd2);border-radius:var(--rm);background:transparent;color:var(--mt);cursor:pointer;font-size:12px;white-space:nowrap"><i class="ti ti-plus"></i> <span data-i18n="data.pre.addType">Add type</span></button>
@@ -1955,11 +1955,15 @@ document.addEventListener("click",e=>{
   if(e.target===document.getElementById("pmOv"))closePM();
   // History row buttons - handle both direct click and icon click
   const tgt=e.target;
-  const editBtn=tgt.dataset&&tgt.dataset.edit?tgt:tgt.parentElement&&tgt.parentElement.dataset&&tgt.parentElement.dataset.edit?tgt.parentElement:null;
+  /* closest (13/12/2026): o icone do botao virou desenho (svg dentro do <i>) e o
+     clique em cima do desenho chegava no <path>, dois niveis abaixo do botao —
+     por isso excluir/editar so funcionava clicando na borda do botao */
+  const _bt=function(a){ return tgt&&tgt.closest?tgt.closest("["+a+"]"):null; };
+  const editBtn=_bt("data-edit");
   if(editBtn&&editBtn.dataset.edit){editSession(editBtn.dataset.edit);return;}
-  const preBtn=tgt.dataset&&tgt.dataset.editpre?tgt:tgt.parentElement&&tgt.parentElement.dataset&&tgt.parentElement.dataset.editpre?tgt.parentElement:null;
+  const preBtn=_bt("data-editpre");
   if(preBtn&&preBtn.dataset.editpre){editSession(preBtn.dataset.editpre);return;}
-  const delBtn=tgt.dataset&&tgt.dataset.del?tgt:tgt.parentElement&&tgt.parentElement.dataset&&tgt.parentElement.dataset.del?tgt.parentElement:null;
+  const delBtn=_bt("data-del");
   if(delBtn&&delBtn.dataset.del){deleteSession(delBtn.dataset.del);return;}
 });
 
@@ -1992,6 +1996,8 @@ window._onAttendanceChange=function(){
   const semTreino=(v==="absent"||v==="rest");
   const wb=document.getElementById("preWellBeingCard");
   if(wb)wb.style.display=semTreino?"none":"block";
+  /* descanso (13/12/2026): nao e um treino, entao nao pede horario nem tipo */
+  ["preTimeField","preTypeField"].forEach(function(id){ var f=document.getElementById(id); if(f) f.style.display=(v==="rest")?"none":""; });
   const btn=document.querySelector("#sec-pre .btn-primary");
   const rot=v==="absent"?TX("data.msg.saveAbsence")
           :v==="rest"?TX("data.msg.saveRest","Salvar descanso")
@@ -2014,7 +2020,7 @@ window.submitPre=async function(){
     const ehDescanso=_att==="rest";
     const e={id:editId||(ehDescanso?"rest_":"abs_")+Date.now(),
       date,type:ehDescanso?"rest":"absence",
-      present:false,trainingType,time,ts:Date.now(),_pk:ST.currentPlayer};
+      present:false,trainingType:ehDescanso?"":trainingType,time:ehDescanso?"":time,ts:Date.now(),_pk:ST.currentPlayer};
     saveSession(e);const was=!!editId;editId=null;
     document.getElementById("preFormTitle").textContent=TX("data.pre.title");
     document.getElementById("cancelEditPre").style.display="none";
@@ -2699,8 +2705,16 @@ function impPlano(r,o){
   if(o.erros.length) return {k:"err",t:_it("data.imp.naoGrava","will not be saved","não será gravado"),m:o.erros.join(" · ")};
   var preEx=_impMesmoTreino(r,o,["pre"])[0]||null;
   var outro=_impMesmoTreino(r,o,["absence","rest"])[0]||null;
-  if(o.falta||o.descanso){
-    var tp=o.falta?"absence":"rest";
+  if(o.descanso){
+    /* descanso nao e treino: vale para o dia, sem tipo nem hora */
+    if(r.descansoTotal) return {k:"ign",t:_it("data.imp.descTotal","full rest day","descanso total"),m:_it("data.imp.descTotalM","nobody trained: nothing is saved","ninguém treinou: nada é gravado")};
+    var doDia=ST.sessions.filter(function(s){ return s._pk===o.pk&&s.date===r.data; });
+    if(doDia.some(function(s){ return s.type==="pre"||s.type==="post"; })) return {k:"err",t:_it("data.imp.naoGrava","will not be saved","não será gravado"),m:_it("data.imp.temPreDia","this goalkeeper already has a training on this day","este goleiro já tem treino neste dia")};
+    if(doDia.some(function(s){ return s.type==="rest"; })) return {k:"ign",t:_it("data.imp.jaReg","already saved","já registrado"),m:""};
+    return {k:"fal",t:_it("data.imp.descanso","rest","descanso registrado"),m:"",acao:{tipo:"rest",trocar:null}};
+  }
+  if(o.falta){
+    var tp="absence";
     if(preEx) return {k:"err",t:_it("data.imp.naoGrava","will not be saved","não será gravado"),m:_it("data.imp.temPre","this training already has a pre-training for this goalkeeper","este treino já tem pré-treino deste goleiro")};
     if(outro&&outro.type===tp&&(outro.motivo||"")===(o.motivo||"")) return {k:"ign",t:_it("data.imp.jaReg","already saved","já registrado"),m:""};
     return {k:"fal",t:o.falta?_it("data.imp.falta","absence","falta registrada"):_it("data.imp.descanso","rest","descanso registrado"),m:o.motivo||"",acao:{tipo:tp,trocar:outro}};
@@ -2758,6 +2772,9 @@ function impPinta(){
   var n={novo:0,atu:0,err:0,ign:0,fal:0}, vistos={};
   document.getElementById("impLinhas").innerHTML=r.blocos.map(function(b,bi){
     var ef=_impEf(b,bi), pls=[];
+    /* dia de descanso total: todos os goleiros do bloco de descanso -> nao ha sessao para gravar */
+    b.descansoTotal=b.linhas.length>0&&b.linhas.every(function(o){ return o.descanso&&!o.pre&&!o.pos&&!o.falta; });
+    ef.descansoTotal=b.descansoTotal;
     var html=b.linhas.map(function(o){
       var pl=impPlano(ef,o);
       /* o mesmo goleiro no mesmo treino em dois blocos colados: entra so uma vez */
@@ -2767,9 +2784,9 @@ function impPinta(){
     }).join("");
     IMP.planos.push(pls);
     var cab='<div class="imp-th"><b>'+_esc(_impDia(b.data))+' '+_impFd(b.data)+'</b>'+(b.sessao?'<span class="imp-esc">'+_esc(_it("data.imp.naPlanilha","sheet: {s}","planilha: {s}").replace("{s}",b.sessao))+'</span>':'')
-      +'<span class="imp-sp"></span><label>'+_esc(_it("data.imp.hora","Time","Hora"))+' <input type="time" data-impb="'+bi+'" data-f="hora" value="'+_esc(ef.hora)+'"></label>'
+      +(b.descansoTotal?'<span class="imp-sp"></span><span class="imp-tag ign">'+_esc(_it("data.imp.descTotalCab","Full rest day: nothing to save","Descanso total: nada a gravar"))+'</span></div>':'<span class="imp-sp"></span><label>'+_esc(_it("data.imp.hora","Time","Hora"))+' <input type="time" data-impb="'+bi+'" data-f="hora" value="'+_esc(ef.hora)+'"></label>'
       +'<label>'+_esc(_it("data.imp.tipo","Type","Tipo"))+' <select data-impb="'+bi+'" data-f="tipo">'+_impOpcoesTipo(ef.tipoFinal)+'</select></label>'
-      +(bi===0&&r.blocos.length>1?'<button type="button" class="btn-sec imp-todos" onclick="impAplicarTodos()">'+_esc(_it("data.imp.todos","Use in all","Usar em todos"))+'</button>':'')+'</div>';
+      +(bi===0&&r.blocos.length>1?'<button type="button" class="btn-sec imp-todos" onclick="impAplicarTodos()">'+_esc(_it("data.imp.todos","Use in all","Usar em todos"))+'</button>':'')+'</div>');
     return '<div class="imp-treino">'+cab+html+'</div>';
   }).join("");
   var grava=n.novo+n.atu+n.fal;
@@ -2826,7 +2843,7 @@ window.gravarImportChat=function(){
       var ac=pl.acao;
       if(ac.tipo){   /* falta ou descanso */
         if(ac.trocar){ rtDeleteSession(ac.trocar); ST.sessions=ST.sessions.filter(function(s){ return s.id!==ac.trocar.id; }); }
-        var reg={id:id(ac.tipo==="rest"?"rest_":"abs_"),date:b.data,type:ac.tipo,present:false,trainingType:tipo,time:hora,ts:Date.now(),_pk:o.pk,origem:"chat"};
+        var reg={id:id(ac.tipo==="rest"?"rest_":"abs_"),date:b.data,type:ac.tipo,present:false,trainingType:ac.tipo==="rest"?"":tipo,time:ac.tipo==="rest"?"":hora,ts:Date.now(),_pk:o.pk,origem:"chat"};
         if(o.motivo) reg.motivo=o.motivo;
         saveSession(reg); nReg++; gks[o.pk]=1; return;
       }
