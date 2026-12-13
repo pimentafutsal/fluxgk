@@ -224,6 +224,12 @@ html[data-fx-tema="escuro"] .imp-msg.err{color:#f87171}
 html[data-fx-tema="escuro"] .imp-msg.atu{color:#fbbf24}
 #impResumo{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--fx-text-2,var(--mt));margin:10px 0 2px}
 #impResumo b{color:var(--fx-text,var(--tx))}
+.imp-treino{border:1px solid var(--fx-line,var(--bd));border-radius:12px;padding:10px;margin-bottom:10px}
+.imp-th{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin:0 2px 8px;font-size:13.5px}
+.imp-th .imp-sp{flex:1}
+.imp-th label{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--fx-text-2,var(--mt))}
+.imp-th input,.imp-th select{height:32px;border-radius:8px;border:1px solid var(--fx-line,var(--bd2));background:var(--fx-bg,var(--bg2));color:var(--fx-text,var(--tx));font:13px inherit;font-family:inherit;padding:0 8px;max-width:200px}
+.imp-th .imp-todos{height:32px;padding:0 10px;font-size:12.5px;width:auto}
 #impOk{display:none;margin-top:10px;border:1px solid rgba(34,197,94,.4);background:rgba(34,197,94,.08);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.5}
 .modal{background:var(--bg);border-radius:var(--rl) var(--rl) 0 0;width:100%;max-width:700px;max-height:92vh;overflow-y:auto;padding:16px}
 .modal-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}
@@ -2582,7 +2588,8 @@ window.addTrainingType=async function(){
 
 /* ══════════════════════════════════════════════════════════════
    IMPORTAR DO CHAT (13/12/2026)
-   O chat "coleta de dados" (claude.ai) termina a coleta com um bloco:
+   O chat "coleta de dados" (claude.ai) termina a coleta com um bloco por
+   treino (pode colar varios de uma vez, ex.: a semana inteira):
      FLUXGK · CARGA
      data: 13/12/2026 · hora: 10:00 · tipo: Treino de Goleiros
      Daulet | pré: sono 4, fadiga 2, dor 2, estresse 1, humor 4 | pós: PSE 7, 75 min
@@ -2592,14 +2599,14 @@ window.addTrainingType=async function(){
    "Gravar". A gravação usa o mesmo caminho do Pré e do Pós
    (saveSession) e cada registro leva origem:'chat'.
    ══════════════════════════════════════════════════════════════ */
-const IMP={r:null,planos:[]};
+const IMP={blocos:[],planos:[],over:{},texto:""};
 function _it(k,en,pt){ var v=(window.FluxGKI18n?FluxGKI18n.t(k,"\u0000"):"\u0000"); if(v!=="\u0000")return v; return (window.FluxGKI18n&&FluxGKI18n.getLang()==="pt")?pt:en; }
 function _inz(s){ return String(s==null?"":s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/\s+/g," ").trim(); }
 /* hora "18:00" -> "6:00 PM" (formato gravado pelo Pré) e minutos para comparar */
 function _impHora12(h24){ var m=String(h24||"").match(/^(\d{1,2}):(\d{2})$/); if(!m)return ""; var h=+m[1],mi=m[2],ap=h>=12?"PM":"AM",h12=h%12||12; return h12+":"+mi+" "+ap; }
 function _impMin(t){ t=String(t||"").trim(); if(!t)return null; var m=t.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i); if(!m)return null; var h=+m[1],mi=+m[2]; if(m[3]){ var pm=/pm/i.test(m[3]); if(h===12)h=pm?12:0; else if(pm)h+=12; } return h*60+mi; }
 /* sinonimos dos campos de bem-estar (alem do nome configurado no Load Control) */
-const _IMP_SIN={sleep:["sono","sleep","qualidade do sono"],fatigue:["fadiga","fatigue","cansaco"],soreness:["dor","dor muscular","soreness","dores"],stress:["estresse","stress"],mood:["humor","mood"]};
+const _IMP_SIN={sleep:["sono","sleep","qualidade do sono","sueno"],fatigue:["fadiga","fatigue","cansaco","cansancio"],soreness:["dor","dor muscular","soreness","dores","dolor"],stress:["estresse","stress","estres"],mood:["humor","mood","animo"]};
 function _impCampo(nome){
   var q=_inz(nome);
   var f=wbFields().find(function(x){ return _inz(x.label)===q||_inz(x.key)===q||(_IMP_SIN[x.key]||[]).indexOf(q)>=0; });
@@ -2615,27 +2622,26 @@ function _impGoleiro(nome){
   return parte.length===1?parte[0]:null;
 }
 function _impTipo(t){ var q=_inz(t); if(!q)return ST.trainingTypes[0]||""; var a=ST.trainingTypes.find(function(x){ return _inz(x)===q; }); return a||String(t).trim(); }
-function impLer(txt){
-  var ls=String(txt||"").split(/\r?\n/).map(function(l){ return l.replace(/^[`>\s]+|[`\s]+$/g,"").trim(); }).filter(Boolean);
-  var i0=ls.findIndex(function(l){ return /^fluxgk\s*[·.\-•]?\s*carga/i.test(l); });
-  if(i0<0) return {erro:_it("data.imp.semInicio",'Could not find the start of the block ("FLUXGK · CARGA"). Copy the whole block from the chat.','Não achei o começo do bloco ("FLUXGK · CARGA"). Copie o bloco inteiro do chat.')};
-  var cab=ls[i0+1]||"", r={data:null,hora:"",tipo:"",tipoNovo:false,linhas:[]};
-  var md=cab.match(/data:\s*(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})/i); if(md) r.data=md[3]+"-"+("0"+md[2]).slice(-2)+"-"+("0"+md[1]).slice(-2);
+/* um bloco = um treino. O texto colado pode ter varios blocos (varios dias) */
+function _impBloco(ls){
+  var cab=ls[1]||"", r={data:null,hora:"",tipo:"",sessao:"",linhas:[]};
+  var md=cab.match(/data:\s*(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/i);
+  if(md){ var an=md[3].length===2?"20"+md[3]:md[3]; r.data=an+"-"+("0"+md[2]).slice(-2)+"-"+("0"+md[1]).slice(-2); }
   var mh=cab.match(/hora:\s*(\d{1,2})\s*[:h]\s*(\d{2})?/i); if(mh&&+mh[1]<24) r.hora=("0"+mh[1]).slice(-2)+":"+(mh[2]||"00");
   var mt=cab.match(/tipo:\s*([^·|]+)/i); if(mt) r.tipo=mt[1].trim();
+  var ms=cab.match(/sess(?:ao|ão|ion|ión)?:\s*([^·|]+)/i); if(ms) r.sessao=ms[1].trim();
   if(!r.data) return {erro:_it("data.imp.semData","The training line has no date (data: DD/MM/YYYY).","A linha do treino não tem a data (data: DD/MM/AAAA).")};
-  r.tipoFinal=_impTipo(r.tipo); r.tipoNovo=!!r.tipo&&ST.trainingTypes.indexOf(r.tipoFinal)<0;
-  for(var i=i0+2;i<ls.length;i++){
+  for(var i=2;i<ls.length;i++){
     var l=ls[i]; if(/^fim\b/i.test(l))break;
     var p=l.split("|").map(function(x){ return x.trim(); });
-    var o={nome:p[0],pk:_impGoleiro(p[0]),pre:null,pos:null,falta:false,descanso:false,erros:[]};
+    var o={nome:p[0],pk:_impGoleiro(p[0]),pre:null,pos:null,falta:false,descanso:false,motivo:"",erros:[]};
     p.slice(1).forEach(function(seg){
       var s=_inz(seg);
-      if(/^falt/.test(s)||/^absen/.test(s)) o.falta=true;
+      if(/^falt/.test(s)||/^absen/.test(s)){ o.falta=true; var mo=seg.split(":"); if(mo.length>1) o.motivo=mo.slice(1).join(":").trim().slice(0,120); }
       else if(/^descans/.test(s)||/^rest\b/.test(s)) o.descanso=true;
       else if(/^pre\s*:/.test(s)){
         o.pre={};
-        seg.replace(/^[^:]*:/,"").split(",").forEach(function(kv){
+        seg.replace(/^[^:]*:/,"").split(/,(?!\d)/).forEach(function(kv){
           var m=_inz(kv).match(/^(.+?)\s*[:=]?\s*(\d+(?:[.,]\d+)?)$/); if(!m)return;
           var f=_impCampo(m[1]); if(!f){ o.erros.push(_it("data.imp.campo",'unknown item "{c}"','item "{c}" não existe no Load Control').replace("{c}",m[1])); return; }
           var v=parseFloat(m[2].replace(",",".")), mn=Number(f.min==null?1:f.min), mx=Number(f.max==null?5:f.max);
@@ -2644,8 +2650,8 @@ function impLer(txt){
         });
       }
       else if(/^pos\s*:/.test(s)){
-        var mp=s.match(/(?:pse|rpe)\s*[:=]?\s*(\d+)/), mm=s.match(/(\d+)\s*(?:min|')/);
-        o.pos={pse:mp?+mp[1]:null,duration:mm?+mm[1]:null};
+        var mp=s.match(/(?:pse|rpe)\s*[:=]?\s*(\d+)/), mm=s.match(/(\d+(?:[.,]\d+)?)\s*(?:min|')/);
+        o.pos={pse:mp?+mp[1]:null,duration:mm?Math.round(parseFloat(mm[1].replace(",","."))*100)/100:null};
         if(o.pos.pse==null) o.erros.push(_it("data.imp.semPse","PSE missing","falta o PSE"));
         else if(o.pos.pse<0||o.pos.pse>10) o.erros.push(_it("data.imp.pseFora","PSE outside 0 to 10 ({v})","PSE fora de 0 a 10 ({v})").replace("{v}",o.pos.pse));
         if(!o.pos.duration) o.erros.push(_it("data.imp.semDur","duration missing","falta a duração"));
@@ -2658,6 +2664,27 @@ function impLer(txt){
   }
   if(!r.linhas.length) return {erro:_it("data.imp.semLinhas","The block has no goalkeeper lines.","O bloco não tem nenhuma linha de goleiro.")};
   return r;
+}
+function impLer(txt){
+  var ls=String(txt||"").split(/\r?\n/).map(function(l){ return l.replace(/^[`>\s]+|[`\s]+$/g,"").trim(); }).filter(Boolean);
+  var ini=[]; ls.forEach(function(l,i){ if(/^fluxgk\s*[·.\-•]?\s*carga/i.test(l)) ini.push(i); });
+  if(!ini.length) return {erro:_it("data.imp.semInicio",'Could not find the start of the block ("FLUXGK · CARGA"). Copy the whole block from the chat.','Não achei o começo do bloco ("FLUXGK · CARGA"). Copie o bloco inteiro do chat.')};
+  var blocos=[], erros=[];
+  ini.forEach(function(i0,k){
+    var b=_impBloco(ls.slice(i0,k+1<ini.length?ini[k+1]:ls.length));
+    if(b.erro) erros.push(_it("data.imp.blocoN","Block {n}: ","Bloco {n}: ").replace("{n}",k+1)+b.erro); else blocos.push(b);
+  });
+  if(!blocos.length) return {erro:erros[0]};
+  return {blocos:blocos,erros:erros};
+}
+/* hora e tipo valem por treino: vem do bloco ou o treinador escolhe na conferencia */
+function _impTipoPadrao(){ var t=""; try{ t=localStorage.getItem("fluxgk_imp_tipo")||""; }catch(e){} return ST.trainingTypes.indexOf(t)>=0?t:(ST.trainingTypes[0]||""); }
+function _impChave(b,i){ return i+"|"+b.data+"|"+b.hora+"|"+b.tipo; }
+function _impEf(b,i){
+  var ov=IMP.over[_impChave(b,i)]||{};
+  var hora=ov.hora!=null?ov.hora:b.hora;
+  var tipo=ov.tipo!=null?ov.tipo:(b.tipo?_impTipo(b.tipo):_impTipoPadrao());
+  return {data:b.data,hora:hora,tipoFinal:tipo,tipoNovo:!!tipo&&ST.trainingTypes.indexOf(tipo)<0};
 }
 /* sessoes ja existentes do mesmo goleiro, dia, horario e tipo */
 function _impMesmoTreino(r,o,tipos){
@@ -2675,8 +2702,8 @@ function impPlano(r,o){
   if(o.falta||o.descanso){
     var tp=o.falta?"absence":"rest";
     if(preEx) return {k:"err",t:_it("data.imp.naoGrava","will not be saved","não será gravado"),m:_it("data.imp.temPre","this training already has a pre-training for this goalkeeper","este treino já tem pré-treino deste goleiro")};
-    if(outro&&outro.type===tp) return {k:"ign",t:_it("data.imp.jaReg","already saved","já registrado"),m:""};
-    return {k:"fal",t:o.falta?_it("data.imp.falta","absence","falta registrada"):_it("data.imp.descanso","rest","descanso registrado"),m:"",acao:{tipo:tp,trocar:outro}};
+    if(outro&&outro.type===tp&&(outro.motivo||"")===(o.motivo||"")) return {k:"ign",t:_it("data.imp.jaReg","already saved","já registrado"),m:""};
+    return {k:"fal",t:o.falta?_it("data.imp.falta","absence","falta registrada"):_it("data.imp.descanso","rest","descanso registrado"),m:o.motivo||"",acao:{tipo:tp,trocar:outro}};
   }
   if(outro) return {k:"err",t:_it("data.imp.naoGrava","will not be saved","não será gravado"),m:_it("data.imp.temFalta","this goalkeeper is marked absent/rest in this training","este goleiro está com falta/descanso neste treino")};
   var postEx=preEx&&preEx.postId?ST.sessions.find(function(s){ return s.id===preEx.postId; }):null;
@@ -2694,30 +2721,56 @@ function impPlano(r,o){
   if(a.pre==="vazio") m=_it("data.imp.semBemEstar","no well-being: the pre is created only to link the post","sem bem-estar: o pré é criado só para ligar o pós");
   else if(preEx&&a.pos==="novo"&&a.pre!=="atu") m=_it("data.imp.ligado","linked to the pre already in Load Control","ligado ao pré que já estava no Load Control");
   else if(a.pre==="atu") m=_it("data.imp.difere","the pre of this training already exists with other values","o pré deste treino já existe com outros valores");
+  else if(o.pre&&!o.pos) m=_it("data.imp.soPre","pre only (no load)","só o pré (sem carga)");
   return {k:(a.pre==="atu"||a.pos==="atu")?"atu":"novo",t:partes.join(" + "),m:m,acao:{a:a,preEx:preEx,postEx:postEx}};
 }
 function _impFd(s){ return s?s.split("-").reverse().join("/"):"—"; }
+function _impDia(s){ try{ var lg=(window.FluxGKI18n&&FluxGKI18n.getLang()==="pt")?"pt-BR":"en-GB"; var t=new Date(s+"T12:00:00").toLocaleDateString(lg,{weekday:"short"}); return t.charAt(0).toUpperCase()+t.slice(1).replace(".",""); }catch(e){ return ""; } }
+function _impLinhaHtml(o,pl){
+  var g=o.pk?ST.players[o.pk]:null, cor="#888780";
+  try{ if(g) cor=FXT.corGoleiro(g.name,Object.keys(ST.players).map(function(k){return ST.players[k];})); }catch(e){}
+  var nome=g?'<span class="imp-gk"><i style="background:'+cor+'"></i>'+_esc(g.name)+'</span>'+(_inz(g.name)!==_inz(o.nome)?'<span class="imp-esc">'+_esc(_it("data.imp.escrito",'written "{n}"','escrito "{n}"').replace("{n}",o.nome))+'</span>':''):'<span class="imp-gk imp-err">'+_esc(o.nome||"—")+'</span>';
+  var pre=o.falta?'<span class="imp-tag fal">'+_esc(_it("data.imp.fa","absence","falta"))+'</span>':o.descanso?'<span class="imp-tag fal">'+_esc(_it("data.imp.de","rest","descanso"))+'</span>':o.pre?Object.keys(o.pre).map(function(k){ var f=wbFields().find(function(x){return x.key===k;}); return '<span>'+_esc(f?f.label:k)+' <b>'+o.pre[k]+'</b></span>'; }).join(""):'';
+  var pos=o.pos?'<span>PSE <b>'+(o.pos.pse==null?"—":o.pos.pse)+'</b></span>'+(o.pos.duration?'<span><b>'+String(o.pos.duration).replace(".",",")+'</b> min</span>':'')+(o.pos.pse!=null&&o.pos.duration?'<span class="imp-ua"><b>'+Math.round(o.pos.pse*o.pos.duration)+'</b> UA</span>':''):'';
+  return '<div class="imp-lin '+pl.k+'"><div class="imp-l1">'+nome+'<span class="imp-tag '+pl.k+'">'+_esc(pl.t)+'</span></div>'
+    +(pre?'<div class="imp-dados"><span class="imp-rot">'+_esc(_it("data.imp.pre","Pre","Pré"))+'</span>'+pre+'</div>':'')
+    +(pos?'<div class="imp-dados"><span class="imp-rot">'+_esc(_it("data.imp.pos","Post","Pós"))+'</span>'+pos+'</div>':'')
+    +(pl.m?'<div class="imp-msg '+pl.k+'">'+_esc(pl.m)+'</div>':'')+'</div>';
+}
+function _impOpcoesTipo(atual){
+  var lista=ST.trainingTypes.slice(); if(atual&&lista.indexOf(atual)<0) lista.push(atual);
+  return lista.map(function(t){ return '<option value="'+_esc(t)+'"'+(t===atual?' selected':'')+'>'+_esc(t)+(ST.trainingTypes.indexOf(t)<0?' ('+_esc(_it("data.imp.novoT","new","novo"))+')':'')+'</option>'; }).join("")
+    +'<option value="__novo">+ '+_esc(_it("data.imp.outroTipo","Other type…","Outro tipo…"))+'</option>';
+}
 function impPinta(){
   var txt=document.getElementById("impTxt").value.trim(), box=document.getElementById("impPrev"), lido=document.getElementById("impLido");
   document.getElementById("impOk").style.display="none";
-  if(!txt){ box.style.display="none"; lido.textContent=""; IMP.r=null; return; }
-  var r=impLer(txt); IMP.r=r;
-  if(r.erro){ box.style.display="none"; lido.innerHTML='<span class="imp-err">'+_esc(r.erro)+'</span>'; return; }
+  if(txt!==IMP.texto){ IMP.texto=txt; IMP.over={}; }
+  if(!txt){ box.style.display="none"; lido.textContent=""; IMP.blocos=[]; return; }
+  var r=impLer(txt);
+  if(r.erro){ box.style.display="none"; lido.innerHTML='<span class="imp-err">'+_esc(r.erro)+'</span>'; IMP.blocos=[]; return; }
+  IMP.blocos=r.blocos; IMP.planos=[];
+  var nG=0; r.blocos.forEach(function(b){ nG+=b.linhas.length; });
   box.style.display="block";
-  lido.textContent=_it("data.imp.nLinhas","{n} goalkeeper(s) in the block","{n} goleiro(s) no bloco").replace("{n}",r.linhas.length);
-  document.getElementById("impCab").innerHTML=_esc(_it("data.imp.treinoDe","Training on","Treino de"))+' <b>'+_impFd(r.data)+'</b>'+(r.hora?' · <b>'+r.hora+'</b>':'')+' · <b>'+_esc(r.tipoFinal||"—")+'</b>'+(r.tipoNovo?' <span class="imp-tag atu">'+_esc(_it("data.imp.tipoNovo","new type: will be created","tipo novo: será criado"))+'</span>':'');
-  var n={novo:0,atu:0,err:0,ign:0,fal:0}; IMP.planos=[];
-  document.getElementById("impLinhas").innerHTML=r.linhas.map(function(o){
-    var pl=impPlano(r,o); IMP.planos.push(pl); n[pl.k]++;
-    var g=o.pk?ST.players[o.pk]:null, cor="#888780";
-    try{ if(g) cor=FXT.corGoleiro(g.name,Object.keys(ST.players).map(function(k){return ST.players[k];})); }catch(e){}
-    var nome=g?'<span class="imp-gk"><i style="background:'+cor+'"></i>'+_esc(g.name)+'</span>'+(_inz(g.name)!==_inz(o.nome)?'<span class="imp-esc">'+_esc(_it("data.imp.escrito",'written "{n}"','escrito "{n}"').replace("{n}",o.nome))+'</span>':''):'<span class="imp-gk imp-err">'+_esc(o.nome||"—")+'</span>';
-    var pre=o.falta?'<span class="imp-tag fal">'+_esc(_it("data.imp.fa","absence","falta"))+'</span>':o.descanso?'<span class="imp-tag fal">'+_esc(_it("data.imp.de","rest","descanso"))+'</span>':o.pre?Object.keys(o.pre).map(function(k){ var f=wbFields().find(function(x){return x.key===k;}); return '<span>'+_esc(f?f.label:k)+' <b>'+o.pre[k]+'</b></span>'; }).join(""):'';
-    var pos=o.pos?'<span>PSE <b>'+(o.pos.pse==null?"—":o.pos.pse)+'</b></span>'+(o.pos.duration?'<span><b>'+o.pos.duration+'</b> min</span>':'')+(o.pos.pse!=null&&o.pos.duration?'<span class="imp-ua"><b>'+(o.pos.pse*o.pos.duration)+'</b> UA</span>':''):'';
-    return '<div class="imp-lin '+pl.k+'"><div class="imp-l1">'+nome+'<span class="imp-tag '+pl.k+'">'+_esc(pl.t)+'</span></div>'
-      +(pre?'<div class="imp-dados"><span class="imp-rot">'+_esc(_it("data.imp.pre","Pre","Pré"))+'</span>'+pre+'</div>':'')
-      +(pos?'<div class="imp-dados"><span class="imp-rot">'+_esc(_it("data.imp.pos","Post","Pós"))+'</span>'+pos+'</div>':'')
-      +(pl.m?'<div class="imp-msg '+pl.k+'">'+_esc(pl.m)+'</div>':'')+'</div>';
+  lido.textContent=(r.blocos.length>1?_it("data.imp.nTreinos","{t} trainings · ","{t} treinos · ").replace("{t}",r.blocos.length):"")+_it("data.imp.nLinhas","{n} goalkeeper(s) in the block","{n} goleiro(s) no bloco").replace("{n}",nG);
+  document.getElementById("impCab").innerHTML=(r.erros.length?'<div class="imp-err" style="margin-bottom:6px">'+r.erros.map(_esc).join("<br>")+'</div>':'')
+    +(r.blocos.length>1?'<span>'+_esc(_it("data.imp.cadaTreino","Choose the time and type of each training (the spreadsheet does not bring them).","Escolha a hora e o tipo de cada treino (a planilha não traz).")) +'</span>':'');
+  var n={novo:0,atu:0,err:0,ign:0,fal:0}, vistos={};
+  document.getElementById("impLinhas").innerHTML=r.blocos.map(function(b,bi){
+    var ef=_impEf(b,bi), pls=[];
+    var html=b.linhas.map(function(o){
+      var pl=impPlano(ef,o);
+      /* o mesmo goleiro no mesmo treino em dois blocos colados: entra so uma vez */
+      if(pl.k!=="err"&&pl.k!=="ign"&&o.pk){ var ch=o.pk+"|"+ef.data+"|"+_impMin(ef.hora)+"|"+_inz(ef.tipoFinal); if(vistos[ch]) pl={k:"ign",t:_it("data.imp.repetido","repeated in the pasted text","repetido no texto colado"),m:""}; vistos[ch]=1; }
+      pls.push(pl); n[pl.k]++;
+      return _impLinhaHtml(o,pl);
+    }).join("");
+    IMP.planos.push(pls);
+    var cab='<div class="imp-th"><b>'+_esc(_impDia(b.data))+' '+_impFd(b.data)+'</b>'+(b.sessao?'<span class="imp-esc">'+_esc(_it("data.imp.naPlanilha","sheet: {s}","planilha: {s}").replace("{s}",b.sessao))+'</span>':'')
+      +'<span class="imp-sp"></span><label>'+_esc(_it("data.imp.hora","Time","Hora"))+' <input type="time" data-impb="'+bi+'" data-f="hora" value="'+_esc(ef.hora)+'"></label>'
+      +'<label>'+_esc(_it("data.imp.tipo","Type","Tipo"))+' <select data-impb="'+bi+'" data-f="tipo">'+_impOpcoesTipo(ef.tipoFinal)+'</select></label>'
+      +(bi===0&&r.blocos.length>1?'<button type="button" class="btn-sec imp-todos" onclick="impAplicarTodos()">'+_esc(_it("data.imp.todos","Use in all","Usar em todos"))+'</button>':'')+'</div>';
+    return '<div class="imp-treino">'+cab+html+'</div>';
   }).join("");
   var grava=n.novo+n.atu+n.fal;
   var res=['<span><b>'+grava+'</b> '+_esc(_it("data.imp.paraGravar","to save","para gravar"))+'</span>'];
@@ -2725,9 +2778,28 @@ function impPinta(){
   if(n.ign) res.push('<span><b>'+n.ign+'</b> '+_esc(_it("data.imp.jaRegN","already saved","já registrado"))+'</span>');
   if(n.err) res.push('<span class="imp-err"><b>'+n.err+'</b> '+_esc(_it("data.imp.comProb","with a problem (not saved; fix it in the chat and paste again)","com problema (não entra; corrija no chat e cole de novo)"))+'</span>');
   document.getElementById("impResumo").innerHTML=res.join("");
-  var b=document.getElementById("impGravar"); b.disabled=!grava;
-  b.textContent=grava?_it("data.imp.gravarN","Save {n}","Gravar {n}").replace("{n}",grava+" "+(grava>1?_it("data.imp.goleiros","goalkeepers","goleiros"):_it("data.imp.goleiro","goalkeeper","goleiro"))):_it("data.imp.nada","Nothing to save","Nada para gravar");
+  var bt=document.getElementById("impGravar"); bt.disabled=!grava;
+  bt.textContent=grava?_it("data.imp.gravarR","Save {n} record(s)","Gravar {n} registro(s)").replace("{n}",grava)+(r.blocos.length>1?" · "+_it("data.imp.emT","{t} trainings","{t} treinos").replace("{t}",r.blocos.length):""):_it("data.imp.nada","Nothing to save","Nada para gravar");
 }
+window.impAplicarTodos=function(){
+  var b0=IMP.blocos[0]; if(!b0)return; var ef=_impEf(b0,0);
+  IMP.blocos.forEach(function(b,i){ IMP.over[_impChave(b,i)]={hora:ef.hora,tipo:ef.tipoFinal}; });
+  impPinta();
+};
+document.addEventListener("change",async function(e){
+  var el=e.target; if(!el||el.dataset.impb==null)return;
+  var i=+el.dataset.impb, b=IMP.blocos[i]; if(!b)return;
+  var k=_impChave(b,i), ov=Object.assign({},IMP.over[k]||{});
+  if(el.dataset.f==="hora") ov.hora=el.value||"";
+  if(el.dataset.f==="tipo"){
+    if(el.value==="__novo"){
+      var nt=await FXD.perguntar(_it("data.imp.novoTipoQ","Name of the new training type:","Nome do novo tipo de treino:"),"",{ok:_it("data.imp.usar","Use","Usar")});
+      if(!nt||!nt.trim()){ impPinta(); return; }
+      ov.tipo=nt.trim().slice(0,60);
+    } else ov.tipo=el.value;
+  }
+  IMP.over[k]=ov; impPinta();
+});
 window.abrirImportChat=function(){
   document.getElementById("impOverlay").classList.add("open");
   impPinta();
@@ -2736,48 +2808,54 @@ window.abrirImportChat=function(){
 window.fecharImportChat=function(){ document.getElementById("impOverlay").classList.remove("open"); };
 window.limparImportChat=function(){ document.getElementById("impTxt").value=""; impPinta(); document.getElementById("impTxt").focus(); };
 window.gravarImportChat=function(){
-  var r=IMP.r; if(!r||r.erro)return;
-  var base=Date.now(), seq=0, feitos=0, gks={};
-  var hora=_impHora12(r.hora), tipo=r.tipoFinal||ST.trainingTypes[0]||"";
-  /* tipo novo: entra na lista de tipos (igual a "Adicionar tipo") */
-  if(r.tipoNovo&&tipo&&ST.trainingTypes.indexOf(tipo)<0){
-    ST.trainingTypes.push(tipo); save(); try{ renderTypeSelects(); }catch(e){}
-    if(_db&&_rf&&_uid){ _fa("set",uPath("trainingTypes"),ST.trainingTypes); _rf.set(_rf.ref(_db,uPath("trainingTypes")),ST.trainingTypes).catch(function(){}); }
-  }
+  if(!IMP.blocos.length)return;
+  var base=Date.now(), seq=0, gks={}, nReg=0, criados={}, ultimoTipo="";
   var id=function(px){ return px+(base+(seq++)); };
-  r.linhas.forEach(function(o,i){
-    var pl=IMP.planos[i]; if(!pl||!pl.acao)return;
-    var ac=pl.acao;
-    if(ac.tipo){   /* falta ou descanso */
-      if(ac.trocar) rtDeleteSession(ac.trocar), ST.sessions=ST.sessions.filter(function(s){ return s.id!==ac.trocar.id; });
-      saveSession({id:id(ac.tipo==="rest"?"rest_":"abs_"),date:r.data,type:ac.tipo,present:false,trainingType:tipo,time:hora,ts:Date.now(),_pk:o.pk,origem:"chat"});
-      feitos++; gks[o.pk]=1; return;
+  IMP.blocos.forEach(function(b,bi){
+    var ef=_impEf(b,bi), hora=_impHora12(ef.hora), tipo=ef.tipoFinal||ST.trainingTypes[0]||"";
+    var pls=IMP.planos[bi]||[];
+    if(!pls.some(function(pl){ return pl&&pl.acao; }))return;
+    /* tipo novo: entra na lista de tipos (igual a "Adicionar tipo") */
+    if(tipo&&ST.trainingTypes.indexOf(tipo)<0&&!criados[tipo]){
+      criados[tipo]=1; ST.trainingTypes.push(tipo); save(); try{ renderTypeSelects(); }catch(e){}
+      if(_db&&_rf&&_uid){ _fa("set",uPath("trainingTypes"),ST.trainingTypes); _rf.set(_rf.ref(_db,uPath("trainingTypes")),ST.trainingTypes).catch(function(){}); }
     }
-    var a=ac.a, pre=ac.preEx;
-    if(a.pre==="novo"||a.pre==="vazio"){
-      pre=Object.assign({id:id("pre_"),date:r.data,type:"pre"},a.pre==="novo"?o.pre:{},{wbScale:5,time:hora,trainingType:tipo,present:true,postId:null,ts:Date.now(),_pk:o.pk,origem:"chat"});
-      saveSession(pre);
-    } else if(a.pre==="atu"){
-      pre=Object.assign({},pre,o.pre,{wbScale:5,ts:Date.now(),origemAtualizacao:"chat"});
-      saveSession(pre);
-    }
-    if(a.pos==="novo"){
-      var pid=id("post_");
-      saveSession({id:pid,date:pre.date,type:"post",pse:o.pos.pse,duration:o.pos.duration,ua:o.pos.pse*o.pos.duration,time:pre.time||"",trainingType:pre.trainingType||"",preId:pre.id,ts:Date.now(),_pk:o.pk,origem:"chat"});
-      var p2=ST.sessions.find(function(s){ return s.id===pre.id; });
-      if(p2){ p2.postId=pid; save(); rtSaveSession(p2); }
-    } else if(a.pos==="atu"&&ac.postEx){
-      saveSession(Object.assign({},ac.postEx,{pse:o.pos.pse,duration:o.pos.duration,ua:o.pos.pse*o.pos.duration,ts:Date.now(),origemAtualizacao:"chat"}));
-    }
-    feitos++; gks[o.pk]=1;
+    ultimoTipo=tipo;
+    b.linhas.forEach(function(o,i){
+      var pl=pls[i]; if(!pl||!pl.acao)return;
+      var ac=pl.acao;
+      if(ac.tipo){   /* falta ou descanso */
+        if(ac.trocar){ rtDeleteSession(ac.trocar); ST.sessions=ST.sessions.filter(function(s){ return s.id!==ac.trocar.id; }); }
+        var reg={id:id(ac.tipo==="rest"?"rest_":"abs_"),date:b.data,type:ac.tipo,present:false,trainingType:tipo,time:hora,ts:Date.now(),_pk:o.pk,origem:"chat"};
+        if(o.motivo) reg.motivo=o.motivo;
+        saveSession(reg); nReg++; gks[o.pk]=1; return;
+      }
+      var a=ac.a, pre=ac.preEx;
+      if(a.pre==="novo"||a.pre==="vazio"){
+        pre=Object.assign({id:id("pre_"),date:b.data,type:"pre"},a.pre==="novo"?o.pre:{},{wbScale:5,time:hora,trainingType:tipo,present:true,postId:null,ts:Date.now(),_pk:o.pk,origem:"chat"});
+        saveSession(pre);
+      } else if(a.pre==="atu"){
+        pre=Object.assign({},pre,o.pre,{wbScale:5,ts:Date.now(),origemAtualizacao:"chat"});
+        saveSession(pre);
+      }
+      if(a.pos==="novo"){
+        var pid=id("post_");
+        saveSession({id:pid,date:pre.date,type:"post",pse:o.pos.pse,duration:o.pos.duration,ua:Math.round(o.pos.pse*o.pos.duration),time:pre.time||"",trainingType:pre.trainingType||"",preId:pre.id,ts:Date.now(),_pk:o.pk,origem:"chat"});
+        var p2=ST.sessions.find(function(s){ return s.id===pre.id; });
+        if(p2){ p2.postId=pid; save(); rtSaveSession(p2); }
+      } else if(a.pos==="atu"&&ac.postEx){
+        saveSession(Object.assign({},ac.postEx,{pse:o.pos.pse,duration:o.pos.duration,ua:Math.round(o.pos.pse*o.pos.duration),ts:Date.now(),origemAtualizacao:"chat"}));
+      }
+      nReg++; gks[o.pk]=1;
+    });
   });
+  if(ultimoTipo){ try{ localStorage.setItem("fluxgk_imp_tipo",ultimoTipo); }catch(e){} }
   try{ renderAll(); }catch(e){}
   var ok=document.getElementById("impOk");
-  ok.innerHTML='<b>'+_esc(_it("data.imp.gravado","Saved.","Gravado."))+'</b> '+_esc(_it("data.imp.gravadoD","{n} goalkeeper(s). The records are already in Pre, Post, History and Series (load and ACWR updated).","{n} goleiro(s). Os registros já estão no Pré, no Pós, no Histórico e nas Séries (carga e ACWR atualizados).").replace("{n}",Object.keys(gks).length));
+  ok.innerHTML='<b>'+_esc(_it("data.imp.gravado","Saved.","Gravado."))+'</b> '+_esc(_it("data.imp.gravadoD2","{n} record(s) of {g} goalkeeper(s). They are already in Pre, Post, History and Series (load and ACWR updated).","{n} registro(s) de {g} goleiro(s). Já estão no Pré, no Pós, no Histórico e nas Séries (carga e ACWR atualizados).").replace("{n}",nReg).replace("{g}",Object.keys(gks).length));
   ok.style.display="block";
   document.getElementById("impGravar").disabled=true;
-  document.getElementById("impTxt").value="";
-  IMP.r=null;
+  document.getElementById("impTxt").value=""; IMP.texto=""; IMP.blocos=[];
   showToast(_it("data.imp.toast","Imported from the chat","Importado do chat"));
 };
 document.addEventListener("input",function(e){ if(e.target&&e.target.id==="impTxt") impPinta(); });
