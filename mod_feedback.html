@@ -8,8 +8,9 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<script src="fluxgk-i18n.js?v=22c8f473"></script>
+<script src="fluxgk-i18n.js?v=17285f79"></script>
 <script src="fluxgk-dialogo.js?v=9e2668f3"></script>   <!-- janelas no visual do sistema (12/12/2026) -->
+<script src="fluxgk-caderno.js?v=9fdae2e7"></script>   <!-- caderno de feedback (13/12/2026) -->
 <script src="fluxgk-icones.js?v=334cb7aa"></script>  <!-- icones de linha e pontos de estado (visual) -->
 <link rel="stylesheet" href="fluxgk-tema.css?v=7c21ee64">   <!-- base comum (07/12/2026) -->
 <script src="fluxgk-tema.js?v=87c9a2e8"></script>
@@ -51,6 +52,52 @@ textarea{width:100%;resize:vertical}
 .steps span.on{background:#fff4d6;color:#8a5a00}
 .steps span.ok{background:#dcfce7;color:var(--good)}
 .steps span.err{background:#fee2e2;color:var(--crit)}
+
+/* ── cadernos (13/12/2026) ── */
+.cadgrid{display:grid;grid-template-columns:270px minmax(0,1fr);gap:14px;align-items:start}
+.cadlado{position:sticky;top:110px;display:flex;flex-direction:column;gap:4px}
+.cadnovos{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.cadnovos .btn{flex:1 1 auto;justify-content:center}
+.cadsec{font-size:12px;font-weight:700;color:var(--fx-text-2,var(--muted));margin:10px 4px 4px}
+.cadi{display:block;width:100%;text-align:left;border:1px solid transparent;background:transparent;border-radius:10px;padding:9px 10px;font:inherit;color:inherit;cursor:pointer}
+.cadi:hover{background:var(--fx-surface-2,rgba(0,0,0,.04))}
+.cadi.on{background:var(--fx-surface-2,#fff);border-color:var(--fx-line,var(--line))}
+.cadi .l1{display:flex;align-items:center;gap:7px;min-width:0}
+.cadi .l1 b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.cadi .l2{display:block;font-size:12px;color:var(--fx-text-2,var(--muted));margin-top:3px}
+.ctag{flex:none;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--fx-club-bg,rgba(15,110,86,.12));color:var(--fx-club,var(--accent))}
+.ctag.treino{background:rgba(125,211,252,.14);color:#38a3d8}
+.ctag.avulso{background:rgba(138,143,152,.16);color:var(--fx-text-2,var(--muted))}
+.cst{margin-left:auto;flex:none;font-size:11px;font-weight:600}
+.cst.ab{color:var(--warn)}.cst.rev{color:var(--warn)}.cst.pub{color:var(--good)}
+.cadcab .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cadcab .cadtit{flex:1 1 220px;min-width:0;font-size:18px;font-weight:700;padding:6px 10px}
+.cadin{padding:12px 14px}
+.cadrec{display:none;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--crit);margin-bottom:8px}
+.cadrec.on{display:flex}
+.cadrec i{width:9px;height:9px;border-radius:50%;background:currentColor;animation:cadPul 1s infinite}
+@keyframes cadPul{50%{opacity:.35}}
+.cadgks{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.cadgks button{border:1px solid var(--fx-line,var(--line));background:transparent;border-radius:999px;padding:4px 11px;font:600 13px inherit;font-family:inherit;color:var(--fx-text-2,var(--muted));cursor:pointer}
+.cadgks button.on{background:var(--gkc);border-color:transparent;color:#0a0a0a}
+.cadrow{display:flex;gap:8px;align-items:stretch}
+.cadrow textarea{flex:1;min-width:0;resize:vertical;min-height:46px;font:inherit;font-size:14px;line-height:1.4;padding:9px 11px;border-radius:9px}
+.cadmic{width:46px;flex:none;border-radius:9px;border:1px solid var(--fx-line,var(--line));background:transparent;color:var(--fx-text,var(--ink));display:flex;align-items:center;justify-content:center;cursor:pointer}
+.cadmic.rec{background:var(--crit);border-color:transparent;color:#fff}
+.cnota{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--fx-line,var(--line))}
+.cnota:first-child{border-top:0}
+.cnota .tc{font:600 12px 'JetBrains Mono',monospace;color:var(--fx-club,var(--accent));min-width:52px;padding-top:2px}
+.cnota .tx{flex:1;min-width:0}
+.cnota .corpo{line-height:1.45;white-space:pre-wrap;word-wrap:break-word;border-radius:6px}
+.cnota .corpo[data-ca]{cursor:text}
+.cnota .corpo[data-ca]:hover{background:var(--fx-surface-2,rgba(0,0,0,.03))}
+.cnota .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px;font-size:12px;color:var(--fx-text-2,var(--muted))}
+.cnota .gkt{font-weight:700;padding:1px 7px;border-radius:999px;background:color-mix(in srgb,var(--gkc) 18%,transparent);color:var(--gkc)}
+.cnota .er{color:var(--crit);font-weight:600}
+.tvb{display:inline-block;font:600 11px 'JetBrains Mono',monospace;color:var(--fx-club,var(--accent));border:1px solid currentColor;border-radius:5px;padding:0 5px;margin:4px 6px 0 0;vertical-align:1px}
+.cnota .btn.ico{border-color:transparent!important;background:transparent!important;color:var(--fx-text-2,var(--muted))!important;box-shadow:none!important}
+.cnota .btn.ico:hover{color:var(--crit)!important}
+@media (max-width:760px){ .cadgrid{grid-template-columns:1fr} .cadlado{position:static} }
 /* listas */
 .item{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
 .item:first-child{border-top:none}
@@ -152,6 +199,7 @@ html[data-fx-tema] #tabs button[data-aba="gravar"].on{box-shadow:0 0 0 2px var(-
 </header>
 <nav class="tabs" id="tabs"></nav>
 <main>
+  <section class="tab" id="t-cadernos"></section>
   <section class="tab" id="t-gravar"></section>
   <section class="tab" id="t-goleiros"></section>
   <section class="tab" id="t-revisar"></section>
@@ -187,7 +235,7 @@ const D = {
     tGoleiros:'Goleiros', virou:'virou em', paraEvol:'mover para Em evolução', paraMelhorar:'mover para A melhorar', semPadroes:'Os padrões aparecem quando um assunto se repete em 2 feedbacks ou mais.',
     atualizandoPad:'atualizando…', atualizarPad:'Atualizar padrões', aMelhorar:'Pontos a melhorar', emEvolucao:'Em evolução', diario:'Diário', gkHint:'Cada goleiro com o que se repete: pontos a melhorar e em evolução (o agente atualiza a cada feedback publicado), os conteúdos e o diário.',
     atualizarTodos:'Atualizar todos', renomearQ:'Novo nome do tema (fica travado: o agente não muda mais):', removerQ:'Tirar este tema? O agente não vai recriá-lo.', semGrupo:'Grupo',
-    title:'Feedback pós-treino', tGravar:'Gravar', tRevisar:'Revisar', tHist:'Histórico', tCont:'Conteúdos', tRel:'Relatório', tAj:'Ajustes', renomear:'Renomear', tirar:'Tirar o tema', travado:'travado: o agente não muda nome nem coluna', abrirDia:'Abrir e corrigir o dia',
+    title:'Feedback', tGravar:'Gravar', tRevisar:'Revisar', tHist:'Histórico', tCont:'Conteúdos', tRel:'Relatório', tAj:'Ajustes', renomear:'Renomear', tirar:'Tirar o tema', travado:'travado: o agente não muda nome nem coluna', abrirDia:'Abrir e corrigir o dia',
     gravarHint:'Toque para gravar. Fale livremente sobre cada goleiro, o grupo e o que precisa ser trabalhado.', parar:'Toque para parar e enviar',
     dataTreino:'Data do treino', ouArq:'ou enviar um áudio (WhatsApp, gravador…)', enviando:'Enviando', transcrevendo:'Transcrevendo', organizando:'Organizando', pronto:'Pronto',
     modoRev:'Modo: revisar antes de publicar', modoDir:'Modo: publicar direto (corrijo depois)', semMic:'Não foi possível usar o microfone. Libere o microfone para fluxgk.com no navegador.',
@@ -206,14 +254,14 @@ const D = {
     ajApel:'Apelidos dos goleiros', ajApelD:'Como você chama cada um no áudio (separe por vírgula).', ajApi:'Endereço do serviço', salvar:'Salvar', salvo:'Salvo.',
     publicado:'Publicado no Perfil e em Conteúdos.', descartadoQ:'Descartar este feedback? O que foi publicado no Perfil e em Conteúdos sai também.', erroServ:'O serviço de feedback não respondeu: ',
     perfilAviso:'Atualizar a publicação reescreve a entrada deste dia no diário do Perfil.', cycle:'Feedback pós-treino', grupoNotas:'Grupo', semCitacao:'(sem citação)',
-    tentar:'Tentar de novo', enviarArq:'Enviar arquivo', duracao:'duração', itens:'itens', repetidos:'Já dito em dias anteriores', ultimo:'último', desde:'desde'
+    tentar:'Tentar de novo', enviarArq:'Enviar arquivo', duracao:'duração', itens:'itens', repetidos:'Já dito em dias anteriores', ultimo:'último', desde:'desde', tCad:'Cadernos', cTJogo:'Jogo', cTTreino:'Treino', cTAvulso:'Notas avulsas', cNotaSolta:'Nota solta', cAberto:'aberto', cAbertos:'Abertos', cOrganizados:'Organizados', cNota:'nota', cNotas:'notas', cComVideo:'com vídeo', cVideo:'Vídeo', cVazioLista:'Nenhum caderno ainda. Crie um caderno de jogo ou de treino, ou escreva uma nota solta. As notas feitas no Video Lab também aparecem aqui.', cExplica:'Cada jogo, treino ou mês de notas soltas é um caderno. Acrescente notas escritas ou trechos curtos de voz quando quiser; as notas feitas no Video Lab guardam o tempo do vídeo. Quando terminar, "Organizar com o agente" separa tudo por goleiro, grupo e conteúdos a trabalhar e manda para o Perfil.', cTituloPh:'Nome do caderno', cTipo:'Tipo', cOrganizar:'Organizar com o agente', cReorganizar:'Organizar de novo', cVerPublicado:'Ver o que foi publicado', cAbrirRevisao:'Abrir a revisão', cApagarCad:'Apagar caderno', cApagarCadQ:'Apagar este caderno e as {n} notas dele?', cApagarCadPub:'O que já foi publicado no Perfil continua lá (para tirar, descarte a sessão no Histórico).', cOrganizadoAviso:'Organizado. Notas novas reabrem o caderno; organize de novo para atualizar o Perfil.', cNovasNotas:'Há notas depois da última organização: organize de novo para incluí-las.', cPh:'Escreva uma nota e aperte Enter (Shift+Enter quebra a linha)', cMicT:'Gravar uma nota de voz', cDica:'Toque no nome do goleiro antes de salvar para ligar a nota a ele. As notas de voz são transcritas na hora.', cSemNotas:'Ainda não há notas neste caderno.', cVoz:'voz', cEscrita:'escrita', cTranscrevendo:'transcrevendo…', cFalhou:'a transcrição falhou', cEditar:'Editar nota', cApagarNota:'Apagar nota', cApagarNotaQ:'Apagar esta nota?', cNovoJogoQ:'Nome do caderno do jogo (ex.: Semey x Kairat):', cNovoTreinoQ:'Nome do caderno do treino:', cCriar:'Criar', cGravando:'Gravando', cParar:'toque de novo para parar', cErroTr:'A nota foi guardada, mas a transcrição falhou: ', cDoCaderno:'Do caderno', cAbrirCad:'Abrir caderno'
   },
   en: {
     semMencao:'No recent mention', arquivadoMao:'collapsed by you', diasSem:'days without mention', manterAtivo:'keep active', recolher:'collapse', soltar:'unpin', ajDorm:'No recent mention', ajDormD:'A theme not mentioned for more than this number of days goes to the collapsed block "No recent mention". Nothing is deleted; it comes back when you mention it again. Each theme can be collapsed right away or kept active (pinned).', dias:'days',
     tGoleiros:'Goalkeepers', virou:'turned on', paraEvol:'move to Improving', paraMelhorar:'move to To improve', semPadroes:'Patterns appear when a topic repeats in 2 or more feedbacks.',
     atualizandoPad:'updating…', atualizarPad:'Update patterns', aMelhorar:'To improve', emEvolucao:'Improving', diario:'Log', gkHint:'Each goalkeeper with what repeats: points to improve and improving (the agent updates after every published feedback), the contents and the log.',
     atualizarTodos:'Update all', renomearQ:'New theme name (it gets locked: the agent will not change it):', removerQ:'Remove this theme? The agent will not recreate it.', semGrupo:'Group',
-    title:'Post-training feedback', tGravar:'Record', tRevisar:'Review', tHist:'History', tCont:'To work on', tRel:'Report', tAj:'Settings', renomear:'Rename', tirar:'Remove theme', travado:'locked: the agent keeps name and column', abrirDia:'Open and fix this day',
+    title:'Feedback', tGravar:'Record', tRevisar:'Review', tHist:'History', tCont:'To work on', tRel:'Report', tAj:'Settings', renomear:'Rename', tirar:'Remove theme', travado:'locked: the agent keeps name and column', abrirDia:'Open and fix this day',
     gravarHint:'Tap to record. Talk freely about each goalkeeper, the group and what needs work.', parar:'Tap to stop and send',
     dataTreino:'Training date', ouArq:'or send an audio file (WhatsApp, recorder…)', enviando:'Sending', transcrevendo:'Transcribing', organizando:'Organizing', pronto:'Done',
     modoRev:'Mode: review before publishing', modoDir:'Mode: publish directly (fix later)', semMic:'Could not use the microphone. Allow the microphone for fluxgk.com in the browser.',
@@ -232,7 +280,7 @@ const D = {
     ajApel:'Goalkeeper nicknames', ajApelD:'How you call each one in the audio (comma separated).', ajApi:'Service address', salvar:'Save', salvo:'Saved.',
     publicado:'Published to the Profile and To work on.', descartadoQ:'Discard this feedback? What was published to the Profile and To work on is removed too.', erroServ:'The feedback service did not respond: ',
     perfilAviso:'Updating the publication rewrites this day’s entry in the Profile log.', cycle:'Post-training feedback', grupoNotas:'Group', semCitacao:'(no excerpt)',
-    tentar:'Try again', enviarArq:'Send file', duracao:'length', itens:'items', repetidos:'Already said on previous days', ultimo:'last', desde:'since'
+    tentar:'Try again', enviarArq:'Send file', duracao:'length', itens:'items', repetidos:'Already said on previous days', ultimo:'last', desde:'since', tCad:'Notebooks', cTJogo:'Game', cTTreino:'Training', cTAvulso:'Loose notes', cNotaSolta:'Loose note', cAberto:'open', cAbertos:'Open', cOrganizados:'Organized', cNota:'note', cNotas:'notes', cComVideo:'with video', cVideo:'Video', cVazioLista:'No notebook yet. Create a game or training notebook, or write a loose note. Notes taken in the Video Lab show up here too.', cExplica:'Each game, training session or month of loose notes is a notebook. Add written notes or short voice clips whenever you want; notes taken in the Video Lab keep the video time. When you are done, "Organize with the agent" sorts everything by goalkeeper, group and content to work on, and sends it to the Profile.', cTituloPh:'Notebook name', cTipo:'Type', cOrganizar:'Organize with the agent', cReorganizar:'Organize again', cVerPublicado:'See what was published', cAbrirRevisao:'Open the review', cApagarCad:'Delete notebook', cApagarCadQ:'Delete this notebook and its {n} notes?', cApagarCadPub:'What was already published in the Profile stays there (to remove it, discard the session in History).', cOrganizadoAviso:'Organized. New notes reopen the notebook; organize again to update the Profile.', cNovasNotas:'There are notes after the last organization: organize again to include them.', cPh:'Write a note and press Enter (Shift+Enter breaks the line)', cMicT:'Record a voice note', cDica:'Tap a goalkeeper\'s name before saving to link the note to him. Voice notes are transcribed right away.', cSemNotas:'No notes in this notebook yet.', cVoz:'voice', cEscrita:'written', cTranscrevendo:'transcribing…', cFalhou:'transcription failed', cEditar:'Edit note', cApagarNota:'Delete note', cApagarNotaQ:'Delete this note?', cNovoJogoQ:'Game notebook name (e.g. Semey x Kairat):', cNovoTreinoQ:'Training notebook name:', cCriar:'Create', cGravando:'Recording', cParar:'tap again to stop', cErroTr:'The note was saved, but the transcription failed: ', cDoCaderno:'From the notebook', cAbrirCad:'Open notebook'
   }
 };
 /* icones de linha e pontos de estado (fluxgk-icones.js); sem o arquivo, ficam vazios */
@@ -252,7 +300,7 @@ const arr = (v) => Array.isArray(v) ? v.filter(x => x != null) : (v && typeof v 
 const FB = window.FB = {
   hub: null, base: null, db: null, user: null,
   elenco: {}, cfg: { modo: 'revisar', vocab: VOCAB_PADRAO.slice(), apelidos: {}, api: '/fb' },
-  sessoes: {}, pend: {}, padroes: {}, aba: 'gravar', aberta: null, audio: null, contFiltro: 'abertos', rel: null
+  sessoes: {}, pend: {}, padroes: {}, aba: 'cadernos', aberta: null, audio: null, contFiltro: 'abertos', rel: null
 };
 function toast(msg, err){ const el = $('toast'); el.textContent = msg; el.className = 'toast on' + (err ? ' err' : ''); clearTimeout(toast._t); toast._t = setTimeout(() => { el.className = 'toast'; }, err ? 6000 : 2600); }
 const P = (rel) => FB.base + '/feedback' + (rel ? '/' + rel : '');
@@ -287,7 +335,7 @@ function normalizaExtracao(x, trans){
   const rep = out.repetidos.map(r => norm(r.texto));
   arr(x.goleiros).forEach(g => {
     const id = FB.elenco[g.id] ? g.id : '';
-    const itens = arr(g.itens).map(i => ({ tipo: ['evolucao', 'limitacao', 'ajuste', 'observacao'].indexOf(i.tipo) >= 0 ? i.tipo : 'observacao', area: i.area || '', texto: String(i.texto || '').trim(), citacao: String(i.citacao || ''), citOk: citacaoOk(i.citacao, trans), reforco: rep.indexOf(norm(i.texto)) >= 0 })).filter(i => i.texto);
+    const itens = arr(g.itens).map(i => ({ tipo: ['evolucao', 'limitacao', 'ajuste', 'observacao'].indexOf(i.tipo) >= 0 ? i.tipo : 'observacao', area: i.area || '', texto: String(i.texto || '').trim(), citacao: String(i.citacao || ''), citOk: citacaoOk(i.citacao, trans), reforco: rep.indexOf(norm(i.texto)) >= 0, tv: i.tv != null ? i.tv : null })).filter(i => i.texto);
     if (!itens.length) return;
     const ja = out.goleiros.find(o => id && o.id === id);
     if (ja){ ja.itens = ja.itens.concat(itens); return; }
@@ -363,6 +411,7 @@ async function analisarSessao(sessao){
   passos({ em: 'organizando' });
   const r = await api('analisar', Object.assign({ data: sessao.data, transcricao: sessao.transcricao }, contexto(sessao.data)));
   sessao.extracao = normalizaExtracao(r.extracao, sessao.transcricao);
+  if (sessao.caderno && CADS.lista[sessao.caderno] && window.FXC) cadMarcaTempos(sessao.extracao, CADS.lista[sessao.caderno]);
   sessao.status = 'revisar'; delete sessao.erro;
   await ref(P('sessoes/' + sessao.id)).update({ extracao: sessao.extracao, status: 'revisar', erro: null, modeloAgente: r.modelo || '' });
   if (FB.cfg.modo === 'direto'){ await publicar(sessao); toast(t('publicado')); }
@@ -372,7 +421,7 @@ async function analisarSessao(sessao){
 /* ══ PUBLICAR: diário do Perfil + Conteúdos a trabalhar ══
    Publicar de novo desfaz a publicação anterior e refaz — é assim que
    a correção "a posteriori" chega ao Perfil.                       */
-function linhas(itens, tipo){ return itens.filter(i => i.tipo === tipo).map(i => '• ' + (i.reforco ? '↻ ' : '') + i.texto).join('\n'); }
+function linhas(itens, tipo){ return itens.filter(i => i.tipo === tipo).map(i => '• ' + (i.reforco ? '↻ ' : '') + i.texto + (i.tv != null && window.FXC ? ' (' + FXC.fmtT(i.tv) + ')' : '')).join('\n'); }
 function updDesfazer(s, upd){
   const pub = s.publicacao; if (!pub) return;
   arr(pub.logs).forEach(pid => { upd[FB.base + '/profile/log/' + pid + '/fb_' + s.id] = null; });
@@ -398,7 +447,7 @@ async function publicar(s){
     const ja = pub.logs.indexOf(g.id) >= 0; if (ja) return;
     const todos = arr(x.goleiros).filter(o => o.id === g.id).reduce((a, o) => a.concat(arr(o.itens)), []);
     upd[FB.base + '/profile/log/' + g.id + '/fb_' + s.id] = {
-      date: s.data, cycle: t('cycle'), status: g.estado || 'good',
+      date: s.data, cycle: s.origem === 'caderno' ? ('Feedback · ' + cadTipoNome(s.cadTipo) + (s.cadTitulo ? ': ' + s.cadTitulo : '')) : t('cycle'), status: g.estado || 'good',
       focus: linhas(todos, 'observacao'), progress: linhas(todos, 'evolucao'), limitation: linhas(todos, 'limitacao'), next_step: linhas(todos, 'ajuste'),
       fonte: 'feedback', fbId: s.id
     };
@@ -629,15 +678,189 @@ function interrompida(s){
 }
 function rotuloStatus(s){ const k = interrompida(s) ? 'interrompido' : s.status; return t('st' + k.charAt(0).toUpperCase() + k.slice(1)); }
 function precisaAtencao(s){ return !!(s && (s.status === 'revisar' || s.status === 'erro' || interrompida(s))); }
+/* ══ CADERNOS (13/12/2026) ═══════════════════════════════════════
+   O Feedback deixa de ser só "um áudio depois do treino": cada jogo,
+   treino ou mês de notas soltas é um caderno, que vai juntando notas
+   (escritas ou trechos de voz; as do Video Lab trazem o tempo do lance).
+   "Organizar com o agente" junta as notas num texto e usa o mesmo
+   caminho de sempre (analisar → revisar → publicar no Perfil). O
+   caderno guarda o id da sessão; organizar de novo refaz a mesma sessão. */
+const CADS = { lista: {}, sel: null, gks: [], rodando: {} };
+function cadArr(){ return Object.keys(CADS.lista).map(k => CADS.lista[k]).filter(Boolean); }
+function cadTipoNome(tp){ return t({ jogo: 'cTJogo', treino: 'cTTreino', avulso: 'cTAvulso' }[tp] || 'cTTreino'); }
+function cadSessao(c){ return c && c.sessao && FB.sessoes[c.sessao] ? FB.sessoes[c.sessao] : null; }
+function cadNotas(c){ return window.FXC ? FXC.notasOrdenadas(c) : arr(c && c.notas); }
+function cadOrganizado(c){ return !!(cadSessao(c) && c.status === 'organizado'); }
+function cadAtual(){ const l = cadArr(); if (CADS.sel && CADS.lista[CADS.sel]) return CADS.lista[CADS.sel]; const ab = l.filter(c => !cadOrganizado(c)).sort((a, b) => (b.atualizadoEm || 0) - (a.atualizadoEm || 0)); return ab[0] || l.sort((a, b) => (b.atualizadoEm || 0) - (a.atualizadoEm || 0))[0] || null; }
+function cadLinhaLista(c){
+  const n = cadNotas(c).length, org = cadOrganizado(c), s = cadSessao(c);
+  const st = org ? (s.status === 'publicado' ? `<span class="cst pub">${esc(t('stPublicado'))}</span>` : `<span class="cst rev">${esc(t('stRevisar'))}</span>`) : `<span class="cst ab">${esc(t('cAberto'))}</span>`;
+  return `<button type="button" class="cadi${c.id === (cadAtual() || {}).id ? ' on' : ''}" data-ca="sel" data-cid="${esc(c.id)}">
+    <span class="l1"><span class="ctag ${esc(c.tipo)}">${esc(cadTipoNome(c.tipo))}</span><b>${esc(c.titulo || '—')}</b>${st}</span>
+    <span class="l2">${esc(fd(c.data))} · ${n} ${esc(n === 1 ? t('cNota') : t('cNotas'))}${c.video ? ' · ' + esc(t('cComVideo')) : ''}</span></button>`;
+}
+function cadGkChips(){
+  return gks().filter(g => !g.status || g.status === 'ativo').map(g => {
+    const on = CADS.gks.indexOf(g.id) >= 0;
+    let cor = '#888780'; try { cor = FXT.corGoleiro(g.name, gks()); } catch (e) {}
+    return `<button type="button" class="${on ? 'on' : ''}" data-ca="gk" data-gid="${esc(g.id)}" style="--gkc:${cor}" aria-pressed="${on}">${esc(g.name)}</button>`;
+  }).join('');
+}
+function cadNotaHtml(c, n){
+  const gk = arr(n.gk).map(id => { const nm = gkNome(id); if (!nm) return ''; let cor = '#888780'; try { cor = FXT.corGoleiro(nm, gks()); } catch (e) {} return `<span class="gkt" style="--gkc:${cor}">${esc(nm)}</span>`; }).join('');
+  const orig = n.tipo === 'voz' ? t('cVoz') + (n.dur ? ' · ' + n.dur + ' s' : '') : t('cEscrita');
+  const corpo = n.estado === 'transcrevendo' ? `<i class="muted">${esc(t('cTranscrevendo'))}</i>` : esc(n.texto || '');
+  const er = n.estado === 'erro' ? `<span class="er">${esc(t('cFalhou'))}</span><button type="button" class="btn sm" data-ca="retry" data-nid="${esc(n.id)}">${esc(t('tentar'))}</button>` : '';
+  return `<div class="cnota"><span class="tc">${n.tv != null ? esc(FXC.fmtT(n.tv)) : '—'}</span>
+    <div class="tx"><div class="corpo"${n.estado === 'ok' ? ` data-ca="edit" data-nid="${esc(n.id)}" role="button" tabindex="0" title="${esc(t('cEditar'))}"` : ''}>${corpo}</div><div class="meta">${gk}<span>${esc(orig)}</span>${er}</div></div>
+    <button type="button" class="btn sm ico danger" data-ca="del" data-nid="${esc(n.id)}" title="${esc(t('cApagarNota'))}" aria-label="${esc(t('cApagarNota'))}">${I('x')}</button></div>`;
+}
+function renderCadernos(){
+  const box = $('t-cadernos'); if (!box) return;
+  const l = cadArr(), c = cadAtual();
+  const ab = l.filter(x => !cadOrganizado(x)).sort((a, b) => (b.atualizadoEm || 0) - (a.atualizadoEm || 0));
+  const org = l.filter(cadOrganizado).sort((a, b) => (b.data || '').localeCompare(a.data || '') || (b.atualizadoEm || 0) - (a.atualizadoEm || 0));
+  const lado = `<aside class="cadlado">
+      <div class="cadnovos"><button type="button" class="btn primary" data-ca="novo" data-tp="jogo">${I('plus')}${esc(t('cTJogo'))}</button><button type="button" class="btn" data-ca="novo" data-tp="treino">${I('plus')}${esc(t('cTTreino'))}</button><button type="button" class="btn" data-ca="avulsa">${I('pencil')}${esc(t('cNotaSolta'))}</button></div>
+      ${ab.length ? `<div class="cadsec">${esc(t('cAbertos'))}</div>` + ab.map(cadLinhaLista).join('') : ''}
+      ${org.length ? `<div class="cadsec">${esc(t('cOrganizados'))}</div>` + org.slice(0, 30).map(cadLinhaLista).join('') : ''}
+      ${!l.length ? `<div class="muted" style="padding:8px 4px;line-height:1.5">${esc(t('cVazioLista'))}</div>` : ''}
+    </aside>`;
+  let main = `<div class="card muted" style="line-height:1.6">${esc(t('cExplica'))}</div>`;
+  if (c){
+    const ns = cadNotas(c), s = cadSessao(c), org2 = cadOrganizado(c), roda = !!CADS.rodando[c.id];
+    const prontas = ns.filter(n => n.estado === 'ok' && String(n.texto || '').trim()).length;
+    const rot = roda ? t('organizando') + '…' : (s ? t('cReorganizar') : t('cOrganizar'));
+    main = `<div class="card cadcab" data-cid="${esc(c.id)}">
+        <div class="row"><input class="cadtit" data-cfield="titulo" value="${esc(c.titulo || '')}" placeholder="${esc(t('cTituloPh'))}" aria-label="${esc(t('cTituloPh'))}">
+          <select data-cfield="tipo" aria-label="${esc(t('cTipo'))}">${['jogo', 'treino', 'avulso'].map(k => `<option value="${k}"${c.tipo === k ? ' selected' : ''}>${esc(cadTipoNome(k))}</option>`).join('')}</select>
+          <input type="date" data-cfield="data" value="${esc(c.data || hoje())}" aria-label="${esc(t('dataTreino'))}"></div>
+        <div class="row" style="margin-top:8px"><span class="muted">${ns.length} ${esc(ns.length === 1 ? t('cNota') : t('cNotas'))}${c.video ? ' · ' + esc(t('cVideo')) + ': ' + esc(c.video.nome || '') : ''}</span>
+          <span style="flex:1"></span>
+          ${s ? `<button type="button" class="btn sm" data-abrirsess="${esc(s.id)}">${I('review')}${esc(s.status === 'publicado' ? t('cVerPublicado') : t('cAbrirRevisao'))}</button>` : ''}
+          <button type="button" class="btn primary" data-ca="organizar" ${roda || !prontas ? 'disabled' : ''}>${I('sparkles')}${esc(rot)}</button>
+          <button type="button" class="btn sm ico danger" data-ca="apagar" title="${esc(t('cApagarCad'))}" aria-label="${esc(t('cApagarCad'))}">${I('trash')}</button></div>
+        ${org2 ? `<div class="muted" style="margin-top:8px">${esc(t('cOrganizadoAviso'))}</div>` : (s ? `<div class="muted" style="margin-top:8px">${esc(t('cNovasNotas'))}</div>` : '')}
+      </div>
+      <div class="card cadin">
+        <div class="cadrec" id="cadRec"><i></i><span id="cadRecT"></span></div>
+        <div class="cadgks">${cadGkChips()}</div>
+        <div class="cadrow"><textarea id="cadTxt" rows="2" placeholder="${esc(t('cPh'))}"></textarea>
+          <button type="button" class="cadmic${window.FXC && FXC.gravando() ? ' rec' : ''}" id="cadMic" data-ca="mic" title="${esc(t('cMicT'))}" aria-label="${esc(t('cMicT'))}">${I('mic')}</button></div>
+        <div class="muted" style="font-size:12px;margin-top:6px">${esc(t('cDica'))}</div>
+      </div>
+      <div class="card cadnotas">${ns.length ? ns.map(n => cadNotaHtml(c, n)).join('') : `<div class="muted">${esc(t('cSemNotas'))}</div>`}</div>`;
+  }
+  box.innerHTML = `<div class="cadgrid">${lado}<div class="cadmain">${main}</div></div>`;
+}
+/* tempo do vídeo nos itens do agente: vem da nota de onde saiu a citação */
+function cadMarcaTempos(x, c){
+  const marca = (i) => { const n = FXC.notaDaCitacao(c, i.citacao); if (n && n.tv != null) i.tv = n.tv; };
+  arr(x.goleiros).forEach(g => arr(g.itens).forEach(marca));
+  arr(x.grupo).forEach(marca); arr(x.conteudos).forEach(marca);
+}
+async function cadOrganizar(c){
+  const texto = FXC.compilar(c, gkNome);
+  if (!cadNotas(c).some(n => n.estado === 'ok' && String(n.texto || '').trim())){ toast(t('cSemNotas'), true); return; }
+  CADS.rodando[c.id] = true; renderCadernos();
+  const id = (c.sessao && FB.sessoes[c.sessao]) ? c.sessao : novoId('s');
+  const velha = FB.sessoes[id];
+  const sessao = Object.assign({}, velha || {}, { id: id, data: c.data || hoje(), criadoEm: (velha && velha.criadoEm) || Date.now(), duracao: 0, status: 'analisando', transcricao: texto, origem: 'caderno', caderno: c.id, cadTitulo: c.titulo || '', cadTipo: c.tipo || '' });
+  FB.sessoes[id] = sessao; FB.rodando = FB.rodando || {}; FB.rodando[id] = true;
+  try {
+    await ref(P('sessoes/' + id)).update({ data: sessao.data, criadoEm: sessao.criadoEm, duracao: 0, status: 'analisando', transcricao: texto, origem: 'caderno', caderno: c.id, cadTitulo: sessao.cadTitulo, cadTipo: sessao.cadTipo, erro: null });
+    await FXC.atualizar(c.id, { sessao: id, status: 'organizado', organizadoEm: Date.now() });
+    await analisarSessao(sessao);
+  } catch (e) {
+    sessao.status = 'erro'; sessao.erro = String(e.message || e);
+    try { await ref(P('sessoes/' + id)).update({ status: 'erro', erro: sessao.erro }); } catch (e2) {}
+    toast(t('erroServ') + sessao.erro, true);
+  }
+  delete CADS.rodando[c.id]; if (FB.rodando) delete FB.rodando[id];
+  render();
+}
+function cadSalvaTexto(){
+  const c = cadAtual(), el = $('cadTxt'); if (!c || !el) return;
+  const tx = el.value.trim(); if (!tx) return;
+  const gk = CADS.gks.slice(); el.value = ''; CADS.gks = [];
+  document.querySelectorAll('.cadgks button.on').forEach(x => { x.classList.remove('on'); x.setAttribute('aria-pressed', 'false'); });
+  FXC.addNota(c.id, { tipo: 'texto', texto: tx, gk: gk }).catch(e => { toast(t('erroServ') + (e.message || e), true); });
+}
+function cadMic(){
+  const c = cadAtual(); if (!c) return;
+  if (FXC.gravando()){ FXC.gravar(); return; }
+  const gk = CADS.gks.slice(), cid = c.id;
+  FXC.gravar({
+    max: 20 * 60,
+    onTick: (s) => { const r = $('cadRec'), m = $('cadMic'); if (r) r.classList.add('on'); if (m) m.classList.add('rec'); const tt = $('cadRecT'); if (tt) tt.textContent = t('cGravando') + ' · ' + FXC.fmtT(s) + ' · ' + t('cParar'); },
+    onFim: (blob, dur) => {
+      const r = $('cadRec'), m = $('cadMic'); if (r) r.classList.remove('on'); if (m) m.classList.remove('rec');
+      if (!blob) return;
+      CADS.gks = []; document.querySelectorAll('.cadgks button.on').forEach(x => { x.classList.remove('on'); x.setAttribute('aria-pressed', 'false'); });
+      FXC.addVoz(cid, blob, dur, { gk: gk, palavras: palavrasChave() }).catch(e => { toast(t('cErroTr') + (e.message || e), true); });
+    }
+  }).catch(() => toast(t('semMic'), true));
+}
+async function cadAcao(b){
+  const c = cadAtual(), a = b.dataset.ca;
+  if (a === 'sel'){ CADS.sel = b.dataset.cid; CADS.gks = []; renderCadernos(); return; }
+  if (a === 'novo'){
+    const tp = b.dataset.tp || 'treino';
+    const tit = await FXD.perguntar(t(tp === 'jogo' ? 'cNovoJogoQ' : 'cNovoTreinoQ'), tp === 'treino' ? t('cTTreino') + ' ' + fd(hoje()) : '', { ok: t('cCriar') });
+    if (tit == null) return;
+    const nc = await FXC.criar({ tipo: tp, titulo: tit.trim() || (cadTipoNome(tp) + ' ' + fd(hoje())), data: hoje() });
+    CADS.lista[nc.id] = nc; CADS.sel = nc.id; renderCadernos(); setTimeout(() => { const el = $('cadTxt'); if (el) el.focus(); }, 30); return;
+  }
+  if (a === 'avulsa'){
+    const nc = await FXC.avulsoDoMes(cadArr()); CADS.lista[nc.id] = CADS.lista[nc.id] || nc; CADS.sel = nc.id; renderCadernos();
+    setTimeout(() => { const el = $('cadTxt'); if (el) el.focus(); }, 30); return;
+  }
+  if (a === 'gk'){ const i = CADS.gks.indexOf(b.dataset.gid); if (i >= 0) CADS.gks.splice(i, 1); else CADS.gks.push(b.dataset.gid); b.classList.toggle('on', i < 0); b.setAttribute('aria-pressed', String(i < 0)); return; }
+  if (!c) return;
+  if (a === 'mic'){ cadMic(); return; }
+  if (a === 'organizar'){ b.disabled = true; await cadOrganizar(c); return; }
+  if (a === 'apagar'){
+    const s = cadSessao(c);
+    if (!(await FXD.confirmar(t('cApagarCadQ').replace('{n}', cadNotas(c).length) + (s ? '\n\n' + t('cApagarCadPub') : ''), { perigo: true, ok: t('cApagarCad') }))) return;
+    await FXC.apagar(c.id); delete CADS.lista[c.id]; CADS.sel = null; renderCadernos(); return;
+  }
+  const n = (c.notas || {})[b.dataset.nid];
+  if (a === 'del' && n){ if (!(await FXD.confirmar(t('cApagarNotaQ') + (n.texto ? '\n\n“' + String(n.texto).slice(0, 140) + '”' : ''), { perigo: true, ok: t('cApagarNota') }))) return; await FXC.apagarNota(c.id, n.id); return; }
+  if (a === 'edit' && n){ const v = await FXD.perguntar(t('cEditar'), n.texto || '', { ok: t('salvar') }); if (v != null && v.trim() && v.trim() !== n.texto) await FXC.editarNota(c.id, n.id, { texto: v.trim().slice(0, 4000) }); return; }
+  if (a === 'retry' && n){ b.disabled = true; try { await FXC.tentarDeNovo(c.id, n, palavrasChave()); } catch (e) { toast(t('cErroTr') + (e.message || e), true); } }
+}
+function cadCampo(el){
+  const box = el.closest('[data-cid]'); const c = box && CADS.lista[box.dataset.cid]; if (!c) return;
+  const f = el.dataset.cfield; let v = el.value;
+  if (f === 'titulo'){ v = v.trim().slice(0, 90); if (!v) return; }
+  if (f === 'data' && !v) return;
+  c[f] = v; FXC.atualizar(c.id, { [f]: v }).catch(() => {});
+}
+document.addEventListener('keydown', (e) => {
+  const el = e.target;
+  if (el && el.id === 'cadTxt' && e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); cadSalvaTexto(); }
+  if (el && el.dataset && el.dataset.ca === 'edit' && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); cadAcao(el); }
+});
+function cadOuvir(){
+  if (window.FXC) FXC.iniciar({ db: FB.db, base: FB.base, api: FB.cfg.api || '/fb' });
+  ref(P('cadernos')).on('value', (sn) => {
+    const v = sn.val() || {}; CADS.lista = {};
+    Object.keys(v).forEach(k => { if (v[k]) CADS.lista[k] = Object.assign({}, v[k], { id: k }); });
+    const foco = document.activeElement;
+    if (FB.aba === 'cadernos' && !(foco && (foco.id === 'cadTxt' || (foco.dataset && foco.dataset.cfield)))) renderCadernos();
+    else if (FB.aba === 'cadernos' && foco && foco.id === 'cadTxt'){ const cn = document.querySelector('.cadnotas'); const c = cadAtual(); if (cn && c){ const ns = cadNotas(c); cn.innerHTML = ns.length ? ns.map(n => cadNotaHtml(c, n)).join('') : `<div class="muted">${esc(t('cSemNotas'))}</div>`; } }
+  });
+}
+
 /* ══ TELAS ══ */
-const ABAS = [['gravar', 'tGravar'], ['goleiros', 'tGoleiros'], ['revisar', 'tRevisar'], ['historico', 'tHist'], ['conteudos', 'tCont'], ['relatorio', 'tRel'], ['ajustes', 'tAj']];
+const ABAS = [['cadernos', 'tCad'], ['gravar', 'tGravar'], ['goleiros', 'tGoleiros'], ['revisar', 'tRevisar'], ['historico', 'tHist'], ['conteudos', 'tCont'], ['relatorio', 'tRel'], ['ajustes', 'tAj']];
 function mudaAba(a){ FB.aba = a; render(); }
 function render(){
   $('tTitle').textContent = t('title');
   const nRev = Object.values(FB.sessoes).filter(precisaAtencao).length;
-  $('tabs').innerHTML = ABAS.map(([k, l]) => `<button data-aba="${k}" class="${FB.aba === k ? 'on' : ''}">${k === 'ajustes' ? I('settings') : ''}${esc(t(l))}${k === 'revisar' && nRev ? `<span class="badge">${nRev}</span>` : ''}</button>`).join('');
+  $('tabs').innerHTML = ABAS.map(([k, l]) => `<button data-aba="${k}" class="${FB.aba === k ? 'on' : ''}">${k === 'ajustes' ? I('settings') : k === 'cadernos' ? I('pencil') : ''}${esc(t(l))}${k === 'revisar' && nRev ? `<span class="badge">${nRev}</span>` : ''}</button>`).join('');
   ABAS.forEach(([k]) => $('t-' + k).classList.toggle('on', FB.aba === k));
-  ({ gravar: renderGravar, goleiros: renderGoleiros, revisar: renderRevisar, historico: renderHist, conteudos: renderCont, relatorio: renderRel, ajustes: renderAj })[FB.aba]();
+  ({ cadernos: renderCadernos, gravar: renderGravar, goleiros: renderGoleiros, revisar: renderRevisar, historico: renderHist, conteudos: renderCont, relatorio: renderRel, ajustes: renderAj })[FB.aba]();
 }
 function renderGravar(){
   const on = !!(REC.mr && REC.mr.state === 'recording');
@@ -656,7 +879,8 @@ function selGk(v){ return `<option value="">${esc(t('semGk'))}</option>` + gks()
 function selEstado(v){ return ['good', 'warn', 'crit'].map(k => `<option value="${k}"${v === k ? ' selected' : ''}>${esc(t(k))}</option>`).join(''); }
 function selRestr(v){ return ['', 'tarefa', 'ambiente', 'individuo'].map(k => `<option value="${k}"${(v || '') === k ? ' selected' : ''}>${esc(k ? t(k) : t('semRestr'))}</option>`).join(''); }
 function selIgual(v){ return `<option value="">${esc(t('novo'))}</option>` + Object.keys(FB.pend).filter(id => !FB.pend[id].feito || id === v).map(id => `<option value="${id}"${v === id ? ' selected' : ''}>${esc(t('reforcoDe') + ': ' + FB.pend[id].texto.slice(0, 60) + ' (' + (FB.pend[id].vezes || 1) + 'x)')}</option>`).join(''); }
-function cit(i){ return i.citacao ? `<div class="cit ${i.citOk === false ? 'bad' : ''}">“${esc(i.citacao)}”${i.citOk === false ? ' — ' + I('alert', 'sm') + ' ' + esc(t('citFora')) : ''}</div>` : `<div class="cit">${esc(t('semCitacao'))}</div>`; }
+function cit(i){ return (i.tv != null && window.FXC ? `<span class="tvb" title="${esc(t('cVideo'))}">${esc(FXC.fmtT(i.tv))}</span>` : '') + citSo(i); }
+function citSo(i){ return i.citacao ? `<div class="cit ${i.citOk === false ? 'bad' : ''}">“${esc(i.citacao)}”${i.citOk === false ? ' — ' + I('alert', 'sm') + ' ' + esc(t('citFora')) : ''}</div>` : `<div class="cit">${esc(t('semCitacao'))}</div>`; }
 function editorSessao(s){
   const x = s.extracao || { goleiros: [], grupo: [], conteudos: [] };
   const stl = interrompida(s) ? 'crit' : ({ revisar: 'warn', publicado: 'good', erro: 'crit' }[s.status] || '');
@@ -669,6 +893,7 @@ function editorSessao(s){
       ${s.transcricao ? `<button class="btn sm" data-a="reprocessar">${esc(t('reprocessar'))}</button>` : ''}
       ${s.extracao ? `<button class="btn primary sm" data-a="publicar">${esc(s.status === 'publicado' ? t('atualizar') : t('publicar'))}</button>` : ''}
       <button class="btn danger sm" data-a="descartar">${esc(t('descartar'))}</button></div>
+    ${s.origem === 'caderno' ? `<div class="row" style="margin-bottom:8px"><span class="muted">${esc(t('cDoCaderno'))}: <b>${esc(cadTipoNome(s.cadTipo) + (s.cadTitulo ? ' · ' + s.cadTitulo : ''))}</b></span>${CADS.lista[s.caderno] ? `<button class="btn sm" data-ca="sel" data-cid="${esc(s.caderno)}" data-irparacad="1">${I('pencil')}${esc(t('cAbrirCad'))}</button>` : ''}</div>` : ''}
     ${s.erro ? `<div class="cit bad" style="margin-bottom:8px">${esc(s.erro)}</div>` : ''}
     ${s.status === 'publicado' ? `<div class="muted" style="margin-bottom:8px">${esc(t('perfilAviso'))}</div>` : ''}
     <details ${s.extracao ? '' : 'open'}><summary class="muted" style="cursor:pointer">${esc(t('transc'))}</summary>
@@ -813,13 +1038,14 @@ function salvaSessao(s){ clearTimeout(_salvaT); _salvaT = setTimeout(() => { ref
 document.addEventListener('click', async (e) => {
   const cardH = e.target.closest('[data-card]');
   if (cardH && !e.target.closest('button')){ const k = cardH.dataset.card; FB.cardAberto[k] = !FB.cardAberto[k]; renderGoleiros(); return; }
-  const b = e.target.closest('button, [data-abrir], [data-cf]'); if (!b) return;
+  const b = e.target.closest('button, [data-abrir], [data-cf], [data-ca]'); if (!b) return;
   if (b.dataset.abrirsess){ FB.aberta = b.dataset.abrirsess; FB.aba = 'historico'; render(); return; }
   if (b.dataset.aba){ FB.aberta = null; mudaAba(b.dataset.aba); return; }
   if (b.id === 'recbtn'){ gravarToggle(); return; }
   if (b.id === 'btnArq'){ $('arq').click(); return; }
   if (b.dataset.abrir){ FB.aberta = b.dataset.abrir; renderHist(); return; }
   if (b.dataset.cf){ FB.contFiltro = b.dataset.cf; renderCont(); return; }
+  if (b.dataset.ca){ if (b.dataset.irparacad){ CADS.sel = b.dataset.cid; FB.aberta = null; mudaAba('cadernos'); return; } try { await cadAcao(b); } catch (err) { toast(t('erroServ') + (err.message || err), true); } return; }
   const a = b.dataset.a; if (!a) return;
   const s = sessaoDe(b);
   try {
@@ -882,6 +1108,7 @@ document.addEventListener('click', async (e) => {
 document.addEventListener('change', (e) => {
   const el = e.target;
   if (el.id === 'arq'){ arquivoEscolhido(el.files && el.files[0]); el.value = ''; return; }
+  if (el.dataset.cfield){ cadCampo(el); return; }
   if (el.id === 'relPer' || el.id === 'relGk'){ renderRel(); return; }
   if (el.dataset.pid && el.dataset.f === 'ptexto'){ const v = el.value.trim(); if (v){ FB.pend[el.dataset.pid].texto = v; ref(P('pendencias/' + el.dataset.pid + '/texto')).set(v); } return; }
   const s = sessaoDe(el); if (!s) return;
@@ -944,12 +1171,13 @@ async function iniciar(ctx){
   firebase.auth().onAuthStateChanged((u) => {
     if (!u){ console.error('[FluxGK] feedback: sem sessão. Abra pelo hub.'); return; }
     if (FB.user) return; FB.user = u;
-    _elencoLeve(FB.db, FB.base + '/load/players', ['name', 'status', 'origem'], (v) => { v = v || {}; FB.elenco = {}; Object.keys(v).forEach(k => { if (v[k] && v[k].name) FB.elenco[k] = { name: v[k].name, status: v[k].status || 'ativo', origem: v[k].origem || '' }; }); render(); });
+    _elencoLeve(FB.db, FB.base + '/load/players', ['name', 'status', 'origem', 'cor'], (v) => { v = v || {}; FB.elenco = {}; Object.keys(v).forEach(k => { if (v[k] && v[k].name) FB.elenco[k] = { name: v[k].name, status: v[k].status || 'ativo', origem: v[k].origem || '', cor: v[k].cor || '' }; }); render(); });
     ref(P('config')).on('value', (sn) => { const v = sn.val(); if (v) FB.cfg = Object.assign({ modo: 'revisar', vocab: VOCAB_PADRAO.slice(), apelidos: {}, api: '/fb' }, v, { vocab: v.vocab ? arr(v.vocab) : VOCAB_PADRAO.slice() }); if (FB.aba !== 'ajustes') render(); });
     ref(P('sessoes')).on('value', (sn) => { const v = sn.val() || {}; const atual = FB.sessoes; FB.sessoes = {}; Object.keys(v).forEach(k => { FB.sessoes[k] = Object.assign({ id: k }, v[k]); if (FB.sessoes[k].extracao){ const x = FB.sessoes[k].extracao; x.goleiros = arr(x.goleiros).map(g => Object.assign(g, { itens: arr(g.itens) })); x.grupo = arr(x.grupo); x.conteudos = arr(x.conteudos).map(c => Object.assign(c, { goleiros: arr(c.goleiros) })); } }); Object.keys(atual).forEach(k => { if (!FB.sessoes[k] && atual[k] && atual[k].status === 'transcrevendo') FB.sessoes[k] = atual[k]; }); const foco = document.activeElement; if (!(foco && foco.closest && foco.closest('[data-sess]'))) render(); });
     ref(P('pendencias')).on('value', (sn) => { const v = sn.val() || {}; FB.pend = {}; Object.keys(v).forEach(k => { FB.pend[k] = Object.assign({}, v[k], { goleiros: arr(v[k].goleiros) }); }); if (FB.aba === 'conteudos' || FB.aba === 'relatorio') render(); });
     ref(P('padroes')).on('value', (sn) => { const v = sn.val() || {}; FB.padroes = {}; Object.keys(v).forEach(k => { FB.padroes[k] = Object.assign({}, v[k], { temas: arr(v[k].temas).map(x => Object.assign({}, x, { datas: arr(x.datas), evidencias: arr(x.evidencias) })), ignorados: arr(v[k].ignorados) }); }); if (FB.aba === 'goleiros') renderGoleiros(); });
     ref(P('audio/id')).on('value', (sn) => { FB.audio = sn.val() ? { id: sn.val() } : null; });
+    cadOuvir();
     ref('.info/connected').on('value', (sn) => { $('dotfb').style.background = sn.val() ? '#16a34a' : '#dc2626'; });
   });
 }
@@ -970,8 +1198,8 @@ try { if (window.parent && window.parent !== window) window.parent.postMessage({
 })();
 </script>
 <script>/* etapa 4 (07/12/2026) */
-try{ FXT.abasCelular({cont:'#tabs',btn:'button',ativo:'on',fixas:[0,1,2,3],
-  icones:{0:'mic',1:'users',2:'review',3:'history',4:'book',5:'chart',6:'settings'}}); }catch(e){}
+try{ FXT.abasCelular({cont:'#tabs',btn:'button',ativo:'on',fixas:[0,1,3,4],
+  icones:{0:'pencil',1:'mic',2:'users',3:'review',4:'history',5:'book',6:'chart',7:'settings'}}); }catch(e){}
 </script>
 </body>
 </html>

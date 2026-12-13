@@ -76,6 +76,59 @@
   body.lmresizing #lmGrip::after{background:var(--blue);width:5px;height:56px}
   body.lmresizing{cursor:col-resize;user-select:none}
   #lmCenter{min-width:0}
+  /* ── CADERNO DE FEEDBACK ao lado do vídeo (13/12/2026) ── */
+  body.cad-on #lmLayout{grid-template-columns:var(--lmleft,440px) minmax(0,1fr) var(--lmcad,340px)}
+  #lmCad{display:none;align-self:stretch;flex-direction:column;min-height:0;max-height:84vh;border:1px solid var(--fx-line,var(--line));border-radius:8px;background:var(--fx-surface,var(--card));overflow:hidden;font-family:var(--fx-font,inherit)}
+  body.cad-on #lmCad{display:flex}
+  body.app-fs #lmCad{max-height:none;height:100%}
+  .cad-h{padding:10px 12px;border-bottom:1px solid var(--fx-line,var(--line));display:flex;flex-direction:column;gap:6px}
+  .cad-h .l1{display:flex;align-items:center;gap:8px}
+  .cad-h .k{font-size:12px;font-weight:700;color:var(--fx-text-2,var(--muted))}
+  .cad-h .n{margin-left:auto;font:600 11px var(--fx-mono,monospace);padding:2px 8px;border-radius:999px;background:var(--fx-club-bg,rgba(30,79,255,.1));color:var(--fx-club,var(--blue))}
+  .cad-h .x{width:28px;height:28px;border-radius:7px;border:1px solid var(--fx-line,var(--line));background:transparent;color:var(--fx-text-2,var(--muted));display:flex;align-items:center;justify-content:center;padding:0}
+  .cad-h .l2{display:flex;gap:6px;align-items:center}
+  .cad-h select{flex:1;min-width:0;height:34px;border-radius:8px;border:1px solid var(--fx-line,var(--line));background:var(--fx-bg,#fff);color:var(--fx-text,inherit);font:600 13.5px var(--fx-font,inherit);padding:0 8px}
+  .cad-h .ren{height:34px;border-radius:8px;border:1px solid var(--fx-line,var(--line));background:transparent;color:var(--fx-text,inherit);font:600 12.5px var(--fx-font,inherit);padding:0 10px}
+  .cad-list{flex:1;overflow:auto;padding:6px 8px;min-height:120px}
+  .cad-vazio{padding:18px 10px;color:var(--fx-text-2,var(--muted));font-size:13px;line-height:1.5}
+  .cad-nota{display:flex;gap:8px;padding:8px 6px;border-radius:9px;position:relative}
+  .cad-nota:hover{background:var(--fx-surface-2,rgba(0,0,0,.04))}
+  .cad-nota .tc{font:600 12px var(--fx-mono,monospace);color:var(--fx-club,var(--blue));min-width:52px;padding:1px 0 0;border:0;background:transparent;text-align:left;cursor:pointer;align-self:flex-start}
+  .cad-nota .tc:hover{text-decoration:underline}
+  .cad-nota .tc.sem{color:var(--fx-text-2,var(--muted));cursor:default;text-decoration:none}
+  .cad-nota .tx{flex:1;min-width:0;font-size:13.5px;line-height:1.45;color:var(--fx-text,inherit);word-wrap:break-word}
+  .cad-nota .meta{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:4px;font-size:11.5px;color:var(--fx-text-2,var(--muted))}
+  .cad-nota .gkt{font-weight:700;padding:1px 7px;border-radius:999px;background:color-mix(in srgb,var(--gkc) 18%,transparent);color:var(--gkc)}
+  .cad-nota .er{color:var(--fx-bad,#dc2626);font-weight:600}
+  .cad-nota .mini2{border:1px solid var(--fx-line,var(--line));background:transparent;color:var(--fx-text,inherit);border-radius:6px;font-size:11.5px;padding:1px 7px}
+  .cad-nota .del{position:absolute;right:4px;top:6px;width:24px;height:24px;border-radius:6px;border:0;background:transparent;color:var(--fx-text-2,var(--muted));display:none;align-items:center;justify-content:center;padding:0}
+  .cad-nota:hover .del{display:flex}
+  .cad-nota.novo{animation:cadEntra .8s ease}
+  @keyframes cadEntra{from{background:var(--fx-club-bg,rgba(30,79,255,.12))}to{background:transparent}}
+  .cad-in{border-top:1px solid var(--fx-line,var(--line));padding:9px 10px 10px}
+  .cad-rec{display:none;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--fx-bad,#dc2626);margin-bottom:7px}
+  .cad-rec.on{display:flex}
+  .cad-rec i{width:9px;height:9px;border-radius:50%;background:currentColor;animation:cadPul 1s infinite}
+  @keyframes cadPul{50%{opacity:.35}}
+  .cad-gks{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:7px}
+  .cad-gks button{border:1px solid var(--fx-line,var(--line));background:transparent;border-radius:999px;padding:3px 10px;font:600 12.5px var(--fx-font,inherit);color:var(--fx-text-2,var(--muted))}
+  .cad-gks button.on{background:var(--gkc);border-color:transparent;color:#0a0a0a}
+  .cad-row{display:flex;gap:6px}
+  .cad-row textarea{flex:1;min-width:0;min-height:40px;max-height:120px;resize:none;border-radius:9px;border:1px solid var(--fx-line,var(--line));background:var(--fx-bg,#fff);color:var(--fx-text,inherit);padding:9px 10px;font:14px/1.35 var(--fx-font,inherit)}
+  .cad-row textarea:focus{outline:2px solid var(--fx-club,var(--blue));outline-offset:-1px}
+  .cad-mic{width:40px;height:40px;flex:none;border-radius:9px;border:1px solid var(--fx-line,var(--line));background:transparent;color:var(--fx-text,inherit);display:flex;align-items:center;justify-content:center;padding:0}
+  .cad-mic.rec{background:var(--fx-bad,#dc2626);border-color:transparent;color:#fff}
+  .cad-dica{font-size:11.5px;color:var(--fx-text-2,var(--muted));margin-top:6px;line-height:1.5}
+  .cad-dica b{font:600 10.5px var(--fx-mono,monospace);border:1px solid var(--fx-line,var(--line));border-radius:4px;padding:0 4px;color:var(--fx-text,inherit)}
+  #cadBtn{display:inline-flex;align-items:center;gap:6px}
+  #cadBtn.on{border-color:var(--fx-club,var(--blue));color:var(--fx-club,var(--blue))}
+  #cadBtn em{font:600 11px var(--fx-mono,monospace);font-style:normal}
+  .smark.cad{background:var(--fx-warn,#f59e0b)!important;border-radius:2px}
+  /* telas medias: a coluna dos lances estreita para o video nao encolher demais */
+  @media (max-width:1400px){ body.cad-on #lmLayout{grid-template-columns:minmax(220px,280px) minmax(0,1fr) 300px} }
+  /* iPad em pe e janelas estreitas: o caderno desce para baixo do video */
+  @media (max-width:1100px){ body.cad-on #lmLayout{grid-template-columns:var(--lmleft,440px) minmax(0,1fr)} body.cad-on #lmCad{grid-column:2;max-height:46vh} }
+  @media (max-width:880px){ body.cad-on #lmLayout{grid-template-columns:1fr} body.cad-on #lmCad{grid-column:auto;max-height:none} }
   .zhead{
     font-size:11px;font-weight:600;letter-spacing:.12em;padding:9px 12px;
     border-bottom:1px solid var(--line);background:var(--paper);color:var(--muted);flex:none;
@@ -1038,8 +1091,9 @@ html[data-fx-tema] nav#tabs .tabbtn{min-height:38px;height:38px;border:0!importa
 html[data-fx-tema] nav#tabs .tabbtn.active{background:var(--fx-surface-2)!important;color:var(--fx-text)!important;box-shadow:inset 0 0 0 1px var(--fx-line)!important}
 html[data-fx-tema] nav#tabs #navHome{width:38px;padding:0!important;justify-content:center;font-size:16px!important}
 </style>
-<script src="fluxgk-i18n.js?v=22c8f473"></script>
+<script src="fluxgk-i18n.js?v=17285f79"></script>
 <script src="fluxgk-dialogo.js?v=9e2668f3"></script>   <!-- dica de primeira vez (12/12/2026) -->
+<script src="fluxgk-caderno.js?v=9fdae2e7"></script>  <!-- caderno de feedback (13/12/2026) -->
 <script src="fluxgk-icones.js?v=334cb7aa"></script>  <!-- icones de linha (visual) -->
 </head>
 <body>
@@ -1263,6 +1317,7 @@ html[data-fx-tema] nav#tabs #navHome{width:38px;padding:0!important;justify-cont
           <label data-i18n="vid.preDefault" for="preSec">pre default</label><input type="number" id="preSec" value="5" min="0" max="60" step="1">s
           <label data-i18n="vid.postDefault" for="postSec" style="margin-left:6px">post default</label><input type="number" id="postSec" value="3" min="0" max="60" step="1">s
         </div>
+        <button class="ghost" id="cadBtn" title="Caderno de feedback (N escrever · M gravar voz)"><svg class="fx-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5"/></svg><span id="cadBtnL">Caderno</span><em id="cadBtnN"></em></button>
         <button data-i18n="vid.changeVideo" class="ghost" id="changeVideo">Change video</button>
         <button data-i18n="vid.newEdit" class="ghost" id="newEdit" title="Finish this edit (it stays in the library) and start a new one with another video" data-i18n-title="vid.tt.newEdit">＋ New edit</button>
       </div>
@@ -1273,6 +1328,20 @@ html[data-fx-tema] nav#tabs #navHome{width:38px;padding:0!important;justify-cont
       </div>
     </div>
     </div><!-- /lmCenter -->
+    <aside id="lmCad" aria-label="Caderno de feedback">
+      <div class="cad-h">
+        <div class="l1"><span class="k" id="cadK">Caderno de feedback</span><span class="n" id="cadN">0</span>
+          <button class="x" id="cadFecha" title="Fechar o caderno"><svg class="fx-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <div class="l2"><select id="cadSel"></select><button class="ren" id="cadRen">Renomear</button></div>
+      </div>
+      <div class="cad-list" id="cadList"></div>
+      <div class="cad-in">
+        <div class="cad-rec" id="cadRec"><i></i><span id="cadRecT"></span></div>
+        <div class="cad-gks" id="cadGks"></div>
+        <div class="cad-row"><textarea id="cadTxt" rows="1"></textarea><button class="cad-mic" id="cadMic"><svg class="fx-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg></button></div>
+        <div class="cad-dica" id="cadDica"></div>
+      </div>
+    </aside>
     </div><!-- /lmLayout -->
   </section>
 
@@ -9483,6 +9552,7 @@ function pintaMarcas(){
     m.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); editDrawing(d); });
     box.appendChild(m);
   });
+  try { if (window._cadMarcas) window._cadMarcas(box, a, z); } catch (e) {}
 }
 video.addEventListener('loadedmetadata', () => setTimeout(pintaMarcas, 50));
 window.addEventListener('resize', () => setTimeout(pintaMarcas, 50));
@@ -12389,6 +12459,261 @@ try{ FXT.abasCelular({cont:'nav#tabs',btn:'.tabbtn',ativo:'active',fixas:[1,4,5,
     if(document.querySelector('.erow')){ mo.disconnect(); setTimeout(function(){ try{ FXD.dica('vid_menu', TX('vid.tip.menu'), TX('tip.ok')); }catch(e){} }, 900); }
   });
   mo.observe(document.body, {childList:true, subtree:true});
+})();
+</script>
+<script>/* ══════════════════════════════════════════════════════════════
+   CADERNO DE FEEDBACK ao lado do vídeo (13/12/2026)
+   Enquanto assiste, o treinador escreve ou grava trechos curtos de voz.
+   Cada nota fica presa ao tempo do vídeo (clicar volta ao lance) e vai
+   para feedback/cadernos — no Feedback, o agente organiza tudo.
+   N = escrever · M = gravar/parar voz · Enter = salvar a nota escrita.
+   As notas NÃO viram lances (clipes): ficam só no caderno.
+   ══════════════════════════════════════════════════════════════ */
+(function(){
+  if (!window.FXC) return;
+  var L = FXC._tl;
+  var S = { on: false, cads: {}, el: {}, sel: '', selChave: null, gks: [], tvTxt: null, ligado: false, novo: null, recTv: null, eraPlay: false, recCid: null };
+  var $c = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var arr = FXC.arr;
+  function base(){ return (typeof _videoDataPath === 'string' && _videoDataPath) ? _videoDataPath.replace(/\/video$/, '') : null; }
+  function chave(){ try { return sessionKey(); } catch (e) { return null; } }
+  function temVideo(){ try { return !!state.file; } catch (e) { return false; } }
+  function agora(){ return temVideo() ? video.currentTime : null; }
+  function aviso(m, tp){ try { if (window.FXD) FXD.aviso(m, tp || 'erro'); else alert(m); } catch (e) {} }
+
+  /* ── conexão: espera o login da nuvem do Video Lab ── */
+  function liga(){
+    if (S.ligado) return true;
+    var b = base();
+    if (!b || typeof fbDB === 'undefined' || !fbDB || typeof fbUser === 'undefined' || !fbUser) return false;
+    S.ligado = true;
+    FXC.iniciar({ db: fbDB, base: b });
+    fbDB.ref(b + '/feedback/cadernos').on('value', function (sn) {
+      var v = sn.val() || {}; S.cads = {};
+      Object.keys(v).forEach(function (k) { if (v[k]) { S.cads[k] = v[k]; S.cads[k].id = k; } });
+      escolhe(false); pinta();
+    });
+    FXC.elenco(function (E) { S.el = E || {}; pintaGks(); pinta(); });
+    pinta();
+    return true;
+  }
+  var _lt = setInterval(function () { if (liga()) clearInterval(_lt); }, 1500);
+
+  /* ── qual caderno: o do vídeo aberto (o mais recente) ── */
+  function doVideo(k){
+    return Object.keys(S.cads).map(function (id) { return S.cads[id]; })
+      .filter(function (c) { return c.video && c.video.chave === k; })
+      .sort(function (a, b) { return (b.atualizadoEm || 0) - (a.atualizadoEm || 0); });
+  }
+  function escolhe(forca){
+    var k = chave();
+    if (!forca && S.selChave === k && (S.sel === '' || S.cads[S.sel])) return;
+    if (S.sel && S.cads[S.sel] && !forca && S.selChave === k) return;
+    S.selChave = k;
+    var l = k ? doVideo(k) : [];
+    S.sel = l.length ? l[0].id : '';
+  }
+  function cadAtual(){ return S.sel ? S.cads[S.sel] : null; }
+  function tituloPadrao(){
+    var p = null; try { p = state.projectMode ? currentProject() : null; } catch (e) {}
+    var n = temVideo() ? state.file.name.replace(/\.[^.]+$/, '') : '';
+    return (p && p.name) || n || L('fxc.semTitulo', 'Untitled', 'Sem título');
+  }
+  function garante(){
+    var c = cadAtual();
+    if (c) return Promise.resolve(c.id);
+    if (!S.ligado) return Promise.reject(new Error(L('fxc.semNuvem', 'Open the Video Lab from the hub to use the notebook.', 'Abra o Video Lab pelo hub para usar o caderno.')));
+    var o = { tipo: 'jogo', titulo: tituloPadrao() };
+    if (temVideo()) o.video = { chave: chave(), nome: state.file.name };
+    return FXC.criar(o).then(function (nc) { S.cads[nc.id] = nc; S.sel = nc.id; S.selChave = chave(); pinta(); return nc.id; });
+  }
+  /* tempo do vídeo só vale se o caderno é deste vídeo (ou ainda não tem vídeo) */
+  function tvPara(cid, tv){
+    var c = S.cads[cid]; if (tv == null || !temVideo() || !c) return null;
+    if (!c.video){ var vv = { chave: chave(), nome: state.file.name }; c.video = vv; FXC.atualizar(cid, { video: vv }).catch(function () {}); return tv; }
+    return c.video.chave === chave() ? tv : null;
+  }
+
+  /* ── notas ── */
+  function salvaTexto(){
+    var el = $c('cadTxt'); var tx = (el.value || '').trim(); if (!tx) return;
+    var tv = S.tvTxt != null ? S.tvTxt : agora(), gk = S.gks.slice();
+    el.value = ''; S.tvTxt = null; S.gks = []; pintaGks(); ajustaAltura();
+    garante().then(function (cid) { return FXC.addNota(cid, { tipo: 'texto', texto: tx, tv: tvPara(cid, tv), gk: gk }); })
+      .then(function (n) { S.novo = n.id; pinta(); })
+      .catch(function (e) { el.value = tx; aviso(String(e.message || e)); });
+  }
+  function micToggle(){
+    if (FXC.gravando()){ FXC.gravar(); return; }
+    var tv = agora(), gk = S.gks.slice();
+    S.eraPlay = temVideo() && !video.paused;
+    try { video.pause(); } catch (e) {}
+    FXC.gravar({
+      max: 180,
+      onTick: function (s) {
+        $c('cadMic').classList.add('rec'); $c('cadRec').classList.add('on');
+        $c('cadRecT').textContent = L('fxc.gravando', 'Recording', 'Gravando') + ' · ' + FXC.fmtT(s) + ' · ' + L('fxc.pararM', 'M or the button again to stop', 'M ou o botão de novo para parar');
+      },
+      onFim: function (blob, dur) {
+        $c('cadMic').classList.remove('rec'); $c('cadRec').classList.remove('on');
+        if (S.eraPlay){ try { video.play(); } catch (e) {} }
+        if (!blob) return;
+        S.gks = []; pintaGks();
+        garante().then(function (cid) {
+          var p = FXC.addVoz(cid, blob, dur, { tv: tvPara(cid, tv), gk: gk });
+          return p;
+        }).then(function (n) { S.novo = n.id; pinta(); })
+          .catch(function (e) { pinta(); aviso(L('fxc.erroTr', 'The note was saved, but the transcription failed: ', 'A nota foi guardada, mas a transcrição falhou: ') + (e.message || e) + '. ' + L('fxc.tenteDepois', 'Use "Try again" on the note.', 'Use "Tentar de novo" na nota.')); });
+      }
+    }).catch(function () { aviso(L('fxc.semMic', 'Could not use the microphone. Allow the microphone for fluxgk.com in the browser.', 'Não foi possível usar o microfone. Libere o microfone para fluxgk.com no navegador.')); });
+  }
+  function vaiPara(tv){
+    var c = cadAtual();
+    if (c && c.video && c.video.chave !== chave()){
+      aviso(L('fxc.outroVideo', 'This note belongs to the video "{v}". Open that video to go to the play.', 'Esta nota é do vídeo "{v}". Abra esse vídeo para ir ao lance.').replace('{v}', c.video.nome || ''), 'info'); return;
+    }
+    if (!temVideo()) return;
+    try { if (state.clip) exitClip(); } catch (e) {}
+    video.currentTime = Math.max(0, tv - 7);   /* 7 s antes: para ver toda a origem do lance */
+  }
+
+  /* ── tela ── */
+  function nomeGk(id){ return (S.el[id] && S.el[id].name) || ''; }
+  function listaEl(){ return Object.keys(S.el).map(function (k) { return S.el[k]; }).filter(function (g) { return g && g.name; }); }
+  function corGk(id){ try { return FXT.corGoleiro(nomeGk(id), listaEl()); } catch (e) { return '#888780'; } }
+  function ativos(){
+    return Object.keys(S.el).filter(function (k) { var g = S.el[k]; return g && g.name && (!g.status || g.status === 'ativo'); })
+      .sort(function (a, b) { return nomeGk(a).localeCompare(nomeGk(b)); });
+  }
+  function pintaGks(){
+    var box = $c('cadGks'); if (!box) return;
+    box.innerHTML = ativos().map(function (id) {
+      var on = S.gks.indexOf(id) >= 0;
+      return '<button type="button" data-gk="' + esc(id) + '" class="' + (on ? 'on' : '') + '" style="--gkc:' + corGk(id) + '" aria-pressed="' + on + '">' + esc(nomeGk(id)) + '</button>';
+    }).join('');
+  }
+  function textos(){
+    $c('cadK').textContent = L('fxc.titulo', 'Feedback notebook', 'Caderno de feedback');
+    $c('cadRen').textContent = L('fxc.renomear', 'Rename', 'Renomear');
+    $c('cadFecha').title = L('fxc.fechar', 'Close the notebook', 'Fechar o caderno');
+    $c('cadTxt').placeholder = L('fxc.ph', 'Write what you noticed and press Enter', 'Escreva o que você percebeu e aperte Enter');
+    $c('cadMic').title = L('fxc.micT', 'Record a short voice note (M)', 'Gravar uma nota de voz curta (M)');
+    $c('cadBtnL').textContent = L('fxc.botao', 'Notebook', 'Caderno');
+    $c('cadBtn').title = L('fxc.botaoT', 'Feedback notebook (N write · M record voice)', 'Caderno de feedback (N escrever · M gravar voz)');
+    $c('cadDica').innerHTML = esc(L('fxc.dica1', 'Each note keeps the video time.', 'Cada nota guarda o tempo do vídeo.')) + ' <b>N</b> ' + esc(L('fxc.escrever', 'write', 'escrever')) + ' · <b>M</b> ' + esc(L('fxc.gravarVoz', 'record voice', 'gravar voz')) + ' · <b>Enter</b> ' + esc(L('fxc.salvar', 'save', 'salvar'));
+  }
+  function pintaSel(){
+    var sel = $c('cadSel'); if (!sel) return;
+    var k = chave(), deste = k ? doVideo(k) : [];
+    var outros = Object.keys(S.cads).map(function (id) { return S.cads[id]; })
+      .filter(function (c) { return deste.indexOf(c) < 0 && c.status !== 'organizado'; })
+      .sort(function (a, b) { return (b.atualizadoEm || 0) - (a.atualizadoEm || 0); }).slice(0, 15);
+    var tipo = function (c) { return { jogo: L('fxc.tJogo', 'Game', 'Jogo'), treino: L('fxc.tTreino', 'Training', 'Treino'), avulso: L('fxc.tAvulso', 'Loose notes', 'Notas avulsas') }[c.tipo] || ''; };
+    var op = function (c) { return '<option value="' + esc(c.id) + '"' + (c.id === S.sel ? ' selected' : '') + '>' + esc(tipo(c) + ' · ' + (c.titulo || '')) + '</option>'; };
+    var h = deste.map(op).join('');
+    h += '<option value=""' + (!S.sel ? ' selected' : '') + '>+ ' + esc(temVideo() ? L('fxc.novoVideo', 'New notebook for this video', 'Novo caderno deste vídeo') : L('fxc.novo', 'New notebook', 'Novo caderno')) + '</option>';
+    if (outros.length) h += '<optgroup label="' + esc(L('fxc.outrosAbertos', 'Other open notebooks', 'Outros cadernos abertos')) + '">' + outros.map(op).join('') + '</optgroup>';
+    sel.innerHTML = h;
+    $c('cadRen').disabled = !S.sel;
+  }
+  function pinta(){
+    var box = $c('cadList'); if (!box) return;
+    pintaSel();
+    var c = cadAtual(), ns = c ? FXC.notasOrdenadas(c) : [];
+    $c('cadN').textContent = ns.length;
+    $c('cadBtnN').textContent = ns.length ? String(ns.length) : '';
+    if (!S.ligado){ box.innerHTML = '<div class="cad-vazio">' + esc(L('fxc.semNuvem', 'Open the Video Lab from the hub to use the notebook.', 'Abra o Video Lab pelo hub para usar o caderno.')) + '</div>'; }
+    else if (!ns.length){
+      box.innerHTML = '<div class="cad-vazio">' + esc(L('fxc.vazio', 'Write or record what you notice while watching. Each note keeps the video time and goes to Feedback, where the agent organizes everything into each goalkeeper\'s profile.', 'Escreva ou grave o que você percebe enquanto assiste. Cada nota guarda o tempo do vídeo e vai para o Feedback, onde o agente organiza tudo no perfil de cada goleiro.')) + '</div>';
+    } else {
+      var outroV = !!(c.video && c.video.chave !== chave());
+      box.innerHTML = ns.map(function (n) {
+        var gk = arr(n.gk).map(function (id) { return nomeGk(id) ? '<span class="gkt" style="--gkc:' + corGk(id) + '">' + esc(nomeGk(id)) + '</span>' : ''; }).join('');
+        var orig = n.tipo === 'voz' ? L('fxc.voz', 'voice', 'voz') + (n.dur ? ' · ' + n.dur + ' s' : '') : L('fxc.escrita', 'written', 'escrita');
+        var corpo = n.estado === 'transcrevendo' ? '<i style="color:var(--fx-text-2,#888)">' + esc(L('fxc.transcrevendo', 'transcribing…', 'transcrevendo…')) + '</i>' : esc(n.texto || '');
+        var er = n.estado === 'erro' ? '<span class="er">' + esc(L('fxc.falhou', 'transcription failed', 'a transcrição falhou')) + '</span><button type="button" class="mini2" data-retry="' + esc(n.id) + '">' + esc(L('fxc.tentar', 'Try again', 'Tentar de novo')) + '</button>' : '';
+        var tc = n.tv != null ? '<button type="button" class="tc" data-tv="' + n.tv + '" title="' + esc(outroV ? (c.video.nome || '') : L('fxc.irLance', 'Go to the play', 'Ir ao lance')) + '">' + FXC.fmtT(n.tv) + '</button>' : '<span class="tc sem">—</span>';
+        return '<div class="cad-nota' + (n.id === S.novo ? ' novo' : '') + '" data-n="' + esc(n.id) + '">' + tc + '<div class="tx">' + corpo + '<div class="meta">' + gk + '<span>' + esc(orig) + '</span>' + er + '</div></div>'
+          + '<button type="button" class="del" data-del="' + esc(n.id) + '" title="' + esc(L('fxc.apagar', 'Delete note', 'Apagar nota')) + '"><svg class="fx-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
+      }).join('');
+      if (S.novo){ var nv = box.querySelector('.cad-nota.novo'); if (nv && nv.scrollIntoView) nv.scrollIntoView({ block: 'nearest' }); S.novo = null; }
+    }
+    try { pintaMarcas(); } catch (e) {}
+  }
+  window._cadMarcas = function (box, a, z) {
+    if (!S.on) return;
+    var c = cadAtual(); if (!c || !c.video || c.video.chave !== chave()) return;
+    FXC.notasOrdenadas(c).forEach(function (n) {
+      if (n.tv == null || n.tv < a || n.tv > z) return;
+      var m = document.createElement('button');
+      m.className = 'smark cad'; m.type = 'button';
+      m.style.left = 'calc(7px + (100% - 14px) * ' + ((n.tv - a) / (z - a)).toFixed(5) + ')';
+      m.title = FXC.fmtT(n.tv) + ' · ' + String(n.texto || '').slice(0, 80);
+      m.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); vaiPara(n.tv); });
+      box.appendChild(m);
+    });
+  };
+  function ajustaAltura(){ var el = $c('cadTxt'); el.style.height = 'auto'; el.style.height = Math.min(120, Math.max(40, el.scrollHeight)) + 'px'; }
+  function abre(v){
+    S.on = v == null ? !S.on : !!v;
+    document.body.classList.toggle('cad-on', S.on);
+    $c('cadBtn').classList.toggle('on', S.on);
+    try { localStorage.setItem('fluxgk_vid_cad', S.on ? '1' : '0'); } catch (e) {}
+    liga(); escolhe(false); pinta();
+  }
+
+  /* ── eventos ── */
+  $c('cadBtn').addEventListener('click', function () { abre(); if (S.on) setTimeout(function () { $c('cadTxt').focus(); }, 30); });
+  $c('cadFecha').addEventListener('click', function () { abre(false); });
+  $c('cadMic').addEventListener('click', micToggle);
+  $c('cadSel').addEventListener('change', function (e) { S.sel = e.target.value; S.selChave = chave(); pinta(); });
+  $c('cadRen').addEventListener('click', function () {
+    var c = cadAtual(); if (!c || !window.FXD) return;
+    FXD.perguntar(L('fxc.renQ', 'Notebook name (e.g. Semey x Kairat):', 'Nome do caderno (ex.: Semey x Kairat):'), c.titulo || '', { ok: L('fxc.renomear', 'Rename', 'Renomear') }).then(function (v) {
+      if (v && v.trim()) FXC.atualizar(c.id, { titulo: v.trim().slice(0, 90) });
+    });
+  });
+  $c('cadTxt').addEventListener('input', function (e) {
+    if (S.tvTxt == null && e.target.value.trim()) S.tvTxt = agora();   /* o tempo é o de quando você começou a escrever */
+    if (!e.target.value.trim()) S.tvTxt = null;
+    ajustaAltura();
+  });
+  $c('cadTxt').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); salvaTexto(); }
+    else if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); e.target.blur(); }
+  });
+  $c('lmCad').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.gk){ var i = S.gks.indexOf(b.dataset.gk); if (i >= 0) S.gks.splice(i, 1); else S.gks.push(b.dataset.gk); pintaGks(); return; }
+    if (b.dataset.tv != null){ vaiPara(parseFloat(b.dataset.tv)); return; }
+    var c = cadAtual(); if (!c) return;
+    if (b.dataset.del){
+      var n = (c.notas || {})[b.dataset.del];
+      FXD.confirmar(L('fxc.apagarQ', 'Delete this note?', 'Apagar esta nota?') + (n && n.texto ? '\n\n“' + String(n.texto).slice(0, 140) + '”' : ''), { perigo: true, ok: L('fxc.apagarOk', 'Delete', 'Apagar') })
+        .then(function (ok) { if (ok) FXC.apagarNota(c.id, b.dataset.del); });
+      return;
+    }
+    if (b.dataset.retry){
+      b.disabled = true;
+      FXC.tentarDeNovo(c.id, (c.notas || {})[b.dataset.retry]).catch(function (er) { aviso(String(er.message || er)); });
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    var tg = e.target;
+    if (tg && (tg.tagName === 'INPUT' || tg.tagName === 'SELECT' || tg.tagName === 'TEXTAREA' || tg.isContentEditable)) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (typeof currentTab !== 'undefined' && currentTab !== 'analise') return;
+    if (document.querySelector('#cineOv.on, #askModal.on, #nameModal.on, .fxd-fundo, dialog[open]')) return;
+    if (e.key === 'n' || e.key === 'N'){ e.preventDefault(); if (!S.on) abre(true); setTimeout(function () { $c('cadTxt').focus(); }, 20); }
+    else if (e.key === 'm' || e.key === 'M'){ e.preventDefault(); if (!S.on) abre(true); micToggle(); }
+  });
+  video.addEventListener('loadedmetadata', function () { escolhe(true); pinta(); });
+  if (window.FluxGKI18n && FluxGKI18n.onChange) FluxGKI18n.onChange(function () { textos(); pintaGks(); pinta(); });
+  textos();
+  try { if (localStorage.getItem('fluxgk_vid_cad') === '1') abre(true); } catch (e) {}
+  pinta();
+  window._cad = S;   /* para testes */
 })();
 </script>
 </body>
