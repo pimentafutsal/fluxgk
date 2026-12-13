@@ -139,3 +139,37 @@ html.fx-cel body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
     animation-duration:1ms!important;animation-delay:0s!important;animation-iteration-count:1!important;
     transition-duration:1ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
 }
+
+/* ═══ COR DO GOLEIRO (12/12/2026) ═══════════════════════════════════
+   Cada goleiro tem uma cor (escolhida no Elenco do Load Control) usada
+   em pontos, etiquetas e barras — nunca no lugar de defesa/gol.       */
+.fx-gktag{display:inline-flex!important;align-items:center;gap:6px;font-weight:700!important;
+  background:color-mix(in srgb,var(--gkc,#888) 20%,transparent)!important;color:var(--fx-text)!important;border-color:transparent!important}
+.fx-gktag i{width:8px;height:8px;border-radius:50%;background:var(--gkc,#888);flex:none;display:inline-block}
+/* ═══ CABEÇALHO DE MÓDULO PADRÃO (12/12/2026) ═══════════════════════
+   Abas à esquerda; à direita ações secundárias em ícone e UMA ação
+   principal na cor do clube; filtros resumidos numa linha.            */
+.fx-sr{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important}
+.fx-fl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--fx-text-2)}
+.fx-fl b{color:var(--fx-text);font-weight:600}
+.fx-fl-sep{opacity:.5}
+.fx-fbt{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--fx-line);background:transparent;color:var(--fx-text);font:600 13px var(--fx-font);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.fx-fbt span{min-width:18px;height:18px;line-height:18px;border-radius:9px;background:var(--fx-club);color:var(--fx-on-club);font-size:11px;text-align:center;padding:0 4px}
+.fx-fbt[aria-expanded="true"]{border-color:var(--fx-club)}
+.fx-fl-painel:not(.ab){display:none!important}
+.fx-fl-painel.ab{flex-basis:100%;justify-content:flex-end}
+
+/* ═══ RÓTULOS EM FONTE NORMAL (12/12/2026) ═══════════════════════════
+   A fonte de máquina em maiúsculas ("DATA", "ADVERSÁRIO") lia devagar,
+   sobretudo no iPad. Rótulos de campo e títulos de cartão passam para a
+   fonte normal, sem maiúsculas forçadas; a fonte de máquina fica só para
+   números e dados (placar, minutos, xG).                               */
+html[data-fx-tema] :is(.fx-lbl,.fx-campo>label,.label,.fl,.lbl,label.f>span,.lbl-sm,.ie-label,.hm-ctl .lbl,.kpi-l,.ct-lbl){
+  font-family:var(--fx-font)!important;text-transform:none!important;letter-spacing:0!important;font-weight:600!important;font-size:13px!important;color:var(--fx-text-2)}
+html[data-fx-tema] :is(.card-title,.rsec,.ln-l,.card h3,.chart-wrap h3,.rb-card h3,.msec h3,.sq-group-t){
+  font-family:var(--fx-font)!important;text-transform:none!important;letter-spacing:0!important;font-weight:700!important;font-size:14px!important;color:var(--fx-text)}
+/* ═══ AÇÃO PRINCIPAL = COR DO CLUBE (12/12/2026) ══════════════════════
+   Qualquer botão marcado como principal em qualquer módulo usa a cor do
+   clube (antes alguns podiam herdar a cor de destaque antiga).         */
+html[data-fx-tema] :is(.btn-accent,.btn-p,.btn.p,.btn.primary,button.primary,.fx-pri,.mv-pri){
+  background:var(--fx-club)!important;color:var(--fx-on-club)!important;border-color:transparent!important}

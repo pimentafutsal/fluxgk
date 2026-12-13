@@ -203,6 +203,17 @@ html,body{height:100%;background:#0a0a0a;font-family:'Space Grotesk',sans-serif;
 #scr-home .hgreet{text-align:center;font-size:30px;letter-spacing:-.025em;color:var(--ht);margin-top:4px}
 #scr-home .hgsub{text-align:center;color:var(--hm);margin-bottom:0}
 .hchips{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:12px;margin-bottom:4px}
+/* faixa Hoje (12/12/2026): o que precisa de voce agora */
+.hhoje{max-width:600px;margin:12px auto 0;background:var(--hc);border:1px solid var(--hl);border-radius:14px;padding:8px 14px;color:var(--ht);font-family:var(--fx-font,system-ui,-apple-system,sans-serif)}
+.hhoje .hh-t{font-size:12px;font-weight:700;color:var(--hm);margin:2px 0 6px}
+.hhoje ul{list-style:none;margin:0;padding:0}
+.hhoje li{display:flex;align-items:center;gap:10px;padding:4px 0;border-top:1px solid var(--hl);font-size:14px;line-height:1.4}
+.hhoje li:first-child{border-top:0}
+.hhoje li>i{width:8px;height:8px;border-radius:50%;flex:none;background:var(--hm)}
+.hhoje li.warn>i{background:#d97706}.hhoje li.info>i{background:var(--hclub)}.hhoje li.ok>i{background:#16a34a}
+.hhoje li>span{flex:1;min-width:0}.hhoje li>span b{font-weight:600}
+.hhoje li>button{flex:none;min-height:34px;padding:0 12px;border-radius:9px;border:1px solid var(--hl);background:transparent;color:var(--ht);font:600 13px var(--fx-font,system-ui,sans-serif);cursor:pointer}
+.hhoje li>button:hover{border-color:var(--hclub)}
 #scr-home .hst,.hchip{display:inline-flex;align-items:baseline;gap:6px;font:500 11.5px 'JetBrains Mono',monospace;color:var(--hm);border:1px solid var(--hl);border-radius:999px;padding:5px 13px;background:var(--hcg);transform:none}
 #scr-home .hst:hover{border-color:var(--hclub);transform:none}
 #scr-home .hsv{font-size:12.5px;color:var(--ht)}
@@ -298,7 +309,7 @@ html,body{height:100%;background:#0a0a0a;font-family:'Space Grotesk',sans-serif;
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 </style>
-<script src="fluxgk-i18n.js?v=e3a13ab0"></script>
+<script src="fluxgk-i18n.js?v=22c8f473"></script>
 <script src="fluxgk-dialogo.js?v=9e2668f3"></script>   <!-- janelas no visual do sistema (12/12/2026) -->
 <script src="fluxgk-tema.js?v=87c9a2e8"></script>  <!-- base comum: tema e tons da cor do clube -->
 </head>
@@ -346,6 +357,7 @@ html,body{height:100%;background:#0a0a0a;font-family:'Space Grotesk',sans-serif;
       <div class="hst" role="button" tabindex="0" onclick="openStatList('match')" onkeydown="kbAct(event,function(){openStatList('match')})"><b class="hsv" id="st-match">-</b><span class="hsl" data-i18n="hub.statMatches">Matches</span></div>
       <div class="hst" role="button" tabindex="0" onclick="openStatList('gk')" onkeydown="kbAct(event,function(){openStatList('gk')})"><b class="hsv" id="st-gk">-</b><span class="hsl" data-i18n="hub.statKeepers">Keepers</span><span id="st-gk-out" style="display:none"></span></div>
     </div>
+    <section class="hhoje" id="hHoje" hidden aria-labelledby="hHojeT"></section>
     <div class="orb-wrap" id="orbWrap"><div class="orb" id="orb"></div></div>
     <div class="orb-info" id="orbInfo"></div>
     <div class="langrow">
@@ -795,7 +807,7 @@ function _goleirosLeve(p){
     return u.getIdToken().then(function(tk){
       return fetch(DB_URL.replace(/\/$/,'')+'/'+p+'/load/players.json?shallow=true&auth='+encodeURIComponent(tk)).then(function(r){ if(!r.ok) throw new Error('shallow '+r.status); return r.json(); });
     }).then(function(ks){
-      var ids=Object.keys(ks||{}), CAMPOS=['name','status','origem','statusDesde'];
+      var ids=Object.keys(ks||{}), CAMPOS=['name','status','origem','statusDesde','periodos'];
       return Promise.all(ids.map(function(id){
         return Promise.all(CAMPOS.map(function(f){ return _rtdb.ref(p+'/load/players/'+id+'/'+f).get().then(function(s){ return s.val(); }); }))
           .then(function(v){ var o={}; CAMPOS.forEach(function(f,i){ if(v[i]!=null) o[f]=v[i]; }); return [id,o]; });
@@ -804,13 +816,90 @@ function _goleirosLeve(p){
       .catch(function(e){ console.warn('[FluxGK] goleiros leve falhou, lendo completo',e); return cheio(); });
   }catch(e){ return cheio(); }
 }
+
+/* ═══ FAIXA "HOJE" (12/12/2026) ═══════════════════════════════════
+   O que precisa de você agora, em até 4 linhas:
+   - coleta não salva (rascunho guardado neste aparelho) e jogos salvos
+     sem conexão aguardando envio;
+   - pós-treino que falta hoje (goleiro com pré-treino de hoje sem o pós);
+   - goleiro voltando de lesão/seleção/empréstimo nos próximos 7 dias, ou
+     com situação mudada nos últimos 3 dias;
+   - próximo jogo da Periodização (sempre a primeira linha).                                       */
+var _HJ={'hub.today':['Today','Hoje'],'hub.today.next':['Next game','Próximo jogo'],'hub.today.isToday':['today','hoje'],'hub.today.tomorrow':['tomorrow','amanhã'],'hub.today.inDays':['in {n} days','em {n} dias'],'hub.today.draftSt':['Unsaved collection in Statistics','Coleta não salva no Estatísticas'],'hub.today.draftMin':['Unsaved collection in Minutes','Coleta não salva na Minutagem'],'hub.today.pend':['{n} game(s) saved offline waiting to be sent','{n} jogo(s) salvo(s) sem conexão aguardando envio'],'hub.today.post':['Post-training missing today','Pós-treino pendente hoje'],'hub.today.back':['{g} returns {q} ({s})','{g} retorna {q} ({s})'],'hub.today.since':['{g}: {s} since {d}','{g}: {s} desde {d}'],'hub.today.continue':['Continue','Continuar'],'hub.today.open':['Open','Abrir'],'hub.today.record':['Record','Registrar'],'hub.today.calendar':['Calendar','Calendário'],'hub.today.shots':['shots','finalizações']};
+function TXh(k,pt){ var v=_HJ[k]; return _hubTl(k,v?v[0]:pt,pt); }
+function _hojeIso(d){ return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
+function _hojeDias(iso){ var a=new Date(iso+'T12:00:00'), b=new Date(); b.setHours(12,0,0,0); return Math.round((a-b)/86400000); }
+function _hojeQuando(iso){
+  var n=_hojeDias(iso);
+  if(n<=0) return TXh('hub.today.isToday','hoje');
+  if(n===1) return TXh('hub.today.tomorrow','amanhã');
+  return TXh('hub.today.inDays','em {n} dias').replace('{n}',n);
+}
+function _hojeDiaSem(iso){
+  try{ var lg=(window.FluxGKI18n&&FluxGKI18n.getLang()==='pt')?'pt-BR':'en-GB';
+    return new Date(iso+'T12:00:00').toLocaleDateString(lg,{weekday:'short',day:'2-digit',month:'2-digit'}); }catch(e){ return _fdBR(iso).slice(0,5); }
+}
+function _hojeEsc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function _hojeLs(k){ try{ return JSON.parse(localStorage.getItem(k)||'null'); }catch(e){ return null; } }
+function _hojeItens(p){
+  var it=[], hoje=_hojeIso(new Date());
+  /* 1) coletas guardadas neste aparelho */
+  var rs=_hojeLs('fluxgk_rasc_stxg::'+p+'/stats/games');
+  if(rs&&rs.foto&&rs.foto.cur){ var c=rs.foto.cur, ns=(Array.isArray(c.shots)?c.shots:Object.values(c.shots||{})).length;
+    it.push({t:'warn', h:'<b>'+_hojeEsc(TXh('hub.today.draftSt','Coleta não salva no Estatísticas'))+'</b> · '+_hojeEsc(c.opponent||'—')+' · '+ns+' '+_hojeEsc(TXh('hub.today.shots','finalizações')), a:TXh('hub.today.continue','Continuar'), m:'statsxg'}); }
+  var rm=_hojeLs('fluxgk_rasc_min::'+p+'/minutes/games');
+  if(rm&&rm.foto&&rm.foto.jogo){ it.push({t:'warn', h:'<b>'+_hojeEsc(TXh('hub.today.draftMin','Coleta não salva na Minutagem'))+'</b> · '+_hojeEsc(rm.foto.jogo.opp||'—'), a:TXh('hub.today.continue','Continuar'), m:'minutes'}); }
+  [['statsxg','fluxgk_rasc_stxg::'+p+'/stats/games::pend'],['minutes','fluxgk_rasc_min::'+p+'/minutes/games::pend']].forEach(function(x){
+    var pd=_hojeLs(x[1]), n=pd?Object.keys(pd).length:0;
+    if(n) it.push({t:'warn', h:_hojeEsc(TXh('hub.today.pend','{n} jogo(s) salvo(s) sem conexão aguardando envio').replace('{n}',n)), a:TXh('hub.today.open','Abrir'), m:x[0]});
+  });
+  /* 2) pós-treino que falta hoje */
+  var sr=HUB_RAW.sessRaw, pl=HUB_RAW.pl||{};
+  if(sr){
+    var falta=[];
+    Object.keys(sr).forEach(function(pk){
+      var regs=sr[pk]||{}, pre={}, pos={};
+      Object.keys(regs).forEach(function(id){ var r=regs[id]; if(!r||r.date!==hoje) return;
+        var k=(r.time||'')+'|'+(r.trainingType||''); if(r.type==='pre') pre[k]=1; if(r.type==='post') pos[k]=1; });
+      if(Object.keys(pre).some(function(k){ return !pos[k]; })) falta.push((pl[pk]&&pl[pk].name)||pk);
+    });
+    if(falta.length) it.push({t:'info', h:'<b>'+_hojeEsc(TXh('hub.today.post','Pós-treino pendente hoje'))+'</b> · '+_hojeEsc(falta.join(', ')), a:TXh('hub.today.record','Registrar'), m:'data'});
+  }
+  /* 3) situações: volta nos próximos 7 dias ou mudança nos últimos 3 */
+  Object.keys(pl).forEach(function(id){
+    var g=pl[id]; if(!g||!g.name) return;
+    var per=Object.values(g.periodos||{}).filter(function(x){ return x&&x.s&&x.s!=='ativo'; });
+    per.forEach(function(x){
+      if(x.fim&&x.fim>=hoje&&_hojeDias(x.fim)<=7){ var d=HUB_ST[x.s];
+        it.push({t:'ok', h:_hojeEsc(TXh('hub.today.back','{g} volta de {s} {q}').replace('{g}',g.name).replace('{s}',d?_hubTl(d.t,d.d,d.d):x.s).replace('{q}',_hojeQuando(_dAdd1(x.fim)))), a:TXh('hub.today.open','Abrir'), m:'data'}); }
+    });
+    if(g.status&&g.status!=='ativo'&&g.statusDesde&&_hojeDias(g.statusDesde)>=-3&&_hojeDias(g.statusDesde)<=0){ var d2=HUB_ST[g.status];
+      it.push({t:'info', h:_hojeEsc(TXh('hub.today.since','{g}: {s} desde {d}').replace('{g}',g.name).replace('{s}',d2?_hubTl(d2.t,d2.d,d2.d):g.status).replace('{d}',_fdBR(g.statusDesde).slice(0,5))), a:TXh('hub.today.open','Abrir'), m:'data'}); }
+  });
+  /* 4) próximo jogo: sempre a primeira linha */
+  var nx=HUB_RAW.next;
+  if(nx&&nx.date) it.unshift({t:'info', h:'<b>'+_hojeEsc(TXh('hub.today.next','Próximo jogo'))+'</b> · '+_hojeEsc(nx.label||'—')+' · '+_hojeEsc(_hojeDiaSem(nx.date))+' ('+_hojeEsc(_hojeQuando(nx.date))+')', a:TXh('hub.today.calendar','Calendário'), m:'period'});
+  return it.slice(0,4);
+}
+function _dAdd1(iso){ var d=new Date(iso+'T12:00:00'); d.setDate(d.getDate()+1); return _hojeIso(d); }
+function _hojePinta(){
+  var el=document.getElementById('hHoje'); if(!el) return;
+  var p=dataPath(); if(!p){ el.hidden=true; el.innerHTML=''; return; }
+  var it=[]; try{ it=_hojeItens(p); }catch(e){ console.warn('[FluxGK] faixa Hoje:',e); }
+  if(!it.length){ el.hidden=true; el.innerHTML=''; return; }
+  el.hidden=false;
+  el.innerHTML='<div class="hh-t" id="hHojeT">'+_hojeEsc(TXh('hub.today','Hoje'))+'</div><ul>'+it.map(function(x){
+    return '<li class="'+x.t+'"><i aria-hidden="true"></i><span>'+x.h+'</span><button type="button" data-mod="'+x.m+'">'+_hojeEsc(x.a)+'</button></li>'; }).join('')+'</ul>';
+  el.querySelectorAll('button[data-mod]').forEach(function(b){ b.onclick=function(){ openModule(b.dataset.mod); }; });
+}
+document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'){ try{ _hojePinta(); }catch(e){} } });
 function loadStats(){
   var p=dataPath();
   /* ao voltar de um modulo os numeros ficam na tela enquanto atualizam;
      so voltam para "-" quando troca o clube/temporada */
   if(p!==_lsPath){
     ['st-sess','st-match','st-gk'].forEach(function(i){document.getElementById(i).textContent=p?'-':'0';});
-    HUB_RAW={}; _orbLiveSet(); _lsPath=p;
+    HUB_RAW={}; _orbLiveSet(); _lsPath=p; _hojePinta();
   }
   if(!p)return;
   /* proximo jogo = evento 'game' da Periodizacao de hoje em diante (le so a lista de eventos, que e leve) */
@@ -819,7 +908,7 @@ function loadStats(){
     (Array.isArray(ev)?ev:Object.keys(ev).map(function(k){return ev[k];})).forEach(function(e){
       if(e&&e.type==='game'&&e.date&&e.date>=hoje&&(!prox||e.date<prox.date)) prox=e;
     });
-    HUB_RAW.next=prox?{date:prox.date,label:prox.label||''}:null; _orbLiveSet();
+    HUB_RAW.next=prox?{date:prox.date,label:prox.label||''}:null; _orbLiveSet(); _hojePinta();
   }).catch(function(e){console.error(e);});
   /* sessoes = eventos de treino do Load Control
      (users/{uid}/data/{clube}/{temporada}/load/sessions/{goleiro}/{id}).
@@ -836,6 +925,7 @@ function loadStats(){
         eventos[r.date+'|'+(r.time||'')+'|'+(r.trainingType||'')]=1;
       });
     });
+    HUB_RAW.sessRaw=v; _hojePinta();
     document.getElementById('st-sess').textContent=Object.keys(eventos).length;
     HUB_RAW.sess=Object.keys(eventos).length; _orbLiveSet();
   }).catch(function(e){console.error(e);});
@@ -852,7 +942,7 @@ function loadStats(){
   _goleirosLeve(p).then(function(pl){
     var ativos=Object.keys(pl).filter(function(k){return _gkAtivo(pl[k]);}).length;
     document.getElementById('st-gk').textContent=ativos;
-    HUB_RAW.gk=ativos; _orbLiveSet();
+    HUB_RAW.gk=ativos; HUB_RAW.pl=pl; _orbLiveSet(); _hojePinta();
     /* o afastado nao some do painel sem aviso: fica um rodape discreto */
     var resumo=_gkResumoFora(pl);
     var nota=document.getElementById('st-gk-out');
@@ -1351,7 +1441,7 @@ function openModule(key){
   fr.src=MOD_FILES[key]+(MOD_FILES[key].indexOf('?')<0?'?':'&')+'v='+Date.now();
   showScreen('module');
 }
-function closeModule(){ if(_fsEl()){var exit=document.exitFullscreen||document.webkitExitFullscreen;if(exit){try{exit.call(document);}catch(e){}}} if(_verNova&&_verNova!==_verCarregada){_verRecarrega(_verNova);return;} showScreen('home');loadStats();_orbFecha();}
+function closeModule(){ if(_fsEl()){var exit=document.exitFullscreen||document.webkitExitFullscreen;if(exit){try{exit.call(document);}catch(e){}}} if(_verNova&&_verNova!==_verCarregada){_verRecarrega(_verNova);return;} showScreen('home');loadStats();_orbFecha();try{_hojePinta();}catch(e){}}
 
 /* ---------- VERSÃO: nunca rodar código velho ----------
    No iPhone/iPad, o app salvo na tela de início pode ficar dias suspenso
