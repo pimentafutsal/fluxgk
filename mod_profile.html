@@ -3956,6 +3956,16 @@ Object.assign(T, {
 
   const PREF_KEY = 'semey.gk.prefs';
 
+  /* cor do goleiro nesta parte da tela (19/12/2026).
+     A funcao de 12/12 ficou so dentro do bloco de dados: aqui (Elenco e
+     ficha do goleiro) ela nao existia e a tela parava com erro — por isso
+     a aba Elenco nao abria e ficava a tela anterior. */
+  function _corPf(g){
+    if (!g || !window.FXT || !FXT.corGoleiro) return 'transparent';
+    try { return FXT.corGoleiro(g.name, (App.gks || []).map(x => ({ name: x.name, cor: x.cor }))); }
+    catch (e) { return 'transparent'; }
+  }
+
   /* O modelo de avaliação é dado, não código: estes atalhos leem
      sempre o que estiver definido em App.model. */
   const AXIDS = () => ModelKit.axes(App.model).map(a => a.id);
