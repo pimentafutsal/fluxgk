@@ -723,7 +723,7 @@ function _orbFoco(k){
 /* linha "viva" de cada cartão: só dados leves (sem atraso extra) */
 function _orbLiveTx(k){
   var R=HUB_RAW;
-  if(k==='period'&&R.next) return TX('hub.nextGame','Next match')+' · '+_ddmm(R.next.date);
+  if(k==='period'&&R.next) return TX('hub.nextGame','Next match')+' · '+_ddmm(R.next.date)+(R.next.time?' '+R.next.time:'');
   if(k==='data'&&R.sess!=null) return R.sess+' '+TX('hub.live.sessions','sessions recorded');
   if(k==='profile'&&R.gk!=null) return R.gk+' '+TX('hub.live.keepers','active goalkeepers');
   if(k==='minutes'&&R.games!=null) return R.games+' '+TX('hub.live.games','matches')+(R.last?' · '+TX('hub.lastGame','last')+' '+_ddmm(R.last):'');
@@ -737,7 +737,7 @@ function _orbLiveSet(){
   });
   var ch=document.getElementById('ch-next');
   if(ch){
-    if(HUB_RAW.next){ ch.innerHTML=_hEsc(TX('hub.nextGame','Next match'))+' · <b>'+_ddmm(HUB_RAW.next.date)+(HUB_RAW.next.label?' · '+_hEsc(HUB_RAW.next.label):'')+'</b>'; ch.style.display=''; }
+    if(HUB_RAW.next){ ch.innerHTML=_hEsc(TX('hub.nextGame','Next match'))+' · <b>'+_ddmm(HUB_RAW.next.date)+(HUB_RAW.next.time?' '+_hEsc(HUB_RAW.next.time):'')+(HUB_RAW.next.label?' · '+_hEsc(HUB_RAW.next.label):'')+'</b>'; ch.style.display=''; }
     else ch.style.display='none';
   }
 }
@@ -878,7 +878,7 @@ function _hojeItens(p){
   });
   /* 4) próximo jogo: sempre a primeira linha */
   var nx=HUB_RAW.next;
-  if(nx&&nx.date) it.unshift({t:'info', h:'<b>'+_hojeEsc(TXh('hub.today.next','Próximo jogo'))+'</b> · '+_hojeEsc(nx.label||'—')+' · '+_hojeEsc(_hojeDiaSem(nx.date))+' ('+_hojeEsc(_hojeQuando(nx.date))+')', a:TXh('hub.today.calendar','Calendário'), m:'period'});
+  if(nx&&nx.date) it.unshift({t:'info', h:'<b>'+_hojeEsc(TXh('hub.today.next','Próximo jogo'))+'</b> · '+_hojeEsc(nx.label||'—')+' · '+_hojeEsc(_hojeDiaSem(nx.date))+(nx.time?' '+_hojeEsc(nx.time):'')+' ('+_hojeEsc(_hojeQuando(nx.date))+')', a:TXh('hub.today.calendar','Calendário'), m:'period'});
   return it.slice(0,4);
 }
 function _dAdd1(iso){ var d=new Date(iso+'T12:00:00'); d.setDate(d.getDate()+1); return _hojeIso(d); }
@@ -893,6 +893,24 @@ function _hojePinta(){
   el.querySelectorAll('button[data-mod]').forEach(function(b){ b.onclick=function(){ openModule(b.dataset.mod); }; });
 }
 document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'){ try{ _hojePinta(); }catch(e){} } });
+/* ── proximo jogo (19/12/2026) ──
+   O jogo de hoje com hora so vale ate a hora do jogo: jogo as 19:00,
+   abrindo as 21:00 ja aparece o seguinte. Sem hora, vale o dia todo.
+   Confere de novo a cada minuto e ao voltar para o app. */
+function _proxJogo(){
+  var l=HUB_RAW.jogos||[]; if(!l.length) return null;
+  var a=new Date(), hoje=a.getFullYear()+'-'+('0'+(a.getMonth()+1)).slice(-2)+'-'+('0'+a.getDate()).slice(-2), agora=('0'+a.getHours()).slice(-2)+':'+('0'+a.getMinutes()).slice(-2);
+  var ok=l.filter(function(g){ return g.date>hoje||(g.date===hoje&&(!g.time||agora<g.time)); });
+  ok.sort(function(x,y){ return x.date.localeCompare(y.date)||(x.time||'99:99').localeCompare(y.time||'99:99'); });
+  return ok[0]||null;
+}
+function _proxConfere(){
+  var n=_proxJogo(), v=HUB_RAW.next;
+  var k=function(g){ return g?g.date+'|'+g.time+'|'+g.label:''; };
+  if(k(n)!==k(v)){ HUB_RAW.next=n; _orbLiveSet(); try{ _hojePinta(); }catch(e){} }
+}
+setInterval(_proxConfere,60000);
+document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') _proxConfere(); });
 function loadStats(){
   var p=dataPath();
   /* ao voltar de um modulo os numeros ficam na tela enquanto atualizam;
@@ -904,11 +922,11 @@ function loadStats(){
   if(!p)return;
   /* proximo jogo = evento 'game' da Periodizacao de hoje em diante (le so a lista de eventos, que e leve) */
   _rtdb.ref(p+'/periodization/events').get().then(function(s){
-    var ev=s.val()||[], hj=new Date(), hoje=hj.getFullYear()+'-'+('0'+(hj.getMonth()+1)).slice(-2)+'-'+('0'+hj.getDate()).slice(-2), prox=null;
-    (Array.isArray(ev)?ev:Object.keys(ev).map(function(k){return ev[k];})).forEach(function(e){
-      if(e&&e.type==='game'&&e.date&&e.date>=hoje&&(!prox||e.date<prox.date)) prox=e;
-    });
-    HUB_RAW.next=prox?{date:prox.date,label:prox.label||''}:null; _orbLiveSet(); _hojePinta();
+    var ev=s.val()||[], hj=new Date(), hoje=hj.getFullYear()+'-'+('0'+(hj.getMonth()+1)).slice(-2)+'-'+('0'+hj.getDate()).slice(-2);
+    HUB_RAW.jogos=(Array.isArray(ev)?ev:Object.keys(ev).map(function(k){return ev[k];})).filter(function(e){
+      return e&&e.type==='game'&&e.date&&e.date>=hoje;
+    }).map(function(e){ return {date:e.date,label:e.label||'',time:/^\d{2}:\d{2}$/.test(e.time||'')?e.time:''}; });
+    HUB_RAW.next=_proxJogo(); _orbLiveSet(); _hojePinta();
   }).catch(function(e){console.error(e);});
   /* sessoes = eventos de treino do Load Control
      (users/{uid}/data/{clube}/{temporada}/load/sessions/{goleiro}/{id}).

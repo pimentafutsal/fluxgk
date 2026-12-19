@@ -181,6 +181,8 @@ html[data-fx-tema] .pform{background:var(--fx-surface-2)}
 .evdate{font:600 14px inherit;font-family:inherit;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;background:none;border:1px solid transparent;border-radius:8px;padding:4px 8px;margin:-4px 0;color:inherit;cursor:pointer}
 .evdate .fx-i{opacity:.45}
 .evdate:hover{border-color:var(--fx-line-2,#ccc)}.evdate:hover .fx-i{opacity:1}
+.evtime{font-family:var(--fx-mono,ui-monospace,monospace);font-size:13px}
+.evtime.vazio{color:var(--mute,#888);font-weight:500;font-family:inherit}
 .evdate-inp{max-width:170px;min-height:34px}
 html[data-fx-tema] .perstrip{font-size:11px}
 html[data-fx-tema] .item .top .nm{color:var(--fx-text)}
@@ -248,6 +250,7 @@ html[data-fx-tema] header nav .tabbtn.active{background:var(--fx-surface-2)!impo
         <div><button class="btn" id="ev-add" data-i18n="period.add">+ Add</button></div>
       </div>
       <div id="ev-game-opts" style="display:flex;gap:14px;align-items:flex-end;margin-top:8px;flex-wrap:wrap">
+        <div><label class="fl" id="ev-time-l">Hora</label><input type="time" class="fi" id="ev-time" style="min-width:110px"></div>
         <div><label class="fl" data-i18n="period.competition">Competition</label>
           <select class="fi" id="ev-comp" style="min-width:170px"></select>
         </div>
@@ -510,11 +513,14 @@ function renderOverview(){
 let calYear=null, calMonth=null;
 function evList(){ if(!Array.isArray(PZ.events)) PZ.events=[]; return PZ.events; }
 function evColor(t){ return getComputedStyle(document.documentElement).getPropertyValue(t==='game'?'--game':'--target').trim()||'#888'; }
-function evAdd(date, type, label, compId, badge){
+/* textos novos (19/12/2026) */
+function _tlp(k,en,pt){ var v=(window.FluxGKI18n?FluxGKI18n.t(k,'\u0000'):'\u0000'); if(v!=='\u0000') return v; return (window.FluxGKI18n&&FluxGKI18n.getLang()==='pt')?pt:en; }
+function _horaOk(h){ return /^([01]\d|2[0-3]):[0-5]\d$/.test(String(h||'')); }
+function evAdd(date, type, label, compId, badge, hora){
   if(!date){ $('ev-date') && $('ev-date').focus(); return; }
   var t=(type==='target'?'target':'game');
   var ev={ id:uid(), date:date, type:t, label:(label||'').trim() };
-  if(t==='game'){ if(compId) ev.compId=compId; if(badge) ev.badge=badge; }
+  if(t==='game'){ if(compId) ev.compId=compId; if(badge) ev.badge=badge; if(_horaOk(hora)) ev.time=hora; }
   evList().push(ev);
   save(); renderCalendar(); renderOverview();
 }
@@ -531,6 +537,20 @@ function evEditDate(bt){
   inp.addEventListener('change', function(){ clearTimeout(t); if(inp.value && +inp.value.slice(0,4)>=2000) t=setTimeout(grava,1200); });
   inp.addEventListener('blur', grava);
   inp.addEventListener('keydown', function(k){ if(k.key==='Enter'){ k.preventDefault(); grava(); } if(k.key==='Escape'){ feito=true; clearTimeout(t); renderCalendar(); } });
+}
+/* hora do jogo (19/12/2026): o hub mostra o jogo como "proximo" so ate esta hora */
+function evEditTime(bt){
+  var ev=evList().filter(function(x){return x.id===bt.dataset.time;})[0]; if(!ev) return;
+  var inp=document.createElement('input'); inp.type='time'; inp.className='fi evdate-inp'; inp.value=ev.time||'';
+  bt.replaceWith(inp); inp.focus(); try{ if(inp.showPicker) inp.showPicker(); }catch(e){}
+  var feito=false;
+  function grava(){ if(feito) return; feito=true;
+    var v=inp.value;
+    if(_horaOk(v)){ if(v!==ev.time){ ev.time=v; save(); } }
+    else if(!v && ev.time){ delete ev.time; save(); }
+    renderCalendar(); renderOverview(); }
+  inp.addEventListener('blur', grava);
+  inp.addEventListener('keydown', function(k){ if(k.key==='Enter'){ k.preventDefault(); grava(); } if(k.key==='Escape'){ feito=true; renderCalendar(); } });
 }
 function evDelete(id){ PZ.events=evList().filter(function(x){return x.id!==id;}); save(); renderCalendar(); renderOverview(); }
 /* ── Competições + cor por competição + escudo ── */
@@ -709,7 +729,7 @@ function dayCellHTML(iso, other, opt){
     var corEv = evPillColor(e);
     out += '<div class="calev" style="background:'+corEv+';color:'+tintaSobre(corEv)
       + ';font-weight:600;border-radius:3px;padding:1px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'
-      + ';font-size:'+fP+';pointer-events:none;margin-bottom:2px" title="'+esc(e.label)+'">'+img+esc(e.label||'')+'</div>';
+      + ';font-size:'+fP+';pointer-events:none;margin-bottom:2px" title="'+esc((e.time?e.time+' · ':'')+(e.label||''))+'">'+img+(e.time?'<b style="font-weight:800">'+esc(e.time)+'</b> ':'')+esc(e.label||'')+'</div>';
   });
   sortByStart(itemsOf('macro')).forEach(function(it){ if(cobre(it)) out += strip(it,'macro'); });
   var raiz = dayThemesRoot();
@@ -814,11 +834,13 @@ function renderCalendar(){
           + '<span class="pill" style="background:'+evPillColor(e)+'">'+esc(e.type==='game'?TXf('period.evGame','Game'):TXf('period.evTarget','Target'))+'</span>'
           + evBadge(e,20)
           + '<button type="button" class="evdate" data-edit="'+e.id+'" title="'+esc(TXf('period.editDate','Change date'))+'" aria-label="'+esc(TXf('period.editDate','Change date'))+'">'+fmtDate(e.date)+(window.FXI?FXI.ico('pencil','sm'):'')+'</button>'
+          + (e.type==='game'?'<button type="button" class="evdate evtime'+(e.time?'':' vazio')+'" data-time="'+e.id+'" title="'+esc(_tlp('period.editTime','Game time','Hora do jogo'))+'" aria-label="'+esc(_tlp('period.editTime','Game time','Hora do jogo'))+'">'+(e.time?esc(e.time):esc(_tlp('period.addTime','+ time','+ hora')))+'</button>':'')
           + '<span style="flex:1">'+esc(e.label||'')+(cmp?' <span style="color:var(--mute);font-size:12px">· '+esc(cmp.name)+'</span>':'')+'</span>'
           + '<button class="btn ghost sm danger" data-del="'+e.id+'">✕</button></div>';
       }).join('');
       box.querySelectorAll('[data-del]').forEach(function(b){ b.addEventListener('click', function(){ evDelete(b.dataset.del); }); });
       box.querySelectorAll('[data-edit]').forEach(function(b){ b.addEventListener('click', function(){ evEditDate(b); }); });
+      box.querySelectorAll('[data-time]').forEach(function(b){ b.addEventListener('click', function(){ evEditTime(b); }); });
     }
   }
   renderComps(); _toggleGameOpts();
@@ -826,7 +848,8 @@ function renderCalendar(){
 if($('cal-prev')) $('cal-prev').addEventListener('click', function(){ calMonth--; if(calMonth<0){calMonth=11;calYear--;} renderCalendar(); });
 if($('cal-next')) $('cal-next').addEventListener('click', function(){ calMonth++; if(calMonth>11){calMonth=0;calYear++;} renderCalendar(); });
 if($('cal-today')) $('cal-today').addEventListener('click', function(){ const n=new Date(); calYear=n.getFullYear(); calMonth=n.getMonth(); renderCalendar(); });
-if($('ev-add')) $('ev-add').addEventListener('click', function(){ evAdd($('ev-date').value, $('ev-type').value, $('ev-label').value, ($('ev-comp')&&$('ev-comp').value)||'', _pendingBadge); $('ev-label').value=''; _setBadgePreview(null); if($('ev-badge'))$('ev-badge').value=''; });
+if($('ev-add')) $('ev-add').addEventListener('click', function(){ evAdd($('ev-date').value, $('ev-type').value, $('ev-label').value, ($('ev-comp')&&$('ev-comp').value)||'', _pendingBadge, ($('ev-time')&&$('ev-time').value)||''); $('ev-label').value=''; if($('ev-time'))$('ev-time').value=''; _setBadgePreview(null); if($('ev-badge'))$('ev-badge').value=''; });
+(function(){ function tx(){ var l=$('ev-time-l'); if(l) l.textContent=_tlp('period.time','Time','Hora'); } tx(); if(window.FluxGKI18n&&FluxGKI18n.onChange) FluxGKI18n.onChange(tx); })();
 if($('ev-type')) $('ev-type').addEventListener('change', _toggleGameOpts);
 if($('ev-badge')) $('ev-badge').addEventListener('change', function(){ var f=this.files&&this.files[0]; if(f) _downscaleImg(f,_setBadgePreview); });
 if($('ev-badge-clear')) $('ev-badge-clear').addEventListener('click', function(){ _setBadgePreview(null); if($('ev-badge'))$('ev-badge').value=''; });
